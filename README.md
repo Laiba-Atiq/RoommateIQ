@@ -19,7 +19,7 @@ React Native (Expo) frontend for RoommateIQ — a roommate-matching mobile app.
 App.js                    Entry point (currently shows the splash screen)
 index.js                  Registers the app with Expo
 app.json                  Expo config (name, icon, colours)
-assets/images/logo.png    App logo
+assets/images/roommateiq-logo.png    App logo
 src/
   screens/                One file per screen (SplashScreen.js, later Login, Register…)
   components/             Reusable UI pieces (buttons, inputs, cards…)

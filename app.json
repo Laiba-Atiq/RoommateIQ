@@ -4,7 +4,7 @@
     "slug": "roommateiq",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/logo.png",
+    "icon": "./assets/images/roommateiq-logo.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#591C30",
     "ios": {
@@ -13,7 +13,7 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#591C30",
-        "foregroundImage": "./assets/images/logo.png"
+        "foregroundImage": "./assets/images/roommateiq-logo.png"
       }
     },
     "web": {
