@@ -1,0 +1,27 @@
+# RoommateIQ
+
+React Native (Expo) frontend for RoommateIQ — a roommate-matching mobile app.
+
+## Run it on your phone (Expo Go)
+
+1. Install [Node.js](https://nodejs.org) (LTS) and the **Expo Go** app on your phone.
+2. Open this folder in VS Code, then in the VS Code terminal run:
+   ```
+   npm install
+   npx expo start
+   ```
+3. Scan the QR code with Expo Go (Android) or the Camera app (iPhone).
+   Your phone and computer must be on the same Wi-Fi. If it won't connect, use `npx expo start --tunnel`.
+
+## Folder structure
+
+```
+App.js                    Entry point (currently shows the splash screen)
+index.js                  Registers the app with Expo
+app.json                  Expo config (name, icon, colours)
+assets/images/logo.png    App logo
+src/
+  screens/                One file per screen (SplashScreen.js, later Login, Register…)
+  components/             Reusable UI pieces (buttons, inputs, cards…)
+  constants/colors.js     Colour palette — use these instead of hex codes
+```
