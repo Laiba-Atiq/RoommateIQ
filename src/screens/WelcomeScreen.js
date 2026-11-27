@@ -1,0 +1,161 @@
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import COLORS from '../constants/colors';
+import HouseBuildAnimation from '../components/HouseBuildAnimation';
+import AuthButton from '../components/AuthButton';
+
+// Login / Register landing screen.
+// Top half: house builds itself on Deep Burgundy (continues from the splash).
+// Bottom half: Off White sheet with Google, Facebook and Sign up options.
+export default function WelcomeScreen() {
+  const sheet = useRef(new Animated.Value(0)).current;
+  const title = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(sheet, { toValue: 1, duration: 600, useNativeDriver: true }).start();
+  }, [sheet]);
+
+  // Called by the house once the roof has landed
+  const showTitle = () =>
+    Animated.timing(title, { toValue: 1, duration: 500, useNativeDriver: true }).start();
+
+  // TODO: hook these up when the auth / sign-up screens are built
+  const onGoogle = () => {};
+  const onFacebook = () => {};
+  const onSignUp = () => {};
+  const onLogIn = () => {};
+
+  return (
+    <View style={styles.container}>
+      <StatusBar style="light" />
+
+      {/* Upper half: animation */}
+      <SafeAreaView edges={['top']} style={styles.top}>
+        <HouseBuildAnimation onFinish={showTitle} />
+        <Animated.View style={[styles.titleBox, { opacity: title }]}>
+          <Text style={styles.appName}>RoommateIQ</Text>
+          <Text style={styles.tagline}>Find a home. Find your people.</Text>
+        </Animated.View>
+      </SafeAreaView>
+
+      {/* Lower half: sign-in options */}
+      <Animated.View
+        style={[
+          styles.sheet,
+          {
+            opacity: sheet,
+            transform: [{ translateY: sheet.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }],
+          },
+        ]}
+      >
+        <SafeAreaView edges={['bottom']} style={styles.sheetInner}>
+          <Text style={styles.heading}>Welcome</Text>
+          <Text style={styles.subheading}>Sign in to start finding your match</Text>
+
+          <View style={styles.buttons}>
+            <AuthButton title="Continue with Google" icon="google" onPress={onGoogle} />
+            <AuthButton title="Continue with Facebook" icon="facebook" onPress={onFacebook} />
+
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>or</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            <AuthButton title="Sign up" variant="primary" onPress={onSignUp} />
+          </View>
+
+          <Text style={styles.footer}>
+            Already have an account?{' '}
+            <Text style={styles.link} onPress={onLogIn}>
+              Log in
+            </Text>
+          </Text>
+        </SafeAreaView>
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.deepBurgundy,
+  },
+  top: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  titleBox: {
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  appName: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: COLORS.offWhite,
+    letterSpacing: 0.5,
+  },
+  tagline: {
+    marginTop: 4,
+    fontSize: 14,
+    color: COLORS.softCyan,
+  },
+  sheet: {
+    flex: 1,
+    backgroundColor: COLORS.offWhite,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+  },
+  sheetInner: {
+    flex: 1,
+    paddingHorizontal: 24,
+    paddingTop: 28,
+    paddingBottom: 12,
+  },
+  heading: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: COLORS.charcoal,
+  },
+  subheading: {
+    marginTop: 4,
+    fontSize: 14,
+    color: COLORS.charcoal,
+    opacity: 0.7,
+  },
+  buttons: {
+    marginTop: 22,
+    gap: 12,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 2,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: COLORS.ashGrey,
+  },
+  dividerText: {
+    marginHorizontal: 12,
+    fontSize: 13,
+    color: COLORS.charcoal,
+    opacity: 0.6,
+  },
+  footer: {
+    marginTop: 'auto',
+    textAlign: 'center',
+    fontSize: 14,
+    color: COLORS.charcoal,
+  },
+  link: {
+    color: COLORS.vermilion,
+    fontWeight: '700',
+  },
+});

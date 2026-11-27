@@ -5,7 +5,10 @@ import COLORS from '../constants/colors';
 
 // First screen shown when the app opens (before Login / Register).
 // Plain Deep Burgundy background with the logo placed directly on top.
-export default function SplashScreen() {
+// After 3 seconds it moves on to the Welcome (login / register) screen.
+const SPLASH_DURATION_MS = 3000;
+
+export default function SplashScreen({ navigation }) {
   const fade = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.85)).current;
 
@@ -14,7 +17,11 @@ export default function SplashScreen() {
       Animated.timing(fade, { toValue: 1, duration: 700, useNativeDriver: true }),
       Animated.spring(scale, { toValue: 1, friction: 6, useNativeDriver: true }),
     ]).start();
-  }, [fade, scale]);
+
+    // replace() so the back button can't return to the splash screen
+    const timer = setTimeout(() => navigation.replace('Welcome'), SPLASH_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [fade, scale, navigation]);
 
   return (
     <View style={styles.container}>

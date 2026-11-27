@@ -16,12 +16,12 @@ React Native (Expo) frontend for RoommateIQ — a roommate-matching mobile app.
 ## Folder structure
 
 ```
-App.js                    Entry point (currently shows the splash screen)
+App.js                    Entry point + navigation (all screens registered here)
 index.js                  Registers the app with Expo
 app.json                  Expo config (name, icon, colours)
 assets/images/roommateiq-logo.png    App logo
 src/
-  screens/                One file per screen (SplashScreen.js, later Login, Register…)
-  components/             Reusable UI pieces (buttons, inputs, cards…)
+  screens/                SplashScreen (3 s) -> WelcomeScreen (login / register)
+  components/             Reusable UI (AuthButton, HouseBuildAnimation…)
   constants/colors.js     Colour palette — use these instead of hex codes
 ```
