@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FAFAFA",
+        "backgroundColor": "#591C30",
         "foregroundImage": "./assets/images/logo.png"
       }
     },
