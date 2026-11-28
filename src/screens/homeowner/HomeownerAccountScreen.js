@@ -11,6 +11,7 @@ import goTo from './goTo';
 import HomeownerHeader from './components/HomeownerHeader';
 import ConfirmDialog from './components/ConfirmDialog';
 import { MenuRow, MenuSection } from './components/AccountParts';
+import KeysSection from './components/KeysSection';
 import { Avatar, StatCard, cardStyle } from './components/HomeParts';
 import { average, reviews, summary } from './data/mockData';
 
@@ -74,6 +75,9 @@ export default function HomeownerAccountScreen({ navigation }) {
             <Text style={styles.editText}>Edit</Text>
           </View>
         </Pressable>
+
+        {/* Master key + one key per room (tilts with the phone) */}
+        <KeysSection profile={profile} rooms={rooms} />
 
         <View style={styles.stats}>
           {stats.map((s) => (
@@ -150,7 +154,7 @@ const styles = StyleSheet.create({
   edit: { alignItems: 'center', gap: 2, paddingLeft: 8, minWidth: 44 },
   editText: { fontSize: 12, fontWeight: '600', color: COLORS.deepBurgundy },
 
-  stats: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  stats: { flexDirection: 'row', gap: 10, marginTop: 22 },
 
   logout: {
     marginTop: 28,

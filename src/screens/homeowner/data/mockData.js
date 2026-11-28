@@ -450,6 +450,7 @@ export const ownerProfile = {
   about: 'I rent out rooms near Lahore universities and reply within a few hours.',
   memberSince: 'March 2024',
   verified: ['Email', 'Phone'],
+  cnic: '35202-4817263-5', // sample only
 };
 
 // Marketing and data sharing are OFF by default (opt-in, ethical design)
