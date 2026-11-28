@@ -5,7 +5,8 @@ import COLORS from '../../constants/colors';
 import TextLink from '../../components/TextLink';
 import { getCurrentUser } from '../../services/auth';
 import { getSeekerProfile } from '../../services/seekerProfile';
-import { NOTIFICATIONS, PEOPLE, ROOMS, withScores } from './data/mock';
+import { PEOPLE, ROOMS, withScores } from './data/mock';
+import { useRoommateStore } from './RoommateStore';
 import { PersonRow, RoomCard, TabHeader } from './components/Cards';
 
 // Home: your best matches. The bell (top right) opens notifications, with a
@@ -14,7 +15,7 @@ export default function RoommateHomeScreen({ navigation }) {
   const mine = getSeekerProfile()?.answers ?? {};
   const rooms = withScores(ROOMS, mine).slice(0, 2);
   const people = withScores(PEOPLE, mine).slice(0, 3);
-  const unread = NOTIFICATIONS.filter((n) => n.unread).length;
+  const { unreadNotifications: unread } = useRoommateStore();
   const first = getCurrentUser()?.name?.split(' ')[0];
 
   return (

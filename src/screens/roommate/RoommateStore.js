@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { CONVERSATIONS, PEOPLE, roomById } from './data/mock';
+import { CONVERSATIONS, NOTIFICATIONS, PEOPLE, roomById } from './data/mock';
 
 // Shared state for the room-seeker side (in memory until a backend exists):
 // chats, room booking requests and your ratings of people.
@@ -20,6 +20,7 @@ export function RoommateStoreProvider({ children }) {
   const [conversations, setConversations] = useState(CONVERSATIONS);
   const [bookings, setBookings] = useState({}); // { [roomId]: { status: 'Requested' | 'Approved' | 'Moved in' } }
   const [personRatings, setPersonRatings] = useState({});
+  const [notifications, setNotifications] = useState(NOTIFICATIONS);
   const timers = useRef({});
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
 
@@ -46,6 +47,17 @@ export function RoommateStoreProvider({ children }) {
       setConversations((list) =>
         pushMessage(list, { kind: 'owner', roomId }, 'them', `I've approved your request for ${roomById(roomId)?.title}. Confirm your move-in in the app when you're ready.`)
       );
+      setNotifications((list) => [
+        {
+          id: `book-${roomId}-${Date.now()}`,
+          icon: 'checkmark-circle-outline',
+          text: `${roomById(roomId)?.owner} approved your booking for ${roomById(roomId)?.title}`,
+          time: 'Just now',
+          unread: true,
+          target: { screen: 'SeekerRoomDetail', params: { roomId } },
+        },
+        ...list,
+      ]);
     }, OWNER_REPLY_MS);
   };
 
@@ -90,10 +102,14 @@ export function RoommateStoreProvider({ children }) {
       },
       moveIn: (roomId) => setBookings((b) => ({ ...b, [roomId]: { status: 'Moved in' } })),
 
+      notifications,
+      unreadNotifications: notifications.filter((n) => n.unread).length,
+      markNotificationRead: (id) => setNotifications((list) => list.map((n) => (n.id === id ? { ...n, unread: false } : n))),
+
       personRatings,
       ratePerson: (id, v) => setPersonRatings((r) => ({ ...r, [id]: v })),
     };
-  }, [conversations, bookings, personRatings]);
+  }, [conversations, bookings, personRatings, notifications]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

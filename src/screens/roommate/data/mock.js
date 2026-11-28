@@ -132,9 +132,10 @@ export const SEEKER_QUICK_REPLIES = {
 };
 
 
+// target: the page a notification opens ({ screen, params }); tabs live under RoommateTabs
 export const NOTIFICATIONS = [
-  { id: 'n1', icon: 'heart-outline', text: 'Sana M. saved your profile', time: '5m', unread: true },
-  { id: 'n2', icon: 'sparkles-outline', text: 'New 91% match: Quiet room in DHA', time: '1h', unread: true },
-  { id: 'n3', icon: 'chatbubble-outline', text: 'Ayesha K. sent you a message', time: '2h', unread: true },
-  { id: 'n4', icon: 'shield-checkmark-outline', text: 'Complete verification to earn your badge', time: 'Yesterday', unread: false },
+  { id: 'n1', icon: 'heart-outline', text: 'Sana M. saved your profile', time: '5m', unread: true, target: { screen: 'PersonProfile', params: { personId: 'p3' } } },
+  { id: 'n2', icon: 'sparkles-outline', text: 'New 91% match: Quiet room in DHA', time: '1h', unread: true, target: { screen: 'SeekerRoomDetail', params: { roomId: 'r2' } } },
+  { id: 'n3', icon: 'chatbubble-outline', text: 'Imran Butt replied about Sunny room near FAST', time: '2h', unread: true, target: { screen: 'SeekerChat', params: { target: { kind: 'owner', roomId: 'r1' } } } },
+  { id: 'n4', icon: 'shield-checkmark-outline', text: 'Complete verification to earn your badge', time: 'Yesterday', unread: false, target: { screen: 'RoommateTabs', params: { screen: 'Account' } } },
 ];

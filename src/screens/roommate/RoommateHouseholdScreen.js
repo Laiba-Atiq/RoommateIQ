@@ -59,7 +59,7 @@ export default function RoommateHouseholdScreen({ navigation }) {
                   </View>
                 ))}
               </View>
-              <Pressable onPress={() => navigation.navigate('Search')} style={({ pressed }) => [styles.primary, pressed && styles.pressed]} accessibilityRole="button">
+              <Pressable onPress={() => navigation.navigate('Search', { tab: 'rooms' })} style={({ pressed }) => [styles.primary, pressed && styles.pressed]} accessibilityRole="button">
                 <Ionicons name="search" size={18} color={COLORS.white} />
                 <Text style={styles.primaryText}>Browse rooms to book</Text>
               </Pressable>

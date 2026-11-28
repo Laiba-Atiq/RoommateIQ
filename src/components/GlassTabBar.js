@@ -180,7 +180,13 @@ export default function GlassTabBar({ state, descriptors, navigation, icons = IC
                     </View>
                   )}
                 </View>
-                <Text style={[styles.label, focused && styles.labelOn]}>{route.name}</Text>
+                {/* one line always: long names ("Maintenance") may use a few px of the
+                    neighbours' space and shrink a little rather than wrap */}
+                <View style={[styles.labelBox, barW > 0 && { width: itemW + 12 }]}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, focused && styles.labelOn]}>
+                    {route.name}
+                  </Text>
+                </View>
               </Pressable>
             );
           })}
@@ -207,7 +213,8 @@ const styles = StyleSheet.create({
   item: { flex: 1, minHeight: 64, alignItems: 'center' },
   iconBox: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   iconLayer: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  label: { marginTop: 2, fontSize: 12, fontWeight: '400', color: COLORS.muted },
+  label: { marginTop: 2, fontSize: 12, fontWeight: '400', color: COLORS.muted, textAlign: 'center', letterSpacing: -0.1 },
+  labelBox: { alignItems: 'center' },
   labelOn: { fontWeight: '700', color: COLORS.deepBurgundy },
   blob: { position: 'absolute', top: 7, width: BLOB, height: BLOB, borderRadius: BLOB / 2, backgroundColor: COLORS.deepBurgundy },
   droplet: { position: 'absolute', left: 6, backgroundColor: COLORS.deepBurgundy },

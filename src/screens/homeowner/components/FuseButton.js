@@ -33,7 +33,7 @@ export default function FuseButton({
   color = COLORS.offWhite,
   background = COLORS.deepBurgundy,
   borderColor,
-  fuseColor = COLORS.vermilion,
+  fuseColor = COLORS.softCyan, // bright line that burns down while Undo is on offer
   size = 'md',
   radius = 14,
   undoWindow = 4000,
@@ -180,8 +180,8 @@ export default function FuseButton({
       {/* the fuse: burns from the right end towards the left (clockwise along the bottom) */}
       {armed && (
         <View pointerEvents="none" style={[styles.track, fuse === 'top' ? { top: 0 } : { bottom: 0 }, { height: fuseThickness }]}>
-          <Animated.View style={[styles.fuse, { width: fuseWidth, backgroundColor: fuseColor }]}>
-            <View style={[styles.spark, { width: fuseThickness * 2.5, height: fuseThickness * 2.5, borderRadius: fuseThickness * 2, top: -fuseThickness * 0.75, backgroundColor: fuseColor }]} />
+          <Animated.View style={[styles.fuse, { width: fuseWidth, backgroundColor: fuseColor, shadowColor: fuseColor }]}>
+            <View style={[styles.spark, { width: fuseThickness * 2.5, height: fuseThickness * 2.5, borderRadius: fuseThickness * 2, top: -fuseThickness * 0.75, backgroundColor: fuseColor, shadowColor: fuseColor }]} />
           </Animated.View>
         </View>
       )}
@@ -197,6 +197,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.45 },
   track: { position: 'absolute', left: 0, right: 0 },
-  fuse: { height: '100%' },
-  spark: { position: 'absolute', right: -2, opacity: 0.9 },
+  // neon glow round the burning line and its spark (iOS and web; Android shows the plain line)
+  fuse: { height: '100%', shadowOpacity: 1, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  spark: { position: 'absolute', right: -2, shadowOpacity: 1, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
 });

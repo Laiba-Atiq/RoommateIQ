@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,10 +16,17 @@ import { PersonRow, RoomCard, TabHeader } from './components/Cards';
 const BUDGETS = { Any: null, 'Under 15k': 'u15', '15–25k': '15_25', '25–40k': '25_40', '40k+': '40p' };
 const AGES = { Any: null, '18–22': [18, 22], '23–27': [23, 27], '28+': [28, 99] };
 
-export default function RoommateSearchScreen({ navigation }) {
+export default function RoommateSearchScreen({ navigation, route }) {
   const mine = getSeekerProfile()?.answers ?? {};
   const [tab, setTab] = useState('rooms');
   const [open, setOpen] = useState(false);
+  // other screens can open Search on a side, e.g. Household > Browse rooms -> Rooms
+  useEffect(() => {
+    if (route?.params?.tab) {
+      setTab(route.params.tab);
+      navigation.setParams({ tab: undefined });
+    }
+  }, [route?.params?.tab]); // eslint-disable-line react-hooks/exhaustive-deps
   // rooms
   const [place, setPlace] = useState('');
   const [budget, setBudget] = useState('Any');
