@@ -1,37 +1,60 @@
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import COLORS from '../constants/colors';
+import useReduceMotion from '../hooks/useReduceMotion';
 
-// First screen shown when the app opens (before Login / Register).
-// Plain Deep Burgundy background with the logo placed directly on top.
-// After 3 seconds it moves on to the Welcome (login / register) screen.
-const SPLASH_DURATION_MS = 3000;
+// First screen shown when the app opens.
+// Deep Burgundy background with the logo, then moves on to Welcome.
+//
+// HCI notes
+//  - Kept short (2 s) and can be skipped with a tap (user control,
+//    don't waste the user's time).
+//  - Logo animation is skipped when "Reduce motion" is on (universal design).
+//  - replace() so the back button can't return here (navigation).
+const SPLASH_DURATION_MS = 2000;
 
 export default function SplashScreen({ navigation }) {
+  const reduceMotion = useReduceMotion();
   const fade = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.85)).current;
+  const left = useRef(false);
+
+  const goNext = () => {
+    if (left.current) return;
+    left.current = true;
+    navigation.replace('Welcome');
+  };
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 700, useNativeDriver: true }),
-      Animated.spring(scale, { toValue: 1, friction: 6, useNativeDriver: true }),
-    ]).start();
-
-    // replace() so the back button can't return to the splash screen
-    const timer = setTimeout(() => navigation.replace('Welcome'), SPLASH_DURATION_MS);
+    if (reduceMotion) {
+      fade.setValue(1);
+      scale.setValue(1);
+    } else {
+      Animated.parallel([
+        Animated.timing(fade, { toValue: 1, duration: 600, useNativeDriver: true }),
+        Animated.spring(scale, { toValue: 1, friction: 6, useNativeDriver: true }),
+      ]).start();
+    }
+    const timer = setTimeout(goNext, SPLASH_DURATION_MS);
     return () => clearTimeout(timer);
-  }, [fade, scale, navigation]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduceMotion]);
 
   return (
-    <View style={styles.container}>
+    <Pressable
+      style={styles.container}
+      onPress={goNext}
+      accessibilityRole="button"
+      accessibilityLabel="RoommateIQ. Tap to continue"
+    >
       <StatusBar style="light" />
       <Animated.Image
         source={require('../../assets/images/roommateiq-logo-v2.png')}
         style={[styles.logo, { opacity: fade, transform: [{ scale }] }]}
         resizeMode="contain"
       />
-    </View>
+    </Pressable>
   );
 }
 

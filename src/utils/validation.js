@@ -1,0 +1,30 @@
+// Shared form rules, so every screen checks and words things the same way
+// (consistency). Messages say what is wrong AND how to fix it (Nielsen #9).
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const PASSWORD_RULES = [
+  { id: 'length', label: 'At least 8 characters', test: (p) => p.length >= 8 },
+  { id: 'number', label: 'Includes a number', test: (p) => /\d/.test(p) },
+];
+
+export const isEmail = (v) => EMAIL_RE.test(v.trim());
+export const isStrongPassword = (p) => PASSWORD_RULES.every((r) => r.test(p));
+
+export const emailError = (v) => {
+  if (!v.trim()) return 'Enter your email address';
+  if (!isEmail(v)) return 'That email looks incomplete. Check it has an @ and a domain, e.g. you@example.com';
+  return '';
+};
+
+export const nameError = (v) => (v.trim().length < 2 ? 'Enter your full name' : '');
+
+export const loginPasswordError = (p) => (p ? '' : 'Enter your password');
+
+export const newPasswordError = (p) => {
+  const missing = PASSWORD_RULES.filter((r) => !r.test(p)).map((r) => r.label.toLowerCase());
+  return missing.length ? `Your password needs: ${missing.join(' and ')}` : '';
+};
+
+// Simulates a network call so the UI can show its loading state.
+// Replace with the real API call when the backend exists.
+export const fakeRequest = (ms = 900) => new Promise((resolve) => setTimeout(resolve, ms));
