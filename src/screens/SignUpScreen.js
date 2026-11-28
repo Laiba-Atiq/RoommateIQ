@@ -176,7 +176,7 @@ export default function SignUpScreen({ navigation }) {
     setFocused(null);
     finished.current = true;
     // straight to "What brings you here?" (no way back into sign-up)
-    resetTo('RoleChoice', { name: titleCase(form.name.trim()).split(' ')[0] });
+    resetTo('RoleChoice', { name: titleCase(form.name.trim()).split(' ')[0], isNew: true });
   };
 
   const onNext = () => {
