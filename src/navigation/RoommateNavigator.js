@@ -1,30 +1,48 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet } from 'react-native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import COLORS from '../constants/colors';
-import ComingSoon from '../components/ComingSoon';
-import AuthButton from '../components/AuthButton';
-import { logout } from '../services/auth';
-import { resetTo } from './navigationRef';
+import GlassTabBar from '../components/GlassTabBar';
+import RoommateHomeScreen from '../screens/roommate/RoommateHomeScreen';
+import RoommateSearchScreen from '../screens/roommate/RoommateSearchScreen';
+import RoommateHouseholdScreen from '../screens/roommate/RoommateHouseholdScreen';
+import RoommateMessagesScreen from '../screens/roommate/RoommateMessagesScreen';
+import RoommateAccountScreen from '../screens/roommate/RoommateAccountScreen';
+import NotificationsScreen from '../screens/roommate/NotificationsScreen';
+import FavouritesScreen from '../screens/roommate/FavouritesScreen';
+import { CONVERSATIONS } from '../screens/roommate/data/mock';
 
-// ROOMMATE section — built on the Laiba branch.
-// Everything roommate-specific lives in src/screens/roommate and this file.
-export default function RoommateNavigator() {
+// ROOMMATE (room-seeker) section: Home · Search · Household · Messages · Account,
+// with the floating glass tab bar (src/components/GlassTabBar.js).
+const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
+
+const unread = CONVERSATIONS.reduce((n, c) => n + c.unread, 0);
+
+function Tabs() {
   return (
-    <SafeAreaView style={styles.safe}>
-      <ComingSoon icon="people-outline" title="Roommate">
-        <AuthButton
-          title="Log out"
-          onPress={() => {
-            logout();
-            resetTo('Welcome');
-          }}
-        />
-      </ComingSoon>
-    </SafeAreaView>
+    <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <GlassTabBar {...props} />}>
+      <Tab.Screen name="Home" component={RoommateHomeScreen} />
+      <Tab.Screen name="Search" component={RoommateSearchScreen} />
+      <Tab.Screen name="Household" component={RoommateHouseholdScreen} />
+      <Tab.Screen
+        name="Messages"
+        component={RoommateMessagesScreen}
+        options={{
+          tabBarBadge: unread || undefined,
+          tabBarAccessibilityLabel: unread ? `Messages, ${unread} unread` : 'Messages',
+        }}
+      />
+      <Tab.Screen name="Account" component={RoommateAccountScreen} />
+    </Tab.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.offWhite },
-});
+export default function RoommateNavigator() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="RoommateTabs" component={Tabs} />
+      <Stack.Screen name="Notifications" component={NotificationsScreen} />
+      <Stack.Screen name="Favourites" component={FavouritesScreen} />
+    </Stack.Navigator>
+  );
+}

@@ -1,3 +1,5 @@
+import { createElement } from 'react';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -22,7 +24,7 @@ const Stack = createNativeStackNavigator();
 //   Log in / Sign up -> RoleChoice: Find a room (RoommateApp) / List a room (HomeownerApp)
 //   homeowner@gmail.com -> HomeownerApp  (src/navigation/HomeownerNavigator.js, Saood branch)
 //   roommate@gmail.com  -> RoommateApp   (src/navigation/RoommateNavigator.js,  Laiba branch)
-export default function App() {
+function AppContent() {
   return (
     <SafeAreaProvider>
       <NavigationContainer ref={navigationRef}>
@@ -44,4 +46,35 @@ export default function App() {
       </NavigationContainer>
     </SafeAreaProvider>
   );
+}
+
+// Web preview only: on a desktop browser (or Claude's preview pane) the app is
+// drawn inside a 390 x 844 phone-sized frame, scaled down to fit the window, so
+// screens are laid out for a phone whatever size the window is. On a real phone
+// (or Expo Go) the app renders normally.
+const PHONE = { w: 390, h: 844 };
+
+function PhoneFrame() {
+  const { width, height } = useWindowDimensions();
+  const scale = Math.min(1, (width - 24) / PHONE.w, (height - 24) / PHONE.h);
+  return (
+    <View style={{ flex: 1, backgroundColor: '#E6E3E1', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <View style={{ width: PHONE.w * scale, height: PHONE.h * scale, borderRadius: 28 * scale, overflow: 'hidden', backgroundColor: '#000' }}>
+        {createElement('iframe', {
+          src: window.location.href,
+          title: 'RoommateIQ phone preview',
+          style: { width: PHONE.w, height: PHONE.h, flexShrink: 0, border: 0, transform: `scale(${scale})`, transformOrigin: 'top left' },
+        })}
+      </View>
+    </View>
+  );
+}
+
+export default function App() {
+  const onDesktopWeb =
+    Platform.OS === 'web' &&
+    typeof window !== 'undefined' &&
+    window.self === window.top &&
+    !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
+  return onDesktopWeb ? <PhoneFrame /> : <AppContent />;
 }
