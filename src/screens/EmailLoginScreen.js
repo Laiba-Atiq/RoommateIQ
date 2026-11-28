@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -7,29 +7,44 @@ import COLORS from '../constants/colors';
 import AuthButton from '../components/AuthButton';
 import ScreenHeader from '../components/ScreenHeader';
 import TextField from '../components/TextField';
+import TextLink from '../components/TextLink';
+import { emailError, fakeRequest, isEmail, loginPasswordError } from '../utils/validation';
+import { notify } from '../utils/notify';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// "Continue with Email": log in with email + password.
-// There's no backend yet, so a valid form just shows a confirmation.
+// Log in with email + password. Frontend only: the request is simulated.
+//
+// HCI notes
+//  - Door symbol matches the "Log in" button on Welcome (consistency).
+//  - Errors appear when you leave a field, and clear as soon as it's fixed
+//    (error prevention, informative feedback).
+//  - Keyboard "Next" moves Email -> Password, "Go" submits (tab order, efficiency).
+//  - Button shows a spinner while logging in (visibility of system status).
 export default function EmailLoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [loading, setLoading] = useState(false);
+  const passwordRef = useRef(null);
 
-  const onLogIn = () => {
-    const e = {};
-    if (!EMAIL_RE.test(email.trim())) e.email = 'Enter a valid email address';
-    if (password.length < 6) e.password = 'Password must be at least 6 characters';
-    setErrors(e);
-    if (Object.keys(e).length) return;
-
-    // TODO: call the login API here
-    Alert.alert('Logged in', `Welcome back, ${email.trim()}!`);
+  const errors = {
+    email: touched.email ? emailError(email) : '',
+    password: touched.password ? loginPasswordError(password) : '',
   };
+  // Flag a field when you leave it only if you typed something; empty fields are
+  // flagged on submit. Stops errors popping up (and shifting the layout) just
+  // because you tapped past a field (error prevention, don't blame the user).
+  const values = { email, password };
+  const touch = (key) => () => values[key] && setTouched((t) => ({ ...t, [key]: true }));
 
-  const onForgot = () =>
-    Alert.alert('Reset password', 'A password reset link will be sent to your email.');
+  const onLogIn = async () => {
+    setTouched({ email: true, password: true });
+    if (emailError(email) || loginPasswordError(password)) return;
+
+    setLoading(true);
+    await fakeRequest(); // TODO: call the login API here
+    setLoading(false);
+    notify('Welcome back!', 'You are now logged in.');
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -37,8 +52,9 @@ export default function EmailLoginScreen({ navigation }) {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ScreenHeader
-            title="Log in with email"
-            subtitle="Good to see you again"
+            symbol="door-open"
+            title="Log in"
+            subtitle="Good to see you again."
             onBack={() => navigation.goBack()}
           />
 
@@ -50,32 +66,46 @@ export default function EmailLoginScreen({ navigation }) {
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => passwordRef.current?.focus()}
               value={email}
               onChangeText={setEmail}
+              onBlur={touch('email')}
               error={errors.email}
+              valid={touched.email && isEmail(email)}
             />
-            <TextField
-              label="Password"
-              icon="lock-closed-outline"
-              placeholder="Your password"
-              secure
-              value={password}
-              onChangeText={setPassword}
-              error={errors.password}
-            />
-            <Text style={styles.forgot} onPress={onForgot}>
-              Forgot password?
-            </Text>
+            <View>
+              <TextField
+                ref={passwordRef}
+                label="Password"
+                icon="lock-closed-outline"
+                placeholder="Your password"
+                secure
+                autoComplete="current-password"
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={onLogIn}
+                value={password}
+                onChangeText={setPassword}
+                onBlur={touch('password')}
+                error={errors.password}
+              />
+              <TextLink
+                title="Forgot password?"
+                style={styles.forgot}
+                onPress={() => navigation.navigate('ForgotPassword', { email: email.trim() })}
+              />
+            </View>
           </View>
 
-          <AuthButton title="Log in" variant="primary" onPress={onLogIn} />
+          <AuthButton title="Log in" icon="door-open" variant="primary" loading={loading} onPress={onLogIn} />
 
-          <Text style={styles.footer}>
-            Don't have an account?{' '}
-            <Text style={styles.link} onPress={() => navigation.replace('SignUp')}>
-              Sign up
-            </Text>
-          </Text>
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>New to RoommateIQ?</Text>
+            <TextLink title="Create account" onPress={() => navigation.replace('SignUp')} />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -95,23 +125,22 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   form: {
-    gap: 16,
-    marginBottom: 28,
+    gap: 18,
+    marginBottom: 24,
   },
   forgot: {
     alignSelf: 'flex-end',
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.deepBurgundy,
   },
   footer: {
-    marginTop: 24,
-    textAlign: 'center',
-    fontSize: 14,
-    color: COLORS.charcoal,
+    marginTop: 'auto',
+    paddingTop: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
-  link: {
-    color: COLORS.vermilion,
-    fontWeight: '700',
+  footerText: {
+    fontSize: 15,
+    color: COLORS.charcoal,
   },
 });

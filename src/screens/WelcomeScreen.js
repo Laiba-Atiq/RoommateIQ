@@ -2,90 +2,94 @@ import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as WebBrowser from 'expo-web-browser';
+import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../constants/colors';
-import LottieView from 'lottie-react-native';
 import AuthButton from '../components/AuthButton';
+import useReduceMotion from '../hooks/useReduceMotion';
 
-// Login / Register landing screen.
-// Top half: Lottie house-building animation on Deep Burgundy
-//           (assets/animations/house-build.json).
-// Bottom half: Off White sheet with Google, Email and Sign up options.
-const GOOGLE_SIGN_IN_URL = 'https://accounts.google.com/signin';
-
+// Landing screen: choose Log in or Create account.
+// Top half: "Cozy Homecoming" GIF on Deep Burgundy (assets/animations/cozy-homecoming.gif).
+// Bottom half: Off White sheet with exactly two choices.
+//
+// HCI notes
+//  - Two clear choices, no duplicates (aesthetic & minimalist design).
+//    Door = Log in (come back home), Key = Create account (get your key).
+//    The same symbols appear in each screen's header (consistency).
+//  - Primary action is filled and sits lowest, nearest the thumb (Fitts' law).
+//  - Title is shown straight away instead of waiting for the animation to end,
+//    so it never goes missing if the animation can't load (visibility).
+//  - With "Reduce motion" on, the GIF shows a still frame (universal design).
+//  - Privacy reassurance up front for first-time renters (project doc: trust & safety).
 export default function WelcomeScreen({ navigation }) {
+  const reduceMotion = useReduceMotion();
   const sheet = useRef(new Animated.Value(0)).current;
-  const title = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(sheet, { toValue: 1, duration: 600, useNativeDriver: true }).start();
-  }, [sheet]);
-
-  // Called by the house once the roof has landed
-  const showTitle = () =>
-    Animated.timing(title, { toValue: 1, duration: 500, useNativeDriver: true }).start();
-
-  // Opens Google's sign-in page in an in-app browser.
-  // Real Google sign-in (getting the user's account back into the app) needs
-  // Google Cloud client IDs + a development build — Expo Go can't do it.
-  const onGoogle = () => WebBrowser.openBrowserAsync(GOOGLE_SIGN_IN_URL);
-  const onEmail = () => navigation.navigate('EmailLogin');
-  const onSignUp = () => navigation.navigate('SignUp');
-  const onLogIn = () => navigation.navigate('EmailLogin');
+    if (reduceMotion) {
+      sheet.setValue(1);
+      return;
+    }
+    Animated.timing(sheet, { toValue: 1, duration: 500, useNativeDriver: true }).start();
+  }, [sheet, reduceMotion]);
 
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
 
-      {/* Upper half: animation */}
+      {/* Upper half: animation + brand */}
       <SafeAreaView edges={['top']} style={styles.top}>
-        <LottieView
-          source={require('../../assets/animations/house-build.json')}
-          autoPlay
-          loop={false}
-          onAnimationFinish={showTitle}
+        <Image
+          source={require('../../assets/animations/cozy-homecoming.gif')}
           style={styles.animation}
+          contentFit="contain"
+          autoplay={!reduceMotion}
+          accessible
+          accessibilityLabel="Illustration: two housemates relaxing outside their cosy home"
         />
-        <Animated.View style={[styles.titleBox, { opacity: title }]}>
-          <Text style={styles.appName}>RoommateIQ</Text>
-          <Text style={styles.tagline}>Find a home. Find your people.</Text>
-        </Animated.View>
+        <Text style={styles.appName} accessibilityRole="header">
+          RoommateIQ
+        </Text>
+        <Text style={styles.tagline}>Find a home. Find your people.</Text>
       </SafeAreaView>
 
-      {/* Lower half: sign-in options */}
+      {/* Lower half: the two choices */}
       <Animated.View
         style={[
           styles.sheet,
           {
             opacity: sheet,
-            transform: [{ translateY: sheet.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }],
+            transform: [{ translateY: sheet.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
           },
         ]}
       >
         <SafeAreaView edges={['bottom']} style={styles.sheetInner}>
-          <Text style={styles.heading}>Welcome</Text>
-          <Text style={styles.subheading}>Sign in to start finding your match</Text>
+          <Text style={styles.heading}>Welcome home</Text>
+          <Text style={styles.subheading}>Log in, or create an account to find your best-matched roommate.</Text>
 
           <View style={styles.buttons}>
-            <AuthButton title="Continue with Google" icon="google" onPress={onGoogle} />
-            <AuthButton title="Continue with Email" icon="envelope" onPress={onEmail} />
-
-            <View style={styles.dividerRow}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or</Text>
-              <View style={styles.dividerLine} />
-            </View>
-
-            <AuthButton title="Sign up" variant="primary" onPress={onSignUp} />
+            <AuthButton
+              title="Log in"
+              icon="door-open"
+              onPress={() => navigation.navigate('EmailLogin')}
+              accessibilityHint="For people who already have an account"
+            />
+            <AuthButton
+              title="Create account"
+              icon="key-variant"
+              variant="primary"
+              onPress={() => navigation.navigate('SignUp')}
+              accessibilityHint="Takes about 2 minutes, in 3 short steps"
+            />
           </View>
 
-          <Text style={styles.footer}>
-            Already have an account?{' '}
-            <Text style={styles.link} onPress={onLogIn}>
-              Log in
+          <View style={styles.privacy}>
+            <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.muted} />
+            <Text style={styles.privacyText}>
+              Your contact details stay private until you choose to share them.
             </Text>
-          </Text>
+          </View>
         </SafeAreaView>
       </Animated.View>
     </View>
@@ -101,17 +105,21 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingBottom: 16,
   },
   animation: {
-    // Lottie canvas is 650 x 400
-    width: 320,
-    height: (320 * 400) / 650,
-  },
-  titleBox: {
-    alignItems: 'center',
-    marginTop: 20,
+    // GIF is 439 × 390
+    width: '82%',
+    maxWidth: 340,
+    aspectRatio: 439 / 390,
+    flexShrink: 1,
+    // Rounded so the GIF's ground strip reads as a deliberate card edge
+    borderRadius: 24,
+    overflow: 'hidden',
   },
   appName: {
+    marginTop: 12,
     fontSize: 28,
     fontWeight: '700',
     color: COLORS.offWhite,
@@ -119,20 +127,19 @@ const styles = StyleSheet.create({
   },
   tagline: {
     marginTop: 4,
-    fontSize: 14,
-    color: COLORS.softCyan,
+    fontSize: 15,
+    color: COLORS.offWhite,
+    opacity: 0.9,
   },
   sheet: {
-    flex: 1,
     backgroundColor: COLORS.offWhite,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
   },
   sheetInner: {
-    flex: 1,
     paddingHorizontal: 24,
     paddingTop: 28,
-    paddingBottom: 12,
+    paddingBottom: 16,
   },
   heading: {
     fontSize: 24,
@@ -140,39 +147,25 @@ const styles = StyleSheet.create({
     color: COLORS.charcoal,
   },
   subheading: {
-    marginTop: 4,
-    fontSize: 14,
-    color: COLORS.charcoal,
-    opacity: 0.7,
+    marginTop: 6,
+    fontSize: 15,
+    lineHeight: 21,
+    color: COLORS.muted,
   },
   buttons: {
-    marginTop: 22,
-    gap: 12,
+    marginTop: 24,
+    gap: 14,
   },
-  dividerRow: {
+  privacy: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 2,
+    marginTop: 20,
+    gap: 8,
   },
-  dividerLine: {
+  privacyText: {
     flex: 1,
-    height: 1,
-    backgroundColor: COLORS.ashGrey,
-  },
-  dividerText: {
-    marginHorizontal: 12,
     fontSize: 13,
-    color: COLORS.charcoal,
-    opacity: 0.6,
-  },
-  footer: {
-    marginTop: 'auto',
-    textAlign: 'center',
-    fontSize: 14,
-    color: COLORS.charcoal,
-  },
-  link: {
-    color: COLORS.vermilion,
-    fontWeight: '700',
+    lineHeight: 18,
+    color: COLORS.muted,
   },
 });
