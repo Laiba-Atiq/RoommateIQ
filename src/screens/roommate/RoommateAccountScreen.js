@@ -8,11 +8,15 @@ import { clearSeekerProfile, getSeekerProfile } from '../../services/seekerProfi
 import { useFavorites } from '../../services/favorites';
 import { TabHeader } from './components/Cards';
 import RoommateKeys from './components/RoommateKeys';
+import { useRoommateStore } from './RoommateStore';
+import { roomById } from './data/mock';
 
 // Account: who you are, your saved items, and the housekeeping rows.
 // Settings are built next. Log out sits last and is visually separate.
 export default function RoommateAccountScreen({ navigation }) {
   const user = getCurrentUser();
+  const { homeRoomId } = useRoommateStore();
+  const homeRoom = homeRoomId ? roomById(homeRoomId) : null;
   const profile = getSeekerProfile();
   const { ids } = useFavorites();
   const name = user?.name ?? 'You';
@@ -56,7 +60,7 @@ export default function RoommateAccountScreen({ navigation }) {
           verification={profile?.verification}
           quizDone={!!profile?.answers && Object.keys(profile.answers).length > 0}
           saved={ids.length}
-          home={null}
+          home={homeRoom}
         />
 
         <View style={styles.group}>

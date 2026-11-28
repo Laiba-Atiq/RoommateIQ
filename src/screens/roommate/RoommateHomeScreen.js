@@ -11,6 +11,7 @@ import { useFavorites } from '../../services/favorites';
 import { NOTIFICATIONS, PEOPLE, ROOMS, withScores } from './data/mock';
 import Reveal, { RevealContext } from '../../components/Reveal';
 import useReduceMotion from '../../hooks/useReduceMotion';
+import { useRoommateStore } from './RoommateStore';
 import { FeaturedCard, FeaturedPersonCard } from './components/Cards';
 
 // Home: a landing page. A hero with a cosy room photo and a headline, a search bar,
@@ -31,7 +32,7 @@ export default function RoommateHomeScreen({ navigation }) {
   const mine = getSeekerProfile()?.answers ?? {};
   const rooms = ROOMS.slice(0, 3);
   const people = withScores(PEOPLE, mine).slice(0, 3);
-  const unread = NOTIFICATIONS.filter((n) => n.unread).length;
+  const { unreadNotifications: unread } = useRoommateStore();
   const fav = useFavorites();
   const reduce = useReduceMotion();
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -148,7 +149,7 @@ export default function RoommateHomeScreen({ navigation }) {
             <Text style={styles.section}>Recommended rooms</Text>
             <TextLink title="See all" onPress={() => goSearch({ tab: 'rooms' })} />
           </View>
-          <View style={styles.list}>{rooms.map((r) => <Reveal key={r.id}><FeaturedCard room={r} /></Reveal>)}</View>
+          <View style={styles.list}>{rooms.map((r) => <Reveal key={r.id}><FeaturedCard room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} /></Reveal>)}</View>
 
           {/* people + activity sit in one block */}
           <View style={styles.band}>
@@ -157,7 +158,7 @@ export default function RoommateHomeScreen({ navigation }) {
             <Text style={styles.section}>Compatible roommates</Text>
             <TextLink title="See all" onPress={() => goSearch({ tab: 'people' })} />
           </View>
-          <View style={styles.list}>{people.map((p) => <Reveal key={p.id}><FeaturedPersonCard person={p} /></Reveal>)}</View>
+          <View style={styles.list}>{people.map((p) => <Reveal key={p.id}><FeaturedPersonCard person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} /></Reveal>)}</View>
 
           {/* recent activity */}
           <View style={[styles.sectionRow, styles.gap]}>

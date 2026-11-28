@@ -22,9 +22,8 @@ import useReduceMotion from '../hooks/useReduceMotion';
 //  - The bar floats over the content (glass blur), so screens leave bottom padding.
 
 const ICONS = { Home: 'home', Search: 'search', Household: 'people-circle', Messages: 'chatbubble', Account: 'person' };
-const BLOB = 40;
-const TOP = 6;
-const CENTER_Y = TOP + BLOB / 2;
+const BLOB = 46;
+const CENTER_Y = 7 + BLOB / 2;
 const DROP_COUNT = 7;
 const KEYS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -40,7 +39,8 @@ const makePaths = () =>
     endScale: rand(0.4, 0.8),
   }));
 
-export default function GlassTabBar({ state, descriptors, navigation }) {
+// `icons` lets the homeowner side reuse the bar with its own tabs.
+export default function GlassTabBar({ state, descriptors, navigation, icons = ICONS }) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const [barW, setBarW] = useState(0);
@@ -82,15 +82,14 @@ export default function GlassTabBar({ state, descriptors, navigation }) {
     });
   }, [state.index]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const bottom = Math.max(insets.bottom, 6) + 4;
+  const bottom = Math.max(insets.bottom, 10) + 6;
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       <View style={styles.glass}>
-        {/* frosted glass: blur + enough white that content behind never fights the labels.
-            Android can't blur, so it gets a nearly solid tint instead. */}
-        <BlurView intensity={70} tint="light" style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'android' ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.5)' }]} />
+        {/* see-through glass: light blur, almost no tint, a glossy rim */}
+        <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'android' ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.07)' }]} />
         <LinearGradient
           pointerEvents="none"
           colors={['rgba(255,255,255,0.55)', 'rgba(255,255,255,0)', 'rgba(255,255,255,0.14)']}
@@ -152,7 +151,7 @@ export default function GlassTabBar({ state, descriptors, navigation }) {
           {state.routes.map((route, i) => {
             const focused = state.index === i;
             const opts = descriptors[route.key].options;
-            const name = ICONS[route.name] ?? 'ellipse';
+            const name = icons[route.name] ?? 'ellipse';
             // white icon fades in as the circle fills; the grey one fades out
             const near = fills[i].interpolate({ inputRange: [0.45, 1], outputRange: [0, 1], extrapolate: 'clamp' });
             const far = fills[i].interpolate({ inputRange: [0, 0.45], outputRange: [1, 0], extrapolate: 'clamp' });
@@ -181,7 +180,13 @@ export default function GlassTabBar({ state, descriptors, navigation }) {
                     </View>
                   )}
                 </View>
-                <Text style={[styles.label, focused && styles.labelOn]}>{route.name}</Text>
+                {/* one line always: long names ("Maintenance") may use a few px of the
+                    neighbours' space and shrink a little rather than wrap */}
+                <View style={[styles.labelBox, barW > 0 && { width: itemW + 12 }]}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, focused && styles.labelOn]}>
+                    {route.name}
+                  </Text>
+                </View>
               </Pressable>
             );
           })}
@@ -192,26 +197,27 @@ export default function GlassTabBar({ state, descriptors, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 14, right: 14 },
+  wrap: { position: 'absolute', left: 16, right: 16 },
   glass: {
     borderRadius: 30,
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.9)',
-    shadowColor: COLORS.charcoal,
-    shadowOpacity: 0.16,
+    shadowColor: COLORS.deepBurgundy,
+    shadowOpacity: 0.22,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 10 },
     elevation: 12,
   },
-  row: { flexDirection: 'row', paddingHorizontal: 6, paddingTop: 6, paddingBottom: 6 },
-  item: { flex: 1, minHeight: 56, alignItems: 'center' },
-  iconBox: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', paddingHorizontal: 6, paddingTop: 8, paddingBottom: 8 },
+  item: { flex: 1, minHeight: 64, alignItems: 'center' },
+  iconBox: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   iconLayer: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  label: { marginTop: 0, fontSize: 12, fontWeight: '400', color: COLORS.muted },
+  label: { marginTop: 2, fontSize: 12, fontWeight: '400', color: COLORS.muted, textAlign: 'center', letterSpacing: -0.1 },
+  labelBox: { alignItems: 'center' },
   labelOn: { fontWeight: '700', color: COLORS.deepBurgundy },
-  blob: { position: 'absolute', top: TOP, width: BLOB, height: BLOB, borderRadius: BLOB / 2, backgroundColor: COLORS.deepBurgundy },
+  blob: { position: 'absolute', top: 7, width: BLOB, height: BLOB, borderRadius: BLOB / 2, backgroundColor: COLORS.deepBurgundy },
   droplet: { position: 'absolute', left: 6, backgroundColor: COLORS.deepBurgundy },
-  badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.vermilion, borderWidth: 2, borderColor: COLORS.white },
+  badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.charcoal, borderWidth: 2, borderColor: COLORS.white },
   badgeText: { fontSize: 10, fontWeight: '700', color: COLORS.white },
 });

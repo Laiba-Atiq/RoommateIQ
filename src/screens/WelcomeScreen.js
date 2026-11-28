@@ -19,6 +19,7 @@ import * as Haptics from 'expo-haptics';
 import COLORS from '../constants/colors';
 import AuthButton from '../components/AuthButton';
 import useReduceMotion from '../hooks/useReduceMotion';
+import BlurText from '../components/BlurText';
 
 // Landing screen: choose Log in or Create account.
 // Top half: "Cozy Homecoming" GIF on Deep Burgundy (assets/animations/cozy-homecoming.gif).
@@ -139,12 +140,14 @@ export default function WelcomeScreen({ navigation }) {
   const art = useRef(new Animated.Value(0)).current; // GIF fade/zoom
   const brand = useRef(new Animated.Value(0)).current; // name + tagline
   const revealed = useRef(false);
+  const [taglineOn, setTaglineOn] = useState(false);
 
   // Runs when the GIF has loaded (or after a fallback delay, so the screen
   // never stays empty if loading is slow or fails).
   const reveal = () => {
     if (revealed.current) return;
     revealed.current = true;
+    setTimeout(() => setTaglineOn(true), reduceMotion ? 250 : 900); // with the name
     const ease = Easing.out(Easing.cubic);
     Animated.sequence([
       Animated.timing(art, {
@@ -234,7 +237,8 @@ export default function WelcomeScreen({ navigation }) {
               <Text style={styles.appName} accessibilityRole="header">
                 RoommateIQ
               </Text>
-              <Text style={styles.tagline}>Find a home. Find your people.</Text>
+              {/* words drop in and come into focus once the name appears */}
+              <BlurText text="Find a home. Find your people." play={taglineOn} distance={24} style={styles.tagline} />
             </Animated.View>
           </Animated.View>
         </Animated.View>

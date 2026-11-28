@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../../constants/colors';
 import KeyCard from '../../homeowner/components/KeyCard';
-import { keyNumber } from '../../../utils/keyNumber';
+import { keyNumber } from '../../homeowner/components/KeysSection';
 
 // "Your keys" for a room seeker: a Roommate ID (who you are) and a room key.
 // The room key only turns on once you've moved in, so until then it shows

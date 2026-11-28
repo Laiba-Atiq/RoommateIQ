@@ -17,7 +17,7 @@ import { FeaturedCard, FeaturedPersonCard, TabHeader } from './components/Cards'
 const BUDGETS = { Any: null, 'Under 15k': 'u15', '15–25k': '15_25', '25–40k': '25_40', '40k+': '40p' };
 const AGES = { Any: null, '18–22': [18, 22], '23–27': [23, 27], '28+': [28, 99] };
 
-export default function RoommateSearchScreen({ route }) {
+export default function RoommateSearchScreen({ navigation, route }) {
   const mine = getSeekerProfile()?.answers ?? {};
   const [tab, setTab] = useState('rooms');
   const [open, setOpen] = useState(false);
@@ -94,8 +94,8 @@ export default function RoommateSearchScreen({ route }) {
         </Text>
         <View style={styles.list}>
           {tab === 'rooms'
-            ? rooms.map((r) => <FeaturedCard key={r.id} room={r} />)
-            : people.map((p) => <FeaturedPersonCard key={p.id} person={p} />)}
+            ? rooms.map((r) => <FeaturedCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)
+            : people.map((p) => <FeaturedPersonCard key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}
           {results.length === 0 && <Text style={styles.empty}>Nothing matches these filters. Try removing one.</Text>}
         </View>
       </ScrollView>
