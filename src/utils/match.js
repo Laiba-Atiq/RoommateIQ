@@ -1,8 +1,8 @@
 import { QUIZ } from '../constants/quiz';
 
 // Compatibility score (0-100) from two sets of quiz answers.
-// Each question is compared on its ordered options (early -> late, quiet ->
-// lively ...): same answer = full marks, opposite ends = zero. Sleep and
+// Each habit counts only when the answers are the same: same = full marks, any
+// difference = zero, so a person who differs on everything scores 0%. Sleep and
 // cleanliness count most (project doc: weighted similarity).
 const WEIGHT = { sleep: 3, clean: 3, noise: 2, guests: 2, smoking: 2, chores: 1, budget: 2 };
 
@@ -11,10 +11,9 @@ export function matchScore(a = {}, b = {}) {
   let max = 0;
   for (const q of QUIZ) {
     if (!a[q.id] || !b[q.id]) continue; // only compare what both answered
-    const idx = (v) => q.options.findIndex((o) => o[0] === v);
     const w = WEIGHT[q.id] ?? 1;
     max += w;
-    got += w * (1 - Math.abs(idx(a[q.id]) - idx(b[q.id])) / (q.options.length - 1));
+    if (a[q.id] === b[q.id]) got += w;
   }
   return max ? Math.round((100 * got) / max) : 70;
 }

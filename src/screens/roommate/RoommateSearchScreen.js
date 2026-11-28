@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../constants/colors';
+import DropSegment from '../../components/DropSegment';
 import OptionChips from '../../components/OptionChips';
 import PlaceField from '../../components/PlaceField';
 import TextField from '../../components/TextField';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import { PEOPLE, ROOMS, withScores } from './data/mock';
-import { PersonRow, RoomCard, TabHeader } from './components/Cards';
+import { FeaturedCard, FeaturedPersonCard, TabHeader } from './components/Cards';
 
 // Search: one place for rooms and people, switched at the top (segmented control),
 // so nobody has to hunt between sections. Filters are tucked behind a "Filters"
@@ -16,10 +17,15 @@ import { PersonRow, RoomCard, TabHeader } from './components/Cards';
 const BUDGETS = { Any: null, 'Under 15k': 'u15', '15–25k': '15_25', '25–40k': '25_40', '40k+': '40p' };
 const AGES = { Any: null, '18–22': [18, 22], '23–27': [23, 27], '28+': [28, 99] };
 
-export default function RoommateSearchScreen() {
+export default function RoommateSearchScreen({ route }) {
   const mine = getSeekerProfile()?.answers ?? {};
   const [tab, setTab] = useState('rooms');
   const [open, setOpen] = useState(false);
+  // Home can open Search on a given tab, with the filters showing
+  useEffect(() => {
+    if (route?.params?.tab) setTab(route.params.tab);
+    if (route?.params?.filters) setOpen(true);
+  }, [route?.params]);
   // rooms
   const [place, setPlace] = useState('');
   const [budget, setBudget] = useState('Any');
@@ -30,7 +36,7 @@ export default function RoommateSearchScreen() {
   const [org, setOrg] = useState('');
 
   const q = (v) => v.trim().toLowerCase();
-  const rooms = withScores(ROOMS, mine).filter(
+  const rooms = ROOMS.filter(
     (r) =>
       (!place.trim() || r.area.toLowerCase().includes(q(place))) &&
       (!BUDGETS[budget] || r.answers.budget === BUDGETS[budget]) &&
@@ -54,19 +60,7 @@ export default function RoommateSearchScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TabHeader title="Search" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.segment} accessibilityRole="tablist">
-          {[['rooms', 'Rooms'], ['people', 'Roommates']].map(([key, label]) => (
-            <Pressable
-              key={key}
-              onPress={() => setTab(key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === key }}
-              style={[styles.seg, tab === key && styles.segOn]}
-            >
-              <Text style={[styles.segText, tab === key && styles.segTextOn]}>{label}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <DropSegment options={[['rooms', 'Rooms'], ['people', 'Roommates']]} value={tab} onChange={setTab} />
 
         <Pressable
           onPress={() => setOpen(!open)}
@@ -100,8 +94,8 @@ export default function RoommateSearchScreen() {
         </Text>
         <View style={styles.list}>
           {tab === 'rooms'
-            ? rooms.map((r) => <RoomCard key={r.id} room={r} />)
-            : people.map((p) => <PersonRow key={p.id} person={p} />)}
+            ? rooms.map((r) => <FeaturedCard key={r.id} room={r} />)
+            : people.map((p) => <FeaturedPersonCard key={p.id} person={p} />)}
           {results.length === 0 && <Text style={styles.empty}>Nothing matches these filters. Try removing one.</Text>}
         </View>
       </ScrollView>
@@ -112,15 +106,10 @@ export default function RoommateSearchScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
   content: { paddingHorizontal: 24, paddingBottom: 100 },
-  segment: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: COLORS.ashGrey },
-  seg: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
-  segOn: { backgroundColor: COLORS.white },
-  segText: { fontSize: 15, color: COLORS.muted },
-  segTextOn: { fontWeight: '700', color: COLORS.deepBurgundy },
   filterBtn: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
   filterText: { fontSize: 15, fontWeight: '600', color: COLORS.deepBurgundy },
   panel: { gap: 16, padding: 16, marginBottom: 8, borderRadius: 16, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   count: { fontSize: 14, color: COLORS.muted, marginVertical: 8 },
-  list: { gap: 12 },
+  list: { gap: 14 },
   empty: { fontSize: 15, color: COLORS.muted, textAlign: 'center', marginTop: 24 },
 });

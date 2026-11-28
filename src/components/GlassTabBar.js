@@ -198,8 +198,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.9)',
-    shadowColor: COLORS.deepBurgundy,
-    shadowOpacity: 0.22,
+    shadowColor: COLORS.charcoal,
+    shadowOpacity: 0.16,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 10 },
     elevation: 12,
@@ -212,6 +212,6 @@ const styles = StyleSheet.create({
   labelOn: { fontWeight: '700', color: COLORS.deepBurgundy },
   blob: { position: 'absolute', top: TOP, width: BLOB, height: BLOB, borderRadius: BLOB / 2, backgroundColor: COLORS.deepBurgundy },
   droplet: { position: 'absolute', left: 6, backgroundColor: COLORS.deepBurgundy },
-  badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.charcoal, borderWidth: 2, borderColor: COLORS.white },
+  badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.vermilion, borderWidth: 2, borderColor: COLORS.white },
   badgeText: { fontSize: 10, fontWeight: '700', color: COLORS.white },
 });

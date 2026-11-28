@@ -11,7 +11,7 @@ import { PersonRow, RoomCard } from './components/Cards';
 export default function FavouritesScreen({ navigation }) {
   const { has } = useFavorites();
   const mine = getSeekerProfile()?.answers ?? {};
-  const rooms = withScores(ROOMS, mine).filter((r) => has(r.id));
+  const rooms = ROOMS.filter((r) => has(r.id));
   const people = withScores(PEOPLE, mine).filter((p) => has(p.id));
 
   return (

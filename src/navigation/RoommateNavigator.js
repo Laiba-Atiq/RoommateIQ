@@ -10,16 +10,18 @@ import RoommateMessagesScreen from '../screens/roommate/RoommateMessagesScreen';
 import RoommateAccountScreen from '../screens/roommate/RoommateAccountScreen';
 import NotificationsScreen from '../screens/roommate/NotificationsScreen';
 import FavouritesScreen from '../screens/roommate/FavouritesScreen';
-import { CONVERSATIONS } from '../screens/roommate/data/mock';
+import RoomDetailScreen from '../screens/roommate/RoomDetailScreen';
+import PersonDetailScreen from '../screens/roommate/PersonDetailScreen';
+import ChatScreen from '../screens/roommate/ChatScreen';
+import { useChats } from '../services/chats';
 
 // ROOMMATE (room-seeker) section: Home · Search · Household · Messages · Account,
 // with the floating glass tab bar (src/components/GlassTabBar.js).
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-const unread = CONVERSATIONS.reduce((n, c) => n + c.unread, 0);
-
 function Tabs() {
+  const { unread } = useChats();
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <GlassTabBar {...props} />}>
       <Tab.Screen name="Home" component={RoommateHomeScreen} />
@@ -46,6 +48,9 @@ export default function RoommateNavigator() {
         <Stack.Screen name="RoommateTabs" component={Tabs} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="Favourites" component={FavouritesScreen} />
+        <Stack.Screen name="Chat" component={ChatScreen} />
+        <Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
+        <Stack.Screen name="PersonDetail" component={PersonDetailScreen} />
       </Stack.Navigator>
     </>
   );

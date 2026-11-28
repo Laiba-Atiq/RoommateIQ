@@ -29,7 +29,9 @@ import TextField from '../components/TextField';
 import TextLink from '../components/TextLink';
 import { confirmDiscard } from '../utils/notify';
 import { resetTo } from '../navigation/navigationRef';
+import { registerUser } from '../services/auth';
 import {
+  ageError,
   cnicError,
   emailError,
   fakeRequest,
@@ -47,7 +49,7 @@ import {
 //  1. Your name    -> the door scene: name engraved on the nameplate as you type
 //  2. Your key     -> plain form: email + CNIC + password + terms
 //                     (CNIC auto-formats and says why it's needed)
-//  3. About you    -> plain form, OPTIONAL: city, gender
+//  3. About you    -> plain form, OPTIONAL: age (18+), city, gender
 //  Finish          -> straight to "Find a room / Rent out a room" (no extra animation)
 //
 // HCI notes
@@ -58,7 +60,9 @@ import {
 //  - Optional step says so and has "Skip for now" (user control and freedom).
 //  - Password: one field with show/hide and a live strength bar instead of a
 //    "confirm password" box (error prevention without extra effort).
-//  - City and gender are picked, not typed (recognition, constraints).
+//  - City and gender are picked, not typed (recognition, constraints). Age is a
+//    small number field that says why we ask and rejects under-18s kindly.
+//  - Everything entered is kept: finish() saves it with registerUser() (services/auth.js).
 //  - Back keeps everything typed; leaving with data asks first (forgiveness).
 //  - Terms box starts unticked and both documents are readable before agreeing
 //    (ethical design: informed consent).
@@ -74,7 +78,7 @@ const HEADINGS = [
   ['About you (optional)', 'Helps people near you find you.'],
 ];
 
-const REQUIRED = [['name'], ['email', 'cnic', 'password', 'agreed'], []];
+const REQUIRED = [['name'], ['email', 'cnic', 'password', 'agreed'], ['age']];
 
 const EMPTY = {
   name: '',
@@ -82,6 +86,7 @@ const EMPTY = {
   cnic: '',
   password: '',
   agreed: false,
+  age: '',
   city: '',
   gender: '',
 };
@@ -96,6 +101,8 @@ function fieldError(key, f) {
       return cnicError(f.cnic);
     case 'password':
       return newPasswordError(f.password);
+    case 'age':
+      return ageError(f.age);
     case 'agreed':
       return f.agreed ? '' : 'Tick the box to agree before continuing';
     default:
@@ -168,13 +175,14 @@ export default function SignUpScreen({ navigation }) {
     [navigation, step, hasData]
   );
 
-  const finish = async () => {
+  const finish = async (skipped = false) => {
     setLoading(true);
     await fakeRequest(); // TODO: send `form` to the sign-up API
     setLoading(false);
     Keyboard.dismiss();
     setFocused(null);
     finished.current = true;
+    registerUser(skipped ? { ...form, age: '', city: '', gender: '' } : form);
     // straight to "What brings you here?" (no way back into sign-up)
     resetTo('RoleChoice', { name: titleCase(form.name.trim()).split(' ')[0], isNew: true });
   };
@@ -346,6 +354,21 @@ export default function SignUpScreen({ navigation }) {
 
             {step === 2 && (
               <View style={styles.form}>
+                <TextField
+                  label="Age (optional)"
+                  icon="calendar-outline"
+                  placeholder="e.g. 24"
+                  helper="Helps us suggest people close to your age. You must be 18 or older."
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  returnKeyType="done"
+                  value={form.age}
+                  onChangeText={(v) => set('age')(v.replace(/\D/g, ''))}
+                  onFocus={onFocus('age')}
+                  onBlur={onBlur('age')}
+                  error={err('age')}
+                  valid={touched.age && !!form.age && !ageError(form.age)}
+                />
                 <PlaceField value={form.city} onChange={set('city')} />
                 <OptionChips label="Gender" options={GENDERS} value={form.gender} onChange={set('gender')} />
               </View>
@@ -361,7 +384,7 @@ export default function SignUpScreen({ navigation }) {
 
             {step === 2 && (
               <View style={styles.center}>
-                <TextLink title="Skip for now" onPress={finish} accessibilityHint="Creates your account without these details" />
+                <TextLink title="Skip for now" onPress={() => finish(true)} accessibilityHint="Creates your account without these details" />
               </View>
             )}
 

@@ -31,6 +31,17 @@ export const cnicError = (v) => {
   return '';
 };
 
+// Age is optional, but if given it must be a number and at least 18 (adults only).
+export const ageError = (v) => {
+  const t = String(v).trim();
+  if (!t) return '';
+  if (!/^\d{1,3}$/.test(t)) return 'Enter your age in numbers, e.g. 24';
+  const n = Number(t);
+  if (n < 18) return 'You must be 18 or older to use RoommateIQ';
+  if (n > 100) return 'Enter your real age, up to 100';
+  return '';
+};
+
 export const nameError = (v) => (v.trim().length < 2 ? 'Enter your full name' : '');
 
 export const loginPasswordError = (p) => (p ? '' : 'Enter your password');

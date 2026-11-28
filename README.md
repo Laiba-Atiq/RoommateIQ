@@ -39,6 +39,20 @@ src/
 Frontend only for now: log in uses the mock accounts in `services/auth.js`; sign-up is simulated
 (`fakeRequest` in `utils/validation.js`).
 
+## Sign-up data (what we collect and where it's kept)
+
+Create account has 3 steps; everything entered is saved with `registerUser()` in `src/services/auth.js`
+(in memory until the backend exists) and shown on the Account tab.
+
+| Step | Field | Required | Notes |
+|------|-------|----------|-------|
+| 1 Your name | Full name | Yes | Engraved on the door nameplate |
+| 2 Your key | Email, CNIC, password, agree to terms | Yes | CNIC is used only to verify identity and is never shown |
+| 3 About you | Age, city, gender | No ("Skip for now") | Age must be a number, 18 or older; city is picked or typed; gender includes "Prefer not to say" |
+
+The room-seeker setup that follows (category, ID verification, compatibility quiz) is stored in
+`src/services/seekerProfile.js`.
+
 ## Branches
 
 - `main` – shared base (welcome, login, sign-up, navigation, auth). Shared changes go here first.

@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../constants/colors';
 import InfoNote from '../../components/InfoNote';
 import { TabHeader } from './components/Cards';
@@ -10,9 +11,9 @@ import { TabHeader } from './components/Cards';
 // explains itself instead of a blank page: visibility, recognition). The three
 // tools are built next.
 const TOOLS = [
-  { icon: 'cash-multiple', title: 'Expenses', text: 'Split bills and see who owes whom' },
-  { icon: 'broom', title: 'Chores', text: 'A fair weekly rota with reminders' },
-  { icon: 'wrench-outline', title: 'Maintenance', text: 'Log problems and track them' },
+  { icon: require('../../../assets/images/household/expenses.png'), title: 'Expenses', text: 'Split bills and see who owes whom' },
+  { icon: require('../../../assets/images/household/chores.png'), title: 'Chores', text: 'A fair weekly rota with reminders' },
+  { icon: require('../../../assets/images/household/maintenance.png'), title: 'Maintenance', text: 'Log problems and track them' },
 ];
 
 export default function RoommateHouseholdScreen() {
@@ -25,7 +26,7 @@ export default function RoommateHouseholdScreen() {
           {TOOLS.map((t) => (
             <View key={t.title} style={styles.row} accessible accessibilityLabel={`${t.title}. ${t.text}. Available once you join a household.`}>
               <View style={styles.tile}>
-                <MaterialCommunityIcons name={t.icon} size={26} color={COLORS.deepBurgundy} />
+                <Image source={t.icon} style={styles.icon} contentFit="contain" accessibilityElementsHidden />
               </View>
               <View style={styles.text}>
                 <Text style={styles.title}>{t.title}</Text>
@@ -46,6 +47,7 @@ const styles = StyleSheet.create({
   list: { gap: 12, marginTop: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   tile: { width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
+  icon: { width: 34, height: 34 },
   text: { flex: 1 },
   title: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal },
   sub: { marginTop: 2, fontSize: 14, color: COLORS.muted },

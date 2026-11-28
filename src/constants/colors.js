@@ -10,8 +10,8 @@
 const COLORS = {
   // Brand palette
   deepBurgundy: '#591C30', // Primary brand · Main buttons · Links
-  vermilion: '#C8381C', // ERRORS ONLY (darkened from #E44728 for 4.5:1 text contrast)
-  softCyan: '#A9DCE0', // Info notes (InfoNote) only
+  vermilion: '#C8381C', // Errors and notification badges (darkened from #E44728 for 4.5:1 text contrast)
+  softCyan: '#A9DCE0', // Info notes, compatibility (match) and Verified indicators
   softCyanTint: '#EAF6F7', // very light Soft Cyan for info notes
   ashGrey: '#D9D9D9', // Borders · Dividers · Selected chips · Icon tiles
   offWhite: '#FAFAFA', // Main background · Cards
@@ -19,7 +19,7 @@ const COLORS = {
 
   // Interaction states (pressed / hovered) for burgundy controls
   burgundyPressed: '#43142A', // primary button while pressed
-  burgundyTint: '#F4E9ED', // outline button while pressed / hovered
+  burgundyTint: '#EEEEEE', // pressed / hovered state of outline buttons and rows (neutral grey)
   warmLight: '#FFD27A', // light glowing through the opening door (Welcome Log in button)
   // Log in "front door" scene (match the door illustrations)
   brassInk: '#4A2F12', // name engraved on the brass nameplate

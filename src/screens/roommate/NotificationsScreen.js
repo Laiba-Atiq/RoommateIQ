@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
   msg: { fontSize: 15, lineHeight: 21, color: COLORS.charcoal },
   bold: { fontWeight: '700' },
   time: { marginTop: 2, fontSize: 13, color: COLORS.muted },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.deepBurgundy },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.vermilion },
 });

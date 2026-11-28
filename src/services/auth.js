@@ -1,3 +1,4 @@
+import { getSeekerProfile, saveSeekerProfile } from './seekerProfile';
 // Mock authentication until the backend exists.
 // SHARED between the Laiba (roommate) and Saood (homeowner) branches —
 // change it on main so both branches stay in sync.
@@ -21,6 +22,25 @@ export function login(email, password) {
     (u) => u.email === email.trim().toLowerCase() && u.password === password
   );
   currentUser = user ? { email: user.email, role: user.role, name: user.name } : null;
+  // the demo seeker is a returning user who already took the quiz
+  if (user?.role === 'roommate' && !getSeekerProfile()) {
+    saveSeekerProfile({ category: 'student', place: 'Lahore', verification: 'pending', answers: { sleep: 'mid', clean: 'tidy', noise: 'some', guests: 'sometimes', smoking: 'none', chores: 'rota', budget: '15_25' } });
+  }
+  return currentUser;
+}
+
+// Called when someone finishes sign-up: keeps what they told us (name, email, and the
+// optional age, city, gender) as the signed-in user. Frontend only: kept in memory
+// until the backend exists. `role` is set when they pick Find a room / List a room.
+export function registerUser({ name, email, age, city, gender }) {
+  currentUser = {
+    name,
+    email: email.trim().toLowerCase(),
+    role: null,
+    age: age ? Number(age) : null,
+    city: city || null,
+    gender: gender || null,
+  };
   return currentUser;
 }
 

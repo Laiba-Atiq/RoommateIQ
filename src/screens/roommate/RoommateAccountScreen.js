@@ -7,6 +7,7 @@ import { navigationRef, resetTo } from '../../navigation/navigationRef';
 import { clearSeekerProfile, getSeekerProfile } from '../../services/seekerProfile';
 import { useFavorites } from '../../services/favorites';
 import { TabHeader } from './components/Cards';
+import RoommateKeys from './components/RoommateKeys';
 
 // Account: who you are, your saved items, and the housekeeping rows.
 // Settings are built next. Log out sits last and is visually separate.
@@ -36,12 +37,27 @@ export default function RoommateAccountScreen({ navigation }) {
           <View style={styles.text}>
             <Text style={styles.name}>{name}</Text>
             <Text style={styles.sub}>{user?.email ?? who}</Text>
+            {(user?.age || user?.city) && (
+              <Text style={styles.sub}>{[user.age && `${user.age} years old`, user.city].filter(Boolean).join(' · ')}</Text>
+            )}
             <View style={styles.status}>
               <Ionicons name={profile?.verification === 'pending' ? 'time-outline' : 'shield-outline'} size={15} color={COLORS.muted} />
               <Text style={styles.statusText}>{who} · {verified}</Text>
             </View>
           </View>
         </View>
+
+        {/* Roommate ID + room key (tilts with the phone). The room key unlocks once you move in. */}
+        <RoommateKeys
+          name={name}
+          email={user?.email}
+          who={who}
+          place={profile?.place}
+          verification={profile?.verification}
+          quizDone={!!profile?.answers && Object.keys(profile.answers).length > 0}
+          saved={ids.length}
+          home={null}
+        />
 
         <View style={styles.group}>
           {rows.map((r, i) => (
@@ -79,7 +95,7 @@ export default function RoommateAccountScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 24, paddingBottom: 100 },
+  content: { paddingHorizontal: 24, paddingBottom: 130 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   avatar: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   initials: { fontSize: 22, fontWeight: '700', color: COLORS.deepBurgundy },
