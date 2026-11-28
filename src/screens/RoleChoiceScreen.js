@@ -53,10 +53,12 @@ export default function RoleChoiceScreen({ navigation, route }) {
           {ROLES.map((r) => (
             <Pressable
               key={r.key}
-              onPress={() =>
-                // Seekers do the setup (category, verification, quiz) the first time
-                r.key === 'roommate' && !getSeekerProfile() ? navigation.navigate('SeekerSetup') : resetTo(r.route)
-              }
+              onPress={() => {
+                // Seekers do the setup (category, verification, quiz) the first time.
+                // Hosts go straight in: property papers are added with each property.
+                if (r.key === 'roommate' && !getSeekerProfile()) navigation.navigate('SeekerSetup');
+                else resetTo(r.route);
+              }}
               accessibilityRole="button"
               accessibilityLabel={`${r.title}. ${r.text}`}
               style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
