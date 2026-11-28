@@ -3,13 +3,13 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../../constants/colors';
-import { notifications } from '../data/mockData';
+import { useHomeownerStore } from '../HomeownerStore';
 
 // Top bar shown on every homeowner tab: title on the left,
 // notification bell (with unread count) on the right.
-export default function HomeownerHeader({ title, subtitle }) {
+export default function HomeownerHeader({ title, subtitle, right }) {
   const navigation = useNavigation();
-  const unread = notifications.filter((n) => n.unread).length;
+  const unread = useHomeownerStore().unreadCount;
 
   return (
     <View style={styles.bar}>
@@ -20,6 +20,7 @@ export default function HomeownerHeader({ title, subtitle }) {
         </Text>
       </View>
 
+      {right}
       <Pressable
         onPress={() => navigation.navigate('Notifications')}
         style={({ pressed }) => [styles.bell, pressed && styles.pressed]}

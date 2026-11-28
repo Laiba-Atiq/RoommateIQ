@@ -2,9 +2,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../../constants/colors';
-import { formatPKR } from '../data/mockData';
+import { average, formatPKR, guestById, roomReviews, roomStatus } from '../data/mockData';
 
-// Small building blocks used on the homeowner Home page.
+// Building blocks shared by the homeowner screens.
+
+export const cardStyle = {
+  backgroundColor: COLORS.offWhite,
+  borderRadius: 16,
+  borderWidth: 1,
+  borderColor: COLORS.ashGrey,
+};
 
 export function SectionHeader({ title, onSeeAll }) {
   return (
@@ -24,46 +31,72 @@ export function Rating({ value, count }) {
   return (
     <View style={styles.rating}>
       <Ionicons name="star" size={14} color={COLORS.vermilion} />
-      <Text style={styles.ratingText}>{value.toFixed(1)}</Text>
+      <Text style={styles.ratingText}>{value ? value.toFixed(1) : 'New'}</Text>
       {count != null && <Text style={styles.ratingCount}>({count})</Text>}
     </View>
   );
 }
 
-export function Stars({ value }) {
+export function Stars({ value, size = 14 }) {
   return (
     <View style={styles.stars} accessibilityLabel={`${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Ionicons
           key={i}
-          name={i <= value ? 'star' : 'star-outline'}
-          size={14}
-          color={i <= value ? COLORS.vermilion : COLORS.ashGrey}
+          name={i <= Math.round(value) ? 'star' : 'star-outline'}
+          size={size}
+          color={i <= Math.round(value) ? COLORS.vermilion : COLORS.ashGrey}
         />
       ))}
     </View>
   );
 }
 
-export function Avatar({ name, size = 44 }) {
+export function Avatar({ name, size = 44, style }) {
   const initials = name
     .split(' ')
     .map((p) => p[0])
     .slice(0, 2)
     .join('');
   return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Text style={styles.avatarText}>{initials}</Text>
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }, style]}>
+      <Text style={[styles.avatarText, { fontSize: size * 0.34 }]}>{initials}</Text>
     </View>
   );
 }
 
-export function StatCard({ icon, value, label }) {
+// Tappable stat tile (chevron hints that it opens something)
+export function StatCard({ icon, value, label, onPress }) {
   return (
-    <View style={styles.statCard}>
-      <Ionicons name={icon} size={20} color={COLORS.deepBurgundy} />
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.statCard, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+    >
+      <View style={styles.statTop}>
+        <Ionicons name={icon} size={20} color={COLORS.deepBurgundy} />
+        <Ionicons name="chevron-forward" size={16} color={COLORS.charcoal} style={styles.faint} />
+      </View>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// Rounded label whose strength matches the priority (text always shown)
+const PRIORITY = {
+  High: { bg: COLORS.vermilion, fg: COLORS.offWhite, icon: 'alert-circle' },
+  Medium: { bg: 'rgba(228, 71, 40, 0.16)', fg: COLORS.charcoal, icon: 'remove-circle' },
+  Low: { bg: COLORS.softCyan, fg: COLORS.charcoal, icon: 'checkmark-circle' },
+};
+
+export function PriorityPill({ priority }) {
+  const p = PRIORITY[priority] ?? PRIORITY.Low;
+  return (
+    <View style={[styles.pill, { backgroundColor: p.bg }]} accessibilityLabel={`${priority} priority`}>
+      <Ionicons name={p.icon} size={12} color={p.fg} />
+      <Text style={[styles.pillText, { color: p.fg }]}>{priority}</Text>
     </View>
   );
 }
@@ -72,30 +105,36 @@ export function AttentionRow({ item, onPress }) {
   const high = item.priority === 'High';
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.attention, pressed && styles.pressed]}>
-      <View style={[styles.attentionIcon, high && styles.attentionIconHigh]}>
+      <View style={[styles.iconBox, high && styles.iconBoxHigh]}>
         <Ionicons name={item.icon} size={20} color={high ? COLORS.vermilion : COLORS.deepBurgundy} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.attentionTitle}>{item.title}</Text>
-        <Text style={styles.attentionDetail}>{item.detail}</Text>
+        <Text style={styles.meta}>{item.detail}</Text>
       </View>
-      {item.priority && (
-        <Text style={[styles.priority, high && styles.priorityHigh]}>{item.priority}</Text>
-      )}
+      {item.priority && <PriorityPill priority={item.priority} />}
       <Ionicons name="chevron-forward" size={18} color={COLORS.charcoal} style={styles.chevron} />
     </Pressable>
   );
 }
 
+export function StatusChip({ room, style }) {
+  const status = roomStatus(room);
+  const occupied = status === 'Occupied';
+  return (
+    <View style={[styles.statusChip, occupied ? styles.statusOccupied : styles.statusFree, style]}>
+      <Text style={styles.statusText}>{status}</Text>
+    </View>
+  );
+}
+
 export function RoomCard({ room, onPress }) {
-  const available = room.status !== 'Occupied';
+  const list = roomReviews(room.id);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.roomCard, pressed && styles.pressed]}>
       <View style={styles.roomImage}>
         <Ionicons name="bed-outline" size={34} color={COLORS.deepBurgundy} />
-        <View style={[styles.statusChip, available && styles.statusChipFree]}>
-          <Text style={styles.statusText}>{room.status}</Text>
-        </View>
+        <StatusChip room={room} style={styles.chipCorner} />
       </View>
       <View style={styles.roomBody}>
         <Text style={styles.roomName} numberOfLines={1}>
@@ -112,58 +151,68 @@ export function RoomCard({ room, onPress }) {
             {formatPKR(room.rent)}
             <Text style={styles.perMonth}>/mo</Text>
           </Text>
-          <Rating value={room.rating} count={room.reviews} />
+          <Rating value={average(list)} count={list.length} />
         </View>
       </View>
     </Pressable>
   );
 }
 
-export function GuestRow({ guest, last }) {
+export function GuestRow({ guest, rating, subtitle, onPress, last }) {
   return (
-    <View style={[styles.guest, !last && styles.divider]}>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.guest, !last && styles.divider, pressed && styles.pressed]}
+    >
       <Avatar name={guest.name} />
       <View style={styles.flex}>
-        <Text style={styles.guestName}>{guest.name}</Text>
-        <Text style={styles.guestMeta}>
-          {guest.place} · {guest.note}
-        </Text>
+        <Text style={styles.name}>{guest.name}</Text>
+        <Text style={styles.meta}>{subtitle ?? guest.place}</Text>
       </View>
-      <Rating value={guest.rating} />
-    </View>
+      {rating != null && <Rating value={rating} />}
+      <Ionicons name="chevron-forward" size={18} color={COLORS.charcoal} style={styles.chevron} />
+    </Pressable>
   );
 }
 
-export function ReviewCard({ review }) {
+// Review a guest left on a room. Tapping the author opens their profile.
+export function ReviewCard({ review, roomName, onAuthorPress }) {
+  const guest = guestById(review.guestId);
   return (
     <View style={styles.review}>
-      <View style={styles.row}>
-        <Avatar name={review.author} size={36} />
-        <View style={[styles.flex, styles.reviewHead]}>
-          <Text style={styles.guestName}>{review.author}</Text>
-          <Text style={styles.guestMeta}>
-            {review.room} · {review.when}
+      <Pressable onPress={onAuthorPress} style={styles.row} hitSlop={6}>
+        <Avatar name={guest.name} size={36} />
+        <View style={styles.flex}>
+          <Text style={[styles.name, onAuthorPress && styles.link]}>{guest.name}</Text>
+          <Text style={styles.meta}>
+            {roomName ? `${roomName} · ` : ''}
+            {review.when}
           </Text>
         </View>
-      </View>
+      </Pressable>
       <Stars value={review.rating} />
       <Text style={styles.reviewText}>{review.text}</Text>
     </View>
   );
 }
 
-const card = {
-  backgroundColor: COLORS.offWhite,
-  borderRadius: 16,
-  borderWidth: 1,
-  borderColor: COLORS.ashGrey,
-};
+export function EmptyState({ icon, title, text }) {
+  return (
+    <View style={styles.empty}>
+      <Ionicons name={icon} size={36} color={COLORS.deepBurgundy} />
+      <Text style={styles.emptyTitle}>{title}</Text>
+      {text ? <Text style={styles.emptyText}>{text}</Text> : null}
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   pressed: { opacity: 0.7 },
+  faint: { opacity: 0.4 },
   divider: { borderBottomWidth: 1, borderBottomColor: COLORS.ashGrey },
+  link: { color: COLORS.deepBurgundy },
 
   sectionHeader: {
     flexDirection: 'row',
@@ -185,11 +234,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
-  avatarText: { fontSize: 15, fontWeight: '700', color: COLORS.charcoal },
+  avatarText: { fontWeight: '700', color: COLORS.charcoal },
 
-  statCard: { ...card, flex: 1, padding: 14, gap: 4 },
+  statCard: { ...cardStyle, flex: 1, padding: 14, gap: 4 },
+  statTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   statValue: { fontSize: 22, fontWeight: '700', color: COLORS.charcoal, marginTop: 4 },
   statLabel: { fontSize: 13, color: COLORS.charcoal, opacity: 0.7 },
+
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    marginLeft: 8,
+  },
+  pillText: { fontSize: 12, fontWeight: '700' },
 
   attention: {
     flexDirection: 'row',
@@ -198,7 +259,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     minHeight: 64,
   },
-  attentionIcon: {
+  iconBox: {
     width: 40,
     height: 40,
     borderRadius: 12,
@@ -207,31 +268,33 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
-  attentionIconHigh: { backgroundColor: 'rgba(228, 71, 40, 0.12)' }, // light Vermilion tint
+  iconBoxHigh: { backgroundColor: 'rgba(228, 71, 40, 0.12)' },
   attentionTitle: { fontSize: 15, fontWeight: '600', color: COLORS.charcoal },
-  attentionDetail: { fontSize: 13, color: COLORS.charcoal, opacity: 0.7, marginTop: 2 },
-  priority: { fontSize: 12, fontWeight: '700', color: COLORS.charcoal, marginLeft: 8 },
-  priorityHigh: { color: COLORS.vermilion },
   chevron: { marginLeft: 6, opacity: 0.5 },
 
-  roomCard: { ...card, width: 230, overflow: 'hidden' },
+  statusChip: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  statusOccupied: { backgroundColor: COLORS.ashGrey },
+  statusFree: { backgroundColor: COLORS.softCyan },
+  statusText: { fontSize: 12, fontWeight: '700', color: COLORS.charcoal },
+  chipCorner: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    backgroundColor: COLORS.offWhite,
+  },
+
+  roomCard: { ...cardStyle, width: 230, overflow: 'hidden' },
   roomImage: {
     height: 110,
     backgroundColor: COLORS.softCyan,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statusChip: {
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: COLORS.ashGrey,
-  },
-  statusChipFree: { backgroundColor: COLORS.offWhite },
-  statusText: { fontSize: 12, fontWeight: '700', color: COLORS.charcoal },
   roomBody: { padding: 14, gap: 4 },
   roomName: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal },
   roomArea: { fontSize: 13, color: COLORS.charcoal, opacity: 0.7, marginLeft: 4, flex: 1 },
@@ -240,12 +303,13 @@ const styles = StyleSheet.create({
   perMonth: { fontSize: 12, fontWeight: '400', color: COLORS.charcoal },
 
   guest: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14 },
-  guestName: { fontSize: 15, fontWeight: '600', color: COLORS.charcoal },
-  guestMeta: { fontSize: 13, color: COLORS.charcoal, opacity: 0.7, marginTop: 2 },
+  name: { fontSize: 15, fontWeight: '600', color: COLORS.charcoal },
+  meta: { fontSize: 13, color: COLORS.charcoal, opacity: 0.7, marginTop: 2 },
 
-  review: { ...card, padding: 14 },
-  reviewHead: { marginLeft: 0 },
+  review: { ...cardStyle, padding: 14 },
   reviewText: { fontSize: 14, lineHeight: 20, color: COLORS.charcoal, marginTop: 8 },
-});
 
-export const cardStyle = card;
+  empty: { alignItems: 'center', padding: 32, gap: 8 },
+  emptyTitle: { fontSize: 17, fontWeight: '700', color: COLORS.charcoal },
+  emptyText: { fontSize: 14, color: COLORS.charcoal, opacity: 0.7, textAlign: 'center' },
+});

@@ -19,7 +19,6 @@ function Placeholder({ title, icon }) {
   );
 }
 
-export const HomeownerRoomsScreen = () => <Placeholder title="Rooms" icon="bed-outline" />;
 export const HomeownerMaintenanceScreen = () => (
   <Placeholder title="Maintenance" icon="construct-outline" />
 );

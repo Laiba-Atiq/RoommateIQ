@@ -4,19 +4,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../constants/colors';
+import { HomeownerStoreProvider } from '../screens/homeowner/HomeownerStore';
 import HomeownerHomeScreen from '../screens/homeowner/HomeownerHomeScreen';
+import HomeownerRoomsScreen from '../screens/homeowner/HomeownerRoomsScreen';
 import HomeownerNotificationsScreen from '../screens/homeowner/HomeownerNotificationsScreen';
+import HomeownerReviewsScreen from '../screens/homeowner/HomeownerReviewsScreen';
+import GuestProfileScreen from '../screens/homeowner/GuestProfileScreen';
+import RoomDetailScreen from '../screens/homeowner/RoomDetailScreen';
+import AddRoomScreen from '../screens/homeowner/AddRoomScreen';
 import {
   HomeownerAccountScreen,
   HomeownerMaintenanceScreen,
   HomeownerMessagesScreen,
-  HomeownerRoomsScreen,
 } from '../screens/homeowner/HomeownerTabPlaceholders';
-import { needsAttention } from '../screens/homeowner/data/mockData';
+import { openRequestsCount, unreadMessages } from '../screens/homeowner/data/mockData';
 
 // HOMEOWNER section (Saood branch).
-//   Stack: Tabs (bottom bar) + Notifications (opened from the bell)
-//   Tabs:  Home · Rooms · Maintenance · Account · Messages
+//   Stack: Tabs (bottom bar) + pages opened on top of them
+//   Tabs:  Home · Rooms · Maintenance · Messages · Account
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -25,12 +30,9 @@ const TAB_ICONS = {
   Home: ['home-outline', 'home'],
   Rooms: ['bed-outline', 'bed'],
   Maintenance: ['construct-outline', 'construct'],
-  Account: ['person-circle-outline', 'person-circle'],
   Messages: ['chatbubbles-outline', 'chatbubbles'],
+  Account: ['person-circle-outline', 'person-circle'],
 };
-
-const openMaintenance = needsAttention.filter((n) => n.target === 'Maintenance').length;
-const unreadMessages = 3;
 
 function HomeownerTabs() {
   const insets = useSafeAreaInsets();
@@ -59,27 +61,29 @@ function HomeownerTabs() {
       <Tab.Screen
         name="Maintenance"
         component={HomeownerMaintenanceScreen}
-        options={{ tabBarBadge: openMaintenance || undefined }}
+        options={{ tabBarBadge: openRequestsCount || undefined }}
       />
-      <Tab.Screen name="Account" component={HomeownerAccountScreen} />
       <Tab.Screen
         name="Messages"
         component={HomeownerMessagesScreen}
         options={{ tabBarBadge: unreadMessages || undefined }}
       />
+      <Tab.Screen name="Account" component={HomeownerAccountScreen} />
     </Tab.Navigator>
   );
 }
 
 export default function HomeownerNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="HomeownerTabs" component={HomeownerTabs} />
-      <Stack.Screen
-        name="Notifications"
-        component={HomeownerNotificationsScreen}
-        options={{ animation: 'slide_from_right' }}
-      />
-    </Stack.Navigator>
+    <HomeownerStoreProvider>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+        <Stack.Screen name="HomeownerTabs" component={HomeownerTabs} options={{ animation: 'fade' }} />
+        <Stack.Screen name="Notifications" component={HomeownerNotificationsScreen} />
+        <Stack.Screen name="Reviews" component={HomeownerReviewsScreen} />
+        <Stack.Screen name="GuestProfile" component={GuestProfileScreen} />
+        <Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
+        <Stack.Screen name="AddRoom" component={AddRoomScreen} />
+      </Stack.Navigator>
+    </HomeownerStoreProvider>
   );
 }

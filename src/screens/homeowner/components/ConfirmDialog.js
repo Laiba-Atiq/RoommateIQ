@@ -1,0 +1,72 @@
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import COLORS from '../../../constants/colors';
+
+// Confirmation pop-up for risky actions (e.g. deleting a room).
+// Cancel is the safe, easy-to-hit option; the destructive one is clearly labelled.
+export default function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm, onCancel }) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <Pressable style={styles.backdrop} onPress={onCancel}>
+        <Pressable style={styles.box} onPress={() => {}}>
+          <View style={styles.icon}>
+            <Ionicons name="trash-outline" size={26} color={COLORS.vermilion} />
+          </View>
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.message}>{message}</Text>
+          <View style={styles.buttons}>
+            <Pressable onPress={onCancel} style={({ pressed }) => [styles.btn, styles.cancel, pressed && styles.pressed]}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </Pressable>
+            <Pressable onPress={onConfirm} style={({ pressed }) => [styles.btn, styles.danger, pressed && styles.pressed]}>
+              <Text style={styles.dangerText}>{confirmLabel}</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(41, 41, 41, 0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  box: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: COLORS.offWhite,
+    borderRadius: 20,
+    padding: 22,
+    alignItems: 'center',
+  },
+  icon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(228, 71, 40, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  title: { fontSize: 18, fontWeight: '700', color: COLORS.charcoal, textAlign: 'center' },
+  message: {
+    fontSize: 14,
+    color: COLORS.charcoal,
+    opacity: 0.75,
+    textAlign: 'center',
+    marginTop: 6,
+    lineHeight: 20,
+  },
+  buttons: { flexDirection: 'row', gap: 10, marginTop: 20, alignSelf: 'stretch' },
+  btn: { flex: 1, height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  cancel: { borderWidth: 1.5, borderColor: COLORS.ashGrey },
+  cancelText: { fontSize: 16, fontWeight: '600', color: COLORS.charcoal },
+  danger: { backgroundColor: COLORS.vermilion },
+  dangerText: { fontSize: 16, fontWeight: '700', color: COLORS.offWhite },
+  pressed: { opacity: 0.75 },
+});
