@@ -22,7 +22,19 @@ app.json                  Expo config (name, icon, colours)
 assets/images/roommateiq-logo-v2.png    App logo
 assets/animations/house-build.json      Welcome screen Lottie animation
 src/
-  screens/                Splash (3 s) -> Welcome -> EmailLogin / SignUp
+  screens/                Shared screens: Splash -> Welcome -> EmailLogin / SignUp
+    homeowner/            Homeowner screens (Saood branch)
+    roommate/             Roommate screens (Laiba branch)
+  navigation/             HomeownerNavigator, RoommateNavigator, navigationRef
+  services/auth.js        Mock login (homeowner@gmail.com / roommate@gmail.com, password 12345678)
   components/             Reusable UI (AuthButton, TextField, OptionChips, ScreenHeader)
   constants/colors.js     Colour palette — use these instead of hex codes
 ```
+
+## Branches
+
+- `main` – shared base (welcome, login, sign-up, navigation, auth). Shared changes go here first.
+- `Saood` – homeowner frontend (`src/screens/homeowner`, `src/navigation/HomeownerNavigator.js`)
+- `Laiba` – roommate frontend (`src/screens/roommate`, `src/navigation/RoommateNavigator.js`)
+
+Keep role work inside your own folders so the branches merge cleanly.

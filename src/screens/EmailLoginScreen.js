@@ -7,11 +7,15 @@ import COLORS from '../constants/colors';
 import AuthButton from '../components/AuthButton';
 import ScreenHeader from '../components/ScreenHeader';
 import TextField from '../components/TextField';
+import { login, ROLE_HOME } from '../services/auth';
+import { resetTo } from '../navigation/navigationRef';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // "Continue with Email": log in with email + password.
-// There's no backend yet, so a valid form just shows a confirmation.
+// Test accounts (password 12345678):
+//   homeowner@gmail.com -> homeowner screens
+//   roommate@gmail.com  -> roommate screens
 export default function EmailLoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,11 +25,19 @@ export default function EmailLoginScreen({ navigation }) {
     const e = {};
     if (!EMAIL_RE.test(email.trim())) e.email = 'Enter a valid email address';
     if (password.length < 6) e.password = 'Password must be at least 6 characters';
-    setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) {
+      setErrors(e);
+      return;
+    }
 
-    // TODO: call the login API here
-    Alert.alert('Logged in', `Welcome back, ${email.trim()}!`);
+    // TODO: replace the mock login with the real API
+    const user = login(email, password);
+    if (!user) {
+      setErrors({ password: 'Incorrect email or password. Please try again.' });
+      return;
+    }
+    setErrors({});
+    resetTo(ROLE_HOME[user.role]); // homeowner -> HomeownerApp, roommate -> RoommateApp
   };
 
   const onForgot = () =>
