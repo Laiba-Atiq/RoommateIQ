@@ -22,9 +22,14 @@ import InfoNote from '../components/InfoNote';
 import TextField from '../components/TextField';
 import TextLink from '../components/TextLink';
 import { emailError, fakeRequest, isEmail, loginPasswordError } from '../utils/validation';
-import { notify } from '../utils/notify';
+import { login, ROLE_HOME } from '../services/auth';
+import { resetTo } from '../navigation/navigationRef';
 
-// Log in: "your front door". Frontend only: the request is simulated.
+// Log in: "your front door". Uses the shared mock login (services/auth.js):
+//   homeowner@gmail.com / 12345678 -> homeowner screens (HomeownerApp)
+//   roommate@gmail.com  / 12345678 -> roommate screens  (RoommateApp)
+// Right details: the door opens, then you're taken to your role's screens.
+// Wrong details: the door rattles and stays shut, with a message saying what to do.
 //
 // HCI notes
 //  - Real-world metaphor: as you type your email, your name appears engraved on
@@ -64,6 +69,8 @@ export default function EmailLoginScreen({ navigation }) {
   const [doorOpen, setDoorOpen] = useState(false);
   const [rattle, setRattle] = useState(0);
   const [focused, setFocused] = useState(null); // 'email' | 'password' | null
+  const [authError, setAuthError] = useState(''); // wrong email/password from the login check
+  const user = useRef(null);
   const passwordRef = useRef(null);
   const scrollRef = useRef(null);
 
@@ -85,7 +92,16 @@ export default function EmailLoginScreen({ navigation }) {
 
   const errors = {
     email: touched.email ? emailError(email) : '',
-    password: touched.password ? loginPasswordError(password) : '',
+    password: (touched.password ? loginPasswordError(password) : '') || authError,
+  };
+  // Editing either field clears the "doesn't match" message
+  const changeEmail = (v) => {
+    setEmail(v);
+    setAuthError('');
+  };
+  const changePassword = (v) => {
+    setPassword(v);
+    setAuthError('');
   };
   // Flag a field when you leave it only if you typed something; empty fields are
   // flagged on submit (don't scold before the user has tried).
@@ -105,15 +121,23 @@ export default function EmailLoginScreen({ navigation }) {
       return;
     }
     setLoading(true);
-    await fakeRequest(700); // TODO: call the login API here (wrong password -> setRattle + error)
+    await fakeRequest(700); // TODO: replace the mock login with the real API
+    const found = login(email, password);
     setLoading(false);
+    if (!found) {
+      setAuthError("That email and password don't match. Check both and try again, or reset your password.");
+      setRattle((n) => n + 1);
+      return;
+    }
+    user.current = found;
     // Step back from the close-up first, then watch the door open
     Keyboard.dismiss();
     setFocused(null);
     setTimeout(() => setDoorOpen(true), compact ? 300 : 0);
   };
 
-  const onOpened = () => notify('Welcome home!', 'You are now logged in.');
+  // After the door has opened, go to this person's part of the app
+  const onOpened = () => resetTo(ROLE_HOME[user.current.role]);
 
   // Short scene while typing, so the form fits above the keyboard
   const compactH = Math.round(Math.max(150, Math.min(sceneHeightFor(width) * 0.66, height * 0.24)));
@@ -162,7 +186,7 @@ export default function EmailLoginScreen({ navigation }) {
                 submitBehavior="submit"
                 onSubmitEditing={() => passwordRef.current?.focus()}
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={changeEmail}
                 onFocus={onFocus('email')}
                 onBlur={onBlur('email')}
                 error={errors.email}
@@ -180,7 +204,7 @@ export default function EmailLoginScreen({ navigation }) {
                   returnKeyType="go"
                   onSubmitEditing={onLogIn}
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={changePassword}
                   onFocus={onFocus('password')}
                   onBlur={onBlur('password')}
                   error={errors.password}

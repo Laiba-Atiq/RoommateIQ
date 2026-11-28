@@ -153,7 +153,7 @@ export default function DoorScene({
   const plateW = (PLATE.x2 - PLATE.x1) * s;
   const plateH = (PLATE.y2 - PLATE.y1) * s;
   const chars = Math.max((name || 'Your name').length, 4);
-  const fontSize = Math.max(6, Math.min(plateH * 0.48, (plateW * 0.84) / (chars * 0.6)));
+  const fontSize = Math.max(6, Math.min(plateH * 0.48, (plateW * 0.88) / (chars * 0.68)));
 
   const subSize = Math.max(5, Math.min(plateH * 0.3, (plateW * 0.86) / (Math.max((subtitle || '').length, 6) * 0.58)));
   const mainSize = subtitle ? Math.min(fontSize, plateH * 0.42) : fontSize;

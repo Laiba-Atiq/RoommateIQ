@@ -22,18 +22,35 @@ app.json                  Expo config (name, icon, colours)
 assets/images/roommateiq-logo-v2.png      App logo
 assets/animations/cozy-homecoming.gif     Welcome screen animation (played with expo-image)
 src/
-  screens/     Splash (2 s, tap to skip) -> Welcome -> Log in (door) / Create account (key, 3 steps)
-               Log in -> Forgot password · Create account -> Terms / Privacy (Legal)
-  components/  AuthButton, TextField, OptionChips, ScreenHeader, StepProgress, TextLink, ErrorText
-  hooks/       useReduceMotion (pauses animations when the phone's "Reduce motion" is on)
-  utils/       validation.js (shared form rules + messages), notify.js (alerts that also work on web)
-  constants/colors.js     Colour palette: use these instead of hex codes
+  screens/                Shared screens: Splash (2 s, tap to skip) -> Welcome -> Log in (door) / Create account (3 steps)
+                          Log in -> Forgot password · Create account -> Terms / Privacy (Legal)
+    homeowner/            Homeowner screens (Saood branch)
+    roommate/             Roommate screens (Laiba branch)
+  navigation/             HomeownerNavigator, RoommateNavigator, navigationRef
+  services/auth.js        Mock login (homeowner@gmail.com / roommate@gmail.com, password 12345678)
+  components/             Reusable UI: AuthButton, TextField, OptionChips, ScreenHeader, StepProgress,
+                          TextLink, ErrorText, InfoNote, DoorScene (Log in / Sign up door), KeyBuilder,
+                          ButtonAnimations, ComingSoon
+  hooks/                  useReduceMotion (pauses animations when the phone's "Reduce motion" is on)
+  utils/                  validation.js (shared form rules + messages), notify.js (alerts that also work on web)
+  constants/colors.js     Colour palette — use these instead of hex codes
 ```
 
-Frontend only for now: logins and sign-ups are simulated (`fakeRequest` in `utils/validation.js`).
+Frontend only for now: log in uses the mock accounts in `services/auth.js`; sign-up is simulated
+(`fakeRequest` in `utils/validation.js`).
+
+## Branches
+
+- `main` – shared base (welcome, login, sign-up, navigation, auth). Shared changes go here first.
+- `Saood` – homeowner frontend (`src/screens/homeowner`, `src/navigation/HomeownerNavigator.js`)
+- `Laiba` – roommate frontend (`src/screens/roommate`, `src/navigation/RoommateNavigator.js`)
+
+Keep role work inside your own folders so the branches merge cleanly.
 
 ## Design rules (from the HCI lectures)
 
+- **Brand palette.** Off White pages, Ash Grey borders, Charcoal text, Soft Cyan for secondary accents and
+  info notes (`InfoNote`), Deep Burgundy only for the main action and links.
 - **Red (vermilion) = errors only.** Links and secondary actions are burgundy + underlined. Green = success only.
 - **Never colour alone.** Errors have a ⚠ icon + text, valid fields a ✓, selected chips a ✓.
 - **Tap targets ≥ 44 pt.** Use `TextLink` for links and `AuthButton` for buttons.
