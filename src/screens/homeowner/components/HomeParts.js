@@ -91,10 +91,10 @@ const PRIORITY = {
   Low: { bg: COLORS.softCyan, fg: COLORS.charcoal, icon: 'checkmark-circle' },
 };
 
-export function PriorityPill({ priority }) {
+export function PriorityPill({ priority, style }) {
   const p = PRIORITY[priority] ?? PRIORITY.Low;
   return (
-    <View style={[styles.pill, { backgroundColor: p.bg }]} accessibilityLabel={`${priority} priority`}>
+    <View style={[styles.pill, { backgroundColor: p.bg }, style]} accessibilityLabel={`${priority} priority`}>
       <Ionicons name={p.icon} size={12} color={p.fg} />
       <Text style={[styles.pillText, { color: p.fg }]}>{priority}</Text>
     </View>

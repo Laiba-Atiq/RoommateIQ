@@ -19,9 +19,6 @@ function Placeholder({ title, icon }) {
   );
 }
 
-export const HomeownerMaintenanceScreen = () => (
-  <Placeholder title="Maintenance" icon="construct-outline" />
-);
 export const HomeownerMessagesScreen = () => (
   <Placeholder title="Messages" icon="chatbubbles-outline" />
 );

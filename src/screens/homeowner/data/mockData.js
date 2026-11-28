@@ -10,7 +10,6 @@ export const summary = {
   rentExpected: 99000,
 };
 
-export const openRequestsCount = 2;
 export const unreadMessages = 3;
 
 // ---------- Guests (public profile info only) ----------
@@ -166,30 +165,86 @@ export const roomReviews = (roomId) => reviews.filter((r) => r.roomId === roomId
 export const average = (list) =>
   list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
 
-// ---------- Needs attention ----------
-export const needsAttention = [
+// ---------- Maintenance requests (initial state for the store) ----------
+// status: 'Open' -> 'In progress' -> 'Resolved'. history holds when each step happened.
+export const STATUS_STEPS = ['Open', 'In progress', 'Resolved'];
+export const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
+
+export const CATEGORY_ICONS = {
+  Plumbing: 'water-outline',
+  Electrical: 'bulb-outline',
+  Appliance: 'snow-outline',
+  Furniture: 'hammer-outline',
+  Internet: 'wifi-outline',
+};
+
+export const initialRequests = [
   {
-    id: 'm1',
-    icon: 'water-outline',
+    id: 'mr1',
     title: 'Leaking tap in kitchen',
-    detail: 'Sunny Master Bedroom · reported today',
+    category: 'Plumbing',
+    roomId: 'r1',
+    guestId: 'g1',
     priority: 'High',
-    target: { screen: 'Maintenance' },
+    status: 'Open',
+    description:
+      'The kitchen tap keeps dripping even when fully closed. Water is collecting under the sink cabinet.',
+    history: { Open: 'Today, 9:40 am' },
   },
+  {
+    id: 'mr2',
+    title: 'Broken light in hallway',
+    category: 'Electrical',
+    roomId: 'r2',
+    guestId: 'g2',
+    priority: 'Medium',
+    status: 'In progress',
+    description: 'The hallway ceiling light flickers and then goes off. Changing the bulb did not help.',
+    history: { Open: 'Mon, 6:15 pm', 'In progress': 'Tue, 11:00 am' },
+  },
+  {
+    id: 'mr3',
+    title: 'Wardrobe door hinge loose',
+    category: 'Furniture',
+    roomId: 'r2',
+    guestId: 'g4',
+    priority: 'Low',
+    status: 'Open',
+    description: 'The left wardrobe door has a loose hinge and does not close properly.',
+    history: { Open: 'Yesterday, 8:20 pm' },
+  },
+  {
+    id: 'mr4',
+    title: 'AC not cooling',
+    category: 'Appliance',
+    roomId: 'r1',
+    guestId: 'g1',
+    priority: 'Medium',
+    status: 'Resolved',
+    description: 'The air conditioner runs but the room stays warm.',
+    history: { Open: '12 Oct', 'In progress': '12 Oct', Resolved: '14 Oct' },
+  },
+  {
+    id: 'mr5',
+    title: 'Wi-Fi keeps disconnecting',
+    category: 'Internet',
+    roomId: 'r2',
+    guestId: 'g2',
+    priority: 'Low',
+    status: 'Resolved',
+    description: 'Wi-Fi drops every few minutes in the evening.',
+    history: { Open: '2 Oct', 'In progress': '3 Oct', Resolved: '5 Oct' },
+  },
+];
+
+// Other things that need the homeowner (maintenance rows come from the store)
+export const otherAttention = [
   {
     id: 'q1',
     icon: 'chatbubble-ellipses-outline',
     title: '3 new room inquiries',
     detail: 'Studio near FAST · reply to keep them interested',
     target: { screen: 'Messages' },
-  },
-  {
-    id: 'm2',
-    icon: 'bulb-outline',
-    title: 'Broken light in hallway',
-    detail: 'Cozy Shared Room · in progress',
-    priority: 'Medium',
-    target: { screen: 'Maintenance' },
   },
 ];
 
@@ -203,7 +258,7 @@ export const initialNotifications = [
     text: 'Ayesha reported a leaking tap in the kitchen.',
     when: '10 min ago',
     unread: true,
-    target: { screen: 'Maintenance' },
+    target: { screen: 'MaintenanceDetail', params: { requestId: 'mr1' } },
   },
   {
     id: 'n2',

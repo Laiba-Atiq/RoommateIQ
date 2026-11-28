@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../constants/colors';
-import { HomeownerStoreProvider } from '../screens/homeowner/HomeownerStore';
+import { HomeownerStoreProvider, useHomeownerStore } from '../screens/homeowner/HomeownerStore';
 import HomeownerHomeScreen from '../screens/homeowner/HomeownerHomeScreen';
 import HomeownerRoomsScreen from '../screens/homeowner/HomeownerRoomsScreen';
 import HomeownerNotificationsScreen from '../screens/homeowner/HomeownerNotificationsScreen';
@@ -12,12 +12,13 @@ import HomeownerReviewsScreen from '../screens/homeowner/HomeownerReviewsScreen'
 import GuestProfileScreen from '../screens/homeowner/GuestProfileScreen';
 import RoomDetailScreen from '../screens/homeowner/RoomDetailScreen';
 import AddRoomScreen from '../screens/homeowner/AddRoomScreen';
+import HomeownerMaintenanceScreen from '../screens/homeowner/HomeownerMaintenanceScreen';
+import MaintenanceDetailScreen from '../screens/homeowner/MaintenanceDetailScreen';
 import {
   HomeownerAccountScreen,
-  HomeownerMaintenanceScreen,
   HomeownerMessagesScreen,
 } from '../screens/homeowner/HomeownerTabPlaceholders';
-import { openRequestsCount, unreadMessages } from '../screens/homeowner/data/mockData';
+import { unreadMessages } from '../screens/homeowner/data/mockData';
 
 // HOMEOWNER section (Saood branch).
 //   Stack: Tabs (bottom bar) + pages opened on top of them
@@ -36,6 +37,7 @@ const TAB_ICONS = {
 
 function HomeownerTabs() {
   const insets = useSafeAreaInsets();
+  const { activeRequestsCount } = useHomeownerStore();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -61,7 +63,7 @@ function HomeownerTabs() {
       <Tab.Screen
         name="Maintenance"
         component={HomeownerMaintenanceScreen}
-        options={{ tabBarBadge: openRequestsCount || undefined }}
+        options={{ tabBarBadge: activeRequestsCount || undefined }}
       />
       <Tab.Screen
         name="Messages"
@@ -83,6 +85,7 @@ export default function HomeownerNavigator() {
         <Stack.Screen name="GuestProfile" component={GuestProfileScreen} />
         <Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
         <Stack.Screen name="AddRoom" component={AddRoomScreen} />
+        <Stack.Screen name="MaintenanceDetail" component={MaintenanceDetailScreen} />
       </Stack.Navigator>
     </HomeownerStoreProvider>
   );

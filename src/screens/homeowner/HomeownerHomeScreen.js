@@ -22,8 +22,9 @@ import {
   formatPKR,
   guestRating,
   guests,
-  needsAttention,
-  openRequestsCount,
+  otherAttention,
+  CATEGORY_ICONS,
+  PRIORITY_ORDER,
   reviews,
   roomReviews,
   summary,
@@ -39,7 +40,7 @@ const greeting = () => {
 // Homeowner Home: at-a-glance status first, then what needs action,
 // then best-performing rooms and guests, then latest reviews.
 export default function HomeownerHomeScreen({ navigation }) {
-  const { rooms, roomById } = useHomeownerStore();
+  const { rooms, roomById, requests, activeRequestsCount } = useHomeownerStore();
   const firstName = (getCurrentUser()?.name ?? 'there').split(' ')[0];
   const collectedPct = Math.round((summary.rentCollected / summary.rentExpected) * 100);
 
@@ -52,10 +53,25 @@ export default function HomeownerHomeScreen({ navigation }) {
   const topGuests = [...guests].sort((a, b) => guestRating(b) - guestRating(a)).slice(0, 3);
   const recent = reviews.slice(0, 2);
 
+  // Most urgent unresolved maintenance (High/Medium) first, then other to-dos
+  const urgentRequests = requests
+    .filter((r) => r.status !== 'Resolved' && r.priority !== 'Low')
+    .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority])
+    .slice(0, 2)
+    .map((r) => ({
+      id: r.id,
+      icon: CATEGORY_ICONS[r.category],
+      title: r.title,
+      detail: `${roomById(r.roomId)?.name ?? 'Removed listing'} · ${r.status === 'Open' ? `reported ${r.history.Open.toLowerCase()}` : 'in progress'}`,
+      priority: r.priority,
+      target: { screen: 'MaintenanceDetail', params: { requestId: r.id } },
+    }));
+  const needsAttention = [urgentRequests[0], ...otherAttention, ...urgentRequests.slice(1)].filter(Boolean);
+
   const stats = [
     { key: 'listings', icon: 'bed-outline', value: String(rooms.length), label: 'Listings', to: 'Rooms' },
     { key: 'rating', icon: 'star-outline', value: average(reviews).toFixed(1), label: 'Avg rating', to: 'Reviews' },
-    { key: 'requests', icon: 'construct-outline', value: String(openRequestsCount), label: 'Open requests', to: 'Maintenance' },
+    { key: 'requests', icon: 'construct-outline', value: String(activeRequestsCount), label: 'Open requests', to: 'Maintenance' },
   ];
 
   const openGuest = (guestId) => goTo(navigation, 'GuestProfile', { guestId });
