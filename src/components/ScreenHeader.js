@@ -8,9 +8,10 @@ import COLORS from '../constants/colors';
 //  - Back button is 44 × 44 and labelled for screen readers: a clearly
 //    marked exit (user control and freedom).
 //  - `symbol` repeats the icon from the Welcome button the user tapped
-//    (door = Log in, key = Sign up), so they know where they are (consistency,
+//    (door = Log in, open lock = Sign up), so they know where they are (consistency,
 //    "knowing where you are").
-export default function ScreenHeader({ title, subtitle, onBack, symbol, backLabel = 'Go back' }) {
+// `art` (optional) replaces the symbol tile with a custom illustration, e.g. KeyBuilder.
+export default function ScreenHeader({ title, subtitle, onBack, symbol, art, backLabel = 'Go back' }) {
   return (
     <View style={styles.wrap}>
       {onBack && (
@@ -23,7 +24,8 @@ export default function ScreenHeader({ title, subtitle, onBack, symbol, backLabe
           <Ionicons name="arrow-back" size={24} color={COLORS.charcoal} />
         </Pressable>
       )}
-      {symbol && (
+      {art}
+      {symbol && !art && (
         <View style={styles.symbol} importantForAccessibility="no-hide-descendants">
           <MaterialCommunityIcons name={symbol} size={30} color={COLORS.deepBurgundy} />
         </View>

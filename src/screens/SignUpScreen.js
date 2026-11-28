@@ -1,128 +1,143 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../constants/colors';
 import AuthButton from '../components/AuthButton';
+import DoorScene, { sceneHeightFor } from '../components/DoorScene';
 import ErrorText from '../components/ErrorText';
+import InfoNote from '../components/InfoNote';
+import KeyBuilder from '../components/KeyBuilder';
 import OptionChips from '../components/OptionChips';
 import ScreenHeader from '../components/ScreenHeader';
 import StepProgress from '../components/StepProgress';
 import TextField from '../components/TextField';
 import TextLink from '../components/TextLink';
 import { confirmDiscard, notify } from '../utils/notify';
-import {
-  PASSWORD_RULES,
-  emailError,
-  fakeRequest,
-  isEmail,
-  isStrongPassword,
-  nameError,
-  newPasswordError,
-} from '../utils/validation';
+import { PASSWORD_RULES, emailError, fakeRequest, isEmail, isStrongPassword, newPasswordError } from '../utils/validation';
 
-// Create account in 3 short steps. Frontend only: the request is simulated.
-// Fields follow the project doc: name, university/workplace, city,
-// gender preference and role (offering / looking / both).
+// Create account: "set up your door". Common to everyone. Homeowners and
+// room-seekers pick their role AFTER this, so nothing here is role-specific.
+// Frontend only: the request is simulated.
+//
+//  1. Your name    -> the door scene: name engraved on the nameplate as you type
+//  2. Your key     -> plain form: email + password + terms; a Soft Cyan key
+//                     forms piece by piece as each entry is done (KeyBuilder)
+//  3. About you    -> plain form, OPTIONAL: city, student / professional, where,
+//                     gender
+//  Finish          -> the door comes back with your name (and city · role) and
+//                     opens; next comes "Find a room / Rent out a room"
 //
 // HCI notes
-//  - 3 steps of 2–4 fields instead of one long page, with "Step x of 3"
+//  - Same door as Welcome and Log in (consistency, real-world metaphor), and
+//    every answer visibly changes it (Norman: feedback, visibility).
+//  - One small group of questions per step, "Step x of 3" always shown
 //    (simplify task structure, 7±2, visibility of system status).
-//  - Back (header arrow or Android back) returns to the previous step and keeps
-//    everything typed; leaving with data asks first (user control, forgiveness).
-//  - Live password checklist turns ✓ green as each rule is met (feedback,
-//    error prevention, recognition rather than recall).
-//  - City and role are picked, not typed (constraints, recognition).
-//  - Terms box starts unticked and the documents are readable before agreeing
-//    (ethical design: informed consent, no pre-checked boxes).
-const STEPS = ['Account', 'About you', 'Preferences'];
-const CITIES = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Other'];
-const ROLES = ['Looking for a room', 'Offering a room', 'Both'];
-const GENDER_PREFS = ['Female', 'Male', 'No preference'];
+//  - Optional step says so and has "Skip for now" (user control and freedom).
+//  - Password: one field with show/hide and a live rule checklist instead of a
+//    "confirm password" box (error prevention without extra effort).
+//  - City / occupation / gender are picked, not typed (recognition, constraints).
+//  - Back keeps everything typed; leaving with data asks first (forgiveness).
+//  - Terms box starts unticked and both documents are readable before agreeing
+//    (ethical design: informed consent).
+//  - While typing, the scene zooms in on the plate or padlock so it stays
+//    visible above the keyboard.
 
-const STEP_FIELDS = [
-  ['name', 'email', 'password', 'confirm'],
-  ['institution', 'city', 'cityOther'],
-  ['role', 'gender', 'agreed'],
+const STEPS = ['Your name', 'Your key', 'About you'];
+const CITIES = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Other'];
+const OCCUPATIONS = ['Student', 'Working professional', 'Other'];
+const GENDERS = ['Female', 'Male', 'Prefer not to say'];
+
+const HEADINGS = [
+  ['Put your name on the door', 'This is how people on RoommateIQ will see you.'],
+  ['Now make your key', 'You’ll use these to log in.'],
+  ['A little about you', 'Helps people near you find you.'],
 ];
+
+const REQUIRED = [['name'], ['email', 'password', 'agreed'], []];
 
 const EMPTY = {
   name: '',
   email: '',
   password: '',
-  confirm: '',
-  institution: '',
+  agreed: false,
   city: '',
   cityOther: '',
-  role: '',
+  occupation: '',
+  place: '',
   gender: '',
-  agreed: false,
 };
 
 function fieldError(key, f) {
   switch (key) {
     case 'name':
-      return nameError(f.name);
+      return f.name.trim().length < 2 ? 'Enter your full name' : '';
     case 'email':
       return emailError(f.email);
     case 'password':
       return newPasswordError(f.password);
-    case 'confirm':
-      if (!f.confirm) return 'Type your password again';
-      return f.confirm !== f.password ? "Passwords don't match. Retype the same password." : '';
-    case 'institution':
-      return f.institution.trim() ? '' : 'Enter your university or workplace';
-    case 'city':
-      return f.city ? '' : 'Choose your city';
-    case 'cityOther':
-      return f.city === 'Other' && !f.cityOther.trim() ? 'Type the name of your city' : '';
-    case 'role':
-      return f.role ? '' : 'Choose what brings you here';
-    case 'gender':
-      return f.gender ? '' : 'Choose a preference (you can change it later)';
     case 'agreed':
-      return f.agreed ? '' : 'Tick the box to agree before creating your account';
+      return f.agreed ? '' : 'Tick the box to agree before continuing';
     default:
       return '';
   }
 }
 
+const titleCase = (v) => v.replace(/\s+/g, ' ').replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+
 export default function SignUpScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(EMPTY);
   const [touched, setTouched] = useState({});
   const [loading, setLoading] = useState(false);
+  const [doorOpen, setDoorOpen] = useState(false);
+  const [rattle, setRattle] = useState(0);
+  const [focused, setFocused] = useState(null);
+  const [finishing, setFinishing] = useState(false); // door shown again for the final opening
   const finished = useRef(false);
   const scrollRef = useRef(null);
-  const refs = {
-    email: useRef(null),
-    password: useRef(null),
-    confirm: useRef(null),
-    cityOther: useRef(null),
-  };
+  const passwordRef = useRef(null);
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
-  const touch = (key) => () => setTouched((t) => ({ ...t, [key]: true }));
-  // Text fields: flag on leaving only if something was typed; empty ones are
-  // flagged when you press Next (don't scold before the user has tried).
-  const blur = (key) => () => String(form[key]).trim() && touch(key)();
+  const touch = (key) => setTouched((t) => ({ ...t, [key]: true }));
   const err = (key) => (touched[key] ? fieldError(key, form) : '');
   const hasData = Object.keys(EMPTY).some((k) => form[k] !== EMPTY[k]);
 
+  // Text fields: flag on leaving only if something was typed
+  const onFocus = (key) => () => setFocused(key);
+  const onBlur = (key) => () => {
+    setFocused((f) => (f === key ? null : f));
+    if (String(form[key]).trim()) touch(key);
+  };
+
+  // Closing the keyboard (e.g. Android back) leaves the field focused; blur it
   useEffect(() => {
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [step]);
+    const sub = Keyboard.addListener('keyboardDidHide', () => TextInput.State.currentlyFocusedInput?.()?.blur?.());
+    return () => sub.remove();
+  }, []);
+
+  const compact = focused !== null && !doorOpen;
+  // A field that disappears with its step doesn't fire blur, so reset here
+  useEffect(() => setFocused(null), [step]);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: !compact });
+  }, [compact, step]);
 
   // Back = previous step. Leaving the screen with typed data asks first.
   useEffect(
@@ -148,234 +163,258 @@ export default function SignUpScreen({ navigation }) {
     [navigation, step, hasData]
   );
 
-  const stepIsValid = () => {
-    const fields = STEP_FIELDS[step];
-    setTouched((t) => ({ ...t, ...Object.fromEntries(fields.map((k) => [k, true])) }));
-    const ok = fields.every((k) => !fieldError(k, form));
-    if (!ok) AccessibilityInfo.announceForAccessibility?.('Some answers need fixing. Check the messages under each field.');
-    return ok;
-  };
-
-  const onNext = async () => {
-    if (!stepIsValid()) return;
-    if (step < STEPS.length - 1) {
-      setStep(step + 1);
-      return;
-    }
+  const finish = async () => {
     setLoading(true);
     await fakeRequest(); // TODO: send `form` to the sign-up API
     setLoading(false);
+    Keyboard.dismiss();
+    setFocused(null);
     finished.current = true;
-    notify(
-      'Account created',
-      `Welcome to RoommateIQ, ${form.name.trim().split(' ')[0]}! Next up: a 2-minute compatibility quiz.`
-    );
+    setFinishing(true); // bring the door back, closed, with the name on it
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    setTimeout(() => setDoorOpen(true), 500);
   };
 
+  const onNext = () => {
+    const fields = REQUIRED[step];
+    setTouched((t) => ({ ...t, ...Object.fromEntries(fields.map((k) => [k, true])) }));
+    if (!fields.every((k) => !fieldError(k, form))) {
+      setRattle((n) => n + 1);
+      AccessibilityInfo.announceForAccessibility?.('Some answers need fixing. Check the messages under each field.');
+      return;
+    }
+    if (step < STEPS.length - 1) setStep(step + 1);
+    else finish();
+  };
+
+  const onOpened = () =>
+    notify(
+      `Welcome, ${titleCase(form.name.trim()).split(' ')[0]}!`,
+      'Your door is ready. Next: tell us whether you want to find a room or rent one out.'
+    );
+
+  // What the door shows
+  const city = form.city === 'Other' ? titleCase(form.cityOther.trim()) : form.city;
+  const occ = form.occupation === 'Working professional' ? 'Professional' : form.occupation === 'Other' ? '' : form.occupation;
+  const subtitle = [city, occ].filter(Boolean).join(' · ');
+  const showDoor = step === 0 || finishing;
+  const symbol = 'account-outline';
+  const keyArt =
+    step === 1 ? (
+      <KeyBuilder
+        bow={isEmail(form.email)}
+        shaft={form.password.length >= 8}
+        teeth={/\d/.test(form.password)}
+        ready={form.agreed}
+      />
+    ) : null;
+
+  const compactH = Math.round(Math.max(150, Math.min(sceneHeightFor(width) * 0.66, height * 0.24)));
+  const [heading, sub] = HEADINGS[step];
+  const placeLabel =
+    form.occupation === 'Student' ? 'University' : form.occupation === 'Working professional' ? 'Workplace' : 'University or workplace';
+
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={styles.screen}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ScreenHeader
-            symbol="key-variant"
-            title="Create account"
-            subtitle={
-              [
-                'Start with the basics you’ll log in with.',
-                'This helps us show rooms and people near you.',
-                'Last step. You can change these later.',
-              ][step]
-            }
-            onBack={() => navigation.goBack()}
-            backLabel={step > 0 ? 'Back to previous step' : 'Go back'}
-          />
-          <StepProgress step={step} steps={STEPS} />
-
-          {step === 0 && (
-            <View style={styles.group}>
-              <TextField
-                label="Full name"
-                icon="person-outline"
-                placeholder="e.g. Ayesha Khan"
-                autoCapitalize="words"
-                autoComplete="name"
-                returnKeyType="next"
-                submitBehavior="submit"
-                onSubmitEditing={() => refs.email.current?.focus()}
-                value={form.name}
-                onChangeText={set('name')}
-                onBlur={blur('name')}
-                error={err('name')}
-              />
-              <TextField
-                ref={refs.email}
-                label="Email"
-                icon="mail-outline"
-                placeholder="you@example.com"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                returnKeyType="next"
-                submitBehavior="submit"
-                onSubmitEditing={() => refs.password.current?.focus()}
-                value={form.email}
-                onChangeText={set('email')}
-                onBlur={blur('email')}
-                error={err('email')}
-                valid={touched.email && isEmail(form.email)}
-              />
-              <View>
-                <TextField
-                  ref={refs.password}
-                  label="Password"
-                  icon="lock-closed-outline"
-                  placeholder="Create a password"
-                  secure
-                  autoComplete="new-password"
-                  textContentType="newPassword"
-                  returnKeyType="next"
-                  submitBehavior="submit"
-                  onSubmitEditing={() => refs.confirm.current?.focus()}
-                  value={form.password}
-                  onChangeText={set('password')}
-                  onBlur={blur('password')}
-                  error={err('password')}
-                  valid={isStrongPassword(form.password)}
-                />
-                <PasswordChecklist password={form.password} />
-              </View>
-              <TextField
-                ref={refs.confirm}
-                label="Confirm password"
-                icon="lock-closed-outline"
-                placeholder="Type it again"
-                secure
-                autoComplete="new-password"
-                returnKeyType="next"
-                onSubmitEditing={onNext}
-                value={form.confirm}
-                onChangeText={set('confirm')}
-                onBlur={blur('confirm')}
-                error={err('confirm')}
-                valid={!!form.confirm && form.confirm === form.password}
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+        >
+          {showDoor ? (
+            <DoorScene
+              width={width}
+              compactHeight={compactH}
+              compact={compact}
+              name={titleCase(form.name.trim())}
+              subtitle={finishing ? subtitle : ''}
+              open={doorOpen}
+              rattle={rattle}
+              onOpened={onOpened}
+            />
+          ) : (
+            <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+              <ScreenHeader
+                symbol={symbol}
+                art={keyArt}
+                title={heading}
+                subtitle={sub}
+                onBack={() => navigation.goBack()}
+                backLabel="Back to previous step"
               />
             </View>
           )}
 
-          {step === 1 && (
-            <View style={styles.group}>
-              <TextField
-                label="University or workplace"
-                icon="school-outline"
-                placeholder="e.g. FAST NUCES"
-                autoCapitalize="words"
-                returnKeyType="done"
-                value={form.institution}
-                onChangeText={set('institution')}
-                onBlur={blur('institution')}
-                error={err('institution')}
-              />
-              <OptionChips
-                label="City"
-                options={CITIES}
-                value={form.city}
-                onChange={(v) => {
-                  set('city')(v);
-                  touch('city')();
-                  if (v === 'Other') setTimeout(() => refs.cityOther.current?.focus(), 50);
-                }}
-                error={err('city')}
-              />
-              {form.city === 'Other' && (
+          <View style={[styles.card, { paddingBottom: 20 + insets.bottom }]}>
+            <StepProgress step={step} steps={STEPS} />
+            {showDoor && (
+              <>
+                <Text style={styles.title} accessibilityRole="header">
+                  {heading}
+                </Text>
+                {!compact && <Text style={styles.subtitle}>{sub}</Text>}
+              </>
+            )}
+
+            {step === 0 && (
+              <View style={styles.form}>
                 <TextField
-                  ref={refs.cityOther}
-                  label="Your city"
-                  icon="location-outline"
-                  placeholder="e.g. Multan"
+                  label="Full name"
+                  icon="person-outline"
+                  placeholder="e.g. Ayesha Khan"
                   autoCapitalize="words"
+                  autoComplete="name"
                   returnKeyType="next"
                   onSubmitEditing={onNext}
-                  value={form.cityOther}
-                  onChangeText={set('cityOther')}
-                  onBlur={blur('cityOther')}
-                  error={err('cityOther')}
+                  maxLength={40}
+                  value={form.name}
+                  onChangeText={set('name')}
+                  onFocus={onFocus('name')}
+                  onBlur={onBlur('name')}
+                  error={err('name')}
                 />
-              )}
-            </View>
-          )}
-
-          {step === 2 && (
-            <View style={styles.group}>
-              <OptionChips
-                label="What brings you here?"
-                options={ROLES}
-                value={form.role}
-                onChange={(v) => {
-                  set('role')(v);
-                  touch('role')();
-                }}
-                error={err('role')}
-              />
-              <OptionChips
-                label="Roommate gender preference"
-                options={GENDER_PREFS}
-                value={form.gender}
-                onChange={(v) => {
-                  set('gender')(v);
-                  touch('gender')();
-                }}
-                error={err('gender')}
-              />
-
-              <View>
-                <Pressable
-                  onPress={() => {
-                    set('agreed')(!form.agreed);
-                    touch('agreed')();
-                  }}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: form.agreed }}
-                  accessibilityLabel="I agree to the Terms of Service and Privacy Policy"
-                  style={styles.termsRow}
-                >
-                  <View style={[styles.checkbox, form.agreed && styles.checkboxOn]}>
-                    {form.agreed && <Ionicons name="checkmark" size={18} color={COLORS.white} />}
-                  </View>
-                  <Text style={styles.termsText}>I agree to the Terms of Service and Privacy Policy</Text>
-                </Pressable>
-                <View style={styles.termsLinks}>
-                  <TextLink
-                    title="Read Terms"
-                    onPress={() => navigation.navigate('Legal', { doc: 'terms' })}
-                  />
-                  <TextLink
-                    title="Read Privacy Policy"
-                    onPress={() => navigation.navigate('Legal', { doc: 'privacy' })}
-                  />
-                </View>
-                <ErrorText>{err('agreed')}</ErrorText>
               </View>
-            </View>
-          )}
+            )}
 
-          <AuthButton
-            title={step < STEPS.length - 1 ? 'Next' : 'Create account'}
-            icon={step < STEPS.length - 1 ? 'arrow-right' : 'key-variant'}
-            variant="primary"
-            loading={loading}
-            onPress={onNext}
-          />
+            {step === 1 && (
+              <View style={styles.form}>
+                <TextField
+                  label="Email"
+                  icon="mail-outline"
+                  placeholder="you@example.com"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  value={form.email}
+                  onChangeText={set('email')}
+                  onFocus={onFocus('email')}
+                  onBlur={onBlur('email')}
+                  error={err('email')}
+                  valid={touched.email && isEmail(form.email)}
+                />
+                <View>
+                  <TextField
+                    ref={passwordRef}
+                    label="Password"
+                    icon="lock-closed-outline"
+                    placeholder="Create a password"
+                    secure
+                    autoComplete="new-password"
+                    textContentType="newPassword"
+                    returnKeyType="done"
+                    value={form.password}
+                    onChangeText={set('password')}
+                    onFocus={onFocus('password')}
+                    onBlur={onBlur('password')}
+                    error={err('password')}
+                    valid={isStrongPassword(form.password)}
+                  />
+                  <PasswordChecklist password={form.password} />
+                </View>
 
-          {step === 0 && (
-            <View style={styles.footer}>
-              <Text style={styles.footerText}>Already have an account?</Text>
-              <TextLink title="Log in" onPress={() => navigation.replace('EmailLogin')} />
-            </View>
-          )}
+                <View>
+                  <Pressable
+                    onPress={() => {
+                      set('agreed')(!form.agreed);
+                      touch('agreed');
+                    }}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: form.agreed }}
+                    accessibilityLabel="I agree to the Terms of Service and Privacy Policy"
+                    style={styles.termsRow}
+                  >
+                    <View style={[styles.checkbox, form.agreed && styles.checkboxOn]}>
+                      {form.agreed && <Ionicons name="checkmark" size={18} color={COLORS.white} />}
+                    </View>
+                    <Text style={styles.termsText}>I agree to the Terms of Service and Privacy Policy</Text>
+                  </Pressable>
+                  <View style={styles.termsLinks}>
+                    <TextLink title="Read Terms" onPress={() => navigation.navigate('Legal', { doc: 'terms' })} />
+                    <TextLink title="Read Privacy Policy" onPress={() => navigation.navigate('Legal', { doc: 'privacy' })} />
+                  </View>
+                  <ErrorText>{err('agreed')}</ErrorText>
+                </View>
+              </View>
+            )}
+
+            {step === 2 && (
+              <View style={styles.form}>
+                <OptionChips label="City" options={CITIES} value={form.city} onChange={set('city')} />
+                {form.city === 'Other' && (
+                  <TextField
+                    label="Your city"
+                    icon="location-outline"
+                    placeholder="e.g. Multan"
+                    autoCapitalize="words"
+                    value={form.cityOther}
+                    onChangeText={set('cityOther')}
+                    onFocus={onFocus('cityOther')}
+                    onBlur={onBlur('cityOther')}
+                  />
+                )}
+                <OptionChips label="I'm a…" options={OCCUPATIONS} value={form.occupation} onChange={set('occupation')} />
+                {!!form.occupation && (
+                  <TextField
+                    label={placeLabel}
+                    icon={form.occupation === 'Student' ? 'school-outline' : 'briefcase-outline'}
+                    placeholder={form.occupation === 'Student' ? 'e.g. FAST NUCES' : 'e.g. Systems Ltd'}
+                    autoCapitalize="words"
+                    value={form.place}
+                    onChangeText={set('place')}
+                    onFocus={onFocus('place')}
+                    onBlur={onBlur('place')}
+                  />
+                )}
+                <View>
+                  <OptionChips label="Gender" options={GENDERS} value={form.gender} onChange={set('gender')} />
+                  <Text style={styles.note}>Only used for matching, for example women-only homes.</Text>
+                </View>
+                <InfoNote icon="time-outline">Everything on this step is optional. You can add or change it later in your profile.</InfoNote>
+              </View>
+            )}
+
+            <AuthButton
+              title={step < STEPS.length - 1 ? 'Next' : 'Open my door'}
+              icon={step < STEPS.length - 1 ? 'arrow-right' : 'door-open'}
+              variant="primary"
+              loading={loading}
+              onPress={onNext}
+            />
+
+            {step === 2 && (
+              <View style={styles.center}>
+                <TextLink title="Skip for now" onPress={finish} accessibilityHint="Creates your account without these details" />
+              </View>
+            )}
+
+            {step === 0 && (
+              <View style={styles.footer}>
+                <Text style={styles.footerText}>Already have an account?</Text>
+                <TextLink title="Log in" onPress={() => navigation.replace('EmailLogin')} />
+              </View>
+            )}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+
+      {showDoor && (
+        <Pressable
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel={step > 0 ? 'Back to previous step' : 'Go back'}
+          style={({ pressed }) => [styles.back, { top: insets.top + 8 }, pressed && styles.pressed]}
+        >
+          <Ionicons name="arrow-back" size={24} color={COLORS.charcoal} />
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -386,17 +425,8 @@ function PasswordChecklist({ password }) {
       {PASSWORD_RULES.map((rule) => {
         const met = rule.test(password);
         return (
-          <View
-            key={rule.id}
-            style={styles.ruleRow}
-            accessible
-            accessibilityLabel={`${rule.label}: ${met ? 'done' : 'not yet'}`}
-          >
-            <Ionicons
-              name={met ? 'checkmark-circle' : 'ellipse-outline'}
-              size={18}
-              color={met ? COLORS.success : COLORS.muted}
-            />
+          <View key={rule.id} style={styles.ruleRow} accessible accessibilityLabel={`${rule.label}: ${met ? 'done' : 'not yet'}`}>
+            <Ionicons name={met ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={met ? COLORS.success : COLORS.muted} />
             <Text style={[styles.ruleText, met && styles.ruleMet]}>{rule.label}</Text>
           </View>
         );
@@ -406,20 +436,48 @@ function PasswordChecklist({ password }) {
 }
 
 const styles = StyleSheet.create({
-  safe: {
+  screen: {
     flex: 1,
     backgroundColor: COLORS.offWhite,
   },
   flex: {
     flex: 1,
   },
-  content: {
-    padding: 24,
-    paddingBottom: 40,
+  scroll: {
+    flexGrow: 1,
   },
-  group: {
-    gap: 20,
-    marginBottom: 28,
+  header: {
+    paddingHorizontal: 24,
+    marginBottom: -8,
+  },
+  card: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    backgroundColor: COLORS.offWhite,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: COLORS.charcoal,
+    marginTop: -8,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 15,
+    lineHeight: 21,
+    color: COLORS.muted,
+  },
+  form: {
+    gap: 16,
+    marginTop: 16,
+    marginBottom: 20,
+  },
+  note: {
+    marginTop: 6,
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.muted,
   },
   checklist: {
     marginTop: 8,
@@ -469,8 +527,12 @@ const styles = StyleSheet.create({
     gap: 20,
     marginLeft: 38,
   },
+  center: {
+    alignItems: 'center',
+    marginTop: 8,
+  },
   footer: {
-    marginTop: 20,
+    marginTop: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -479,5 +541,18 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 15,
     color: COLORS.charcoal,
+  },
+  back: {
+    position: 'absolute',
+    left: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });
