@@ -27,7 +27,7 @@ export default function SplashScreen({ navigation }) {
     <View style={styles.container}>
       <StatusBar style="light" />
       <Animated.Image
-        source={require('../../assets/images/roommateiq-logo.png')}
+        source={require('../../assets/images/roommateiq-logo-v2.png')}
         style={[styles.logo, { opacity: fade, transform: [{ scale }] }]}
         resizeMode="contain"
       />
