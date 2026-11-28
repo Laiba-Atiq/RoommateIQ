@@ -56,7 +56,7 @@ export default function RoommateHomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 24, paddingBottom: 130 },
+  content: { paddingHorizontal: 24, paddingBottom: 100 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   section: { fontSize: 18, fontWeight: '700', color: COLORS.charcoal },
   list: { gap: 12, marginBottom: 12 },

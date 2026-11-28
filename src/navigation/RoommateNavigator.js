@@ -1,5 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { StatusBar } from 'expo-status-bar';
 
 import GlassTabBar from '../components/GlassTabBar';
 import RoommateHomeScreen from '../screens/roommate/RoommateHomeScreen';
@@ -39,10 +40,13 @@ function Tabs() {
 
 export default function RoommateNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="RoommateTabs" component={Tabs} />
-      <Stack.Screen name="Notifications" component={NotificationsScreen} />
-      <Stack.Screen name="Favourites" component={FavouritesScreen} />
-    </Stack.Navigator>
+    <>
+      <StatusBar style="dark" />
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="RoommateTabs" component={Tabs} />
+        <Stack.Screen name="Notifications" component={NotificationsScreen} />
+        <Stack.Screen name="Favourites" component={FavouritesScreen} />
+      </Stack.Navigator>
+    </>
   );
 }

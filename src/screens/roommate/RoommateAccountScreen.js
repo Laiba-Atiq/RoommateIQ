@@ -79,7 +79,7 @@ export default function RoommateAccountScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 24, paddingBottom: 130 },
+  content: { paddingHorizontal: 24, paddingBottom: 100 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   avatar: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   initials: { fontSize: 22, fontWeight: '700', color: COLORS.deepBurgundy },

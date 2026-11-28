@@ -22,8 +22,9 @@ import useReduceMotion from '../hooks/useReduceMotion';
 //  - The bar floats over the content (glass blur), so screens leave bottom padding.
 
 const ICONS = { Home: 'home', Search: 'search', Household: 'people-circle', Messages: 'chatbubble', Account: 'person' };
-const BLOB = 46;
-const CENTER_Y = 7 + BLOB / 2;
+const BLOB = 40;
+const TOP = 6;
+const CENTER_Y = TOP + BLOB / 2;
 const DROP_COUNT = 7;
 const KEYS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -81,14 +82,15 @@ export default function GlassTabBar({ state, descriptors, navigation }) {
     });
   }, [state.index]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const bottom = Math.max(insets.bottom, 10) + 6;
+  const bottom = Math.max(insets.bottom, 6) + 4;
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       <View style={styles.glass}>
-        {/* see-through glass: light blur, almost no tint, a glossy rim */}
-        <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'android' ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.07)' }]} />
+        {/* frosted glass: blur + enough white that content behind never fights the labels.
+            Android can't blur, so it gets a nearly solid tint instead. */}
+        <BlurView intensity={70} tint="light" style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'android' ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.5)' }]} />
         <LinearGradient
           pointerEvents="none"
           colors={['rgba(255,255,255,0.55)', 'rgba(255,255,255,0)', 'rgba(255,255,255,0.14)']}
@@ -190,7 +192,7 @@ export default function GlassTabBar({ state, descriptors, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 16, right: 16 },
+  wrap: { position: 'absolute', left: 14, right: 14 },
   glass: {
     borderRadius: 30,
     overflow: 'hidden',
@@ -202,13 +204,13 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 12,
   },
-  row: { flexDirection: 'row', paddingHorizontal: 6, paddingTop: 8, paddingBottom: 8 },
-  item: { flex: 1, minHeight: 64, alignItems: 'center' },
-  iconBox: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', paddingHorizontal: 6, paddingTop: 6, paddingBottom: 6 },
+  item: { flex: 1, minHeight: 56, alignItems: 'center' },
+  iconBox: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   iconLayer: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  label: { marginTop: 2, fontSize: 12, fontWeight: '400', color: COLORS.muted },
+  label: { marginTop: 0, fontSize: 12, fontWeight: '400', color: COLORS.muted },
   labelOn: { fontWeight: '700', color: COLORS.deepBurgundy },
-  blob: { position: 'absolute', top: 7, width: BLOB, height: BLOB, borderRadius: BLOB / 2, backgroundColor: COLORS.deepBurgundy },
+  blob: { position: 'absolute', top: TOP, width: BLOB, height: BLOB, borderRadius: BLOB / 2, backgroundColor: COLORS.deepBurgundy },
   droplet: { position: 'absolute', left: 6, backgroundColor: COLORS.deepBurgundy },
   badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.charcoal, borderWidth: 2, borderColor: COLORS.white },
   badgeText: { fontSize: 10, fontWeight: '700', color: COLORS.white },

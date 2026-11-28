@@ -111,7 +111,7 @@ export default function RoommateSearchScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 24, paddingBottom: 130 },
+  content: { paddingHorizontal: 24, paddingBottom: 100 },
   segment: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: COLORS.ashGrey },
   seg: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
   segOn: { backgroundColor: COLORS.white },

@@ -42,7 +42,7 @@ export default function RoommateMessagesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  list: { paddingHorizontal: 24, paddingBottom: 130 },
+  list: { paddingHorizontal: 24, paddingBottom: 100 },
   sep: { height: 1, backgroundColor: COLORS.ashGrey },
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   avatar: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
