@@ -20,6 +20,7 @@ export default function MultiChips({ label, options, values, onChange }) {
               onPress={() => toggle(opt)}
               style={[styles.chip, on && styles.chipOn]}
               accessibilityRole="checkbox"
+              accessibilityLabel={opt}
               accessibilityState={{ checked: on }}
             >
               {on && <Ionicons name="checkmark" size={14} color={COLORS.charcoal} />}
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    minHeight: 44, // Fitts' law: easy to tap
     borderRadius: 20,
     borderWidth: 1.5,
     borderColor: COLORS.ashGrey,

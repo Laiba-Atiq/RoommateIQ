@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { getCurrentUser } from '../../services/auth';
 import { STATUS_STEPS, guestById, initialConversations, initialSettings, ownerProfile, initialNotifications, initialRequests, initialRooms } from './data/mockData';
 
@@ -6,6 +6,13 @@ import { STATUS_STEPS, guestById, initialConversations, initialSettings, ownerPr
 // homeowner screen stays in sync — e.g. deleting a room updates Home,
 // reading a notification updates the bell badge.
 const StoreContext = createContext(null);
+
+// Demo only: there is no review team yet, so a submitted room is approved
+// automatically after a short wait. A real app would wait for an admin.
+const DEMO_REVIEW_MS = 8000;
+
+const todayLabel = () =>
+  new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function HomeownerStoreProvider({ children }) {
   const [rooms, setRooms] = useState(initialRooms);
@@ -19,6 +26,14 @@ export function HomeownerStoreProvider({ children }) {
     return { ...ownerProfile, name: user?.name ?? ownerProfile.name, email: user?.email ?? ownerProfile.email };
   });
   const [settings, setSettings] = useState(initialSettings);
+  const reviewTimers = useRef({});
+  const roomsNow = useRef(rooms); // latest rooms, for the review timer
+  roomsNow.current = rooms;
+  useEffect(() => () => Object.values(reviewTimers.current).forEach(clearTimeout), []);
+
+  // Changes one room's verification record
+  const editVerification = (roomId, change) =>
+    setRooms((list) => list.map((r) => (r.id === roomId ? { ...r, verification: change(r.verification) } : r)));
 
   const value = useMemo(
     () => ({
@@ -30,7 +45,14 @@ export function HomeownerStoreProvider({ children }) {
       roomById: (id) => rooms.find((r) => r.id === id),
 
       addRoom: (room) => {
-        const newRoom = { id: `r${Date.now()}`, occupiedBeds: 0, tenants: [], ...room };
+        // New rooms start hidden until their documents are verified
+        const newRoom = {
+          id: `r${Date.now()}`,
+          occupiedBeds: 0,
+          tenants: [],
+          verification: { status: 'Not submitted', docs: {}, rejected: {} },
+          ...room,
+        };
         setRooms((list) => [newRoom, ...list]);
         return newRoom;
       },
@@ -53,6 +75,42 @@ export function HomeownerStoreProvider({ children }) {
       },
 
       clearLastDeleted: () => setLastDeleted(null),
+
+      // ----- Room verification -----
+      uploadDocument: (roomId, key, file) =>
+        editVerification(roomId, (v) => {
+          const { [key]: _fixed, ...rejected } = v.rejected ?? {};
+          return { ...v, docs: { ...v.docs, [key]: file }, rejected };
+        }),
+
+      removeDocument: (roomId, key) =>
+        editVerification(roomId, (v) => {
+          const { [key]: _removed, ...docs } = v.docs;
+          return { ...v, docs };
+        }),
+
+      submitVerification: (roomId) => {
+        editVerification(roomId, (v) => ({ ...v, status: 'In review', submittedOn: todayLabel(), rejected: {} }));
+        clearTimeout(reviewTimers.current[roomId]);
+        reviewTimers.current[roomId] = setTimeout(() => {
+          const room = roomsNow.current.find((r) => r.id === roomId);
+          if (room?.verification?.status !== 'In review') return; // deleted or changed meanwhile
+          const name = room.name;
+          editVerification(roomId, (v) => ({ ...v, status: 'Verified', verifiedOn: todayLabel() }));
+          setNotifications((list) => [
+            {
+              id: `n${Date.now()}`,
+              icon: 'shield-checkmark-outline',
+              title: 'Room verified',
+              text: `${name} is now listed. Roommates can find it in search.`,
+              when: 'just now',
+              unread: true,
+              target: { screen: 'RoomDetail', params: { roomId } },
+            },
+            ...list,
+          ]);
+        }, DEMO_REVIEW_MS);
+      },
 
       requests,
       activeRequestsCount: requests.filter((r) => r.status !== 'Resolved').length,

@@ -12,6 +12,7 @@ import HomeownerReviewsScreen from '../screens/homeowner/HomeownerReviewsScreen'
 import GuestProfileScreen from '../screens/homeowner/GuestProfileScreen';
 import RoomDetailScreen from '../screens/homeowner/RoomDetailScreen';
 import AddRoomScreen from '../screens/homeowner/AddRoomScreen';
+import RoomVerificationScreen from '../screens/homeowner/RoomVerificationScreen';
 import HomeownerMaintenanceScreen from '../screens/homeowner/HomeownerMaintenanceScreen';
 import MaintenanceDetailScreen from '../screens/homeowner/MaintenanceDetailScreen';
 import HomeownerMessagesScreen from '../screens/homeowner/HomeownerMessagesScreen';
@@ -90,6 +91,7 @@ export default function HomeownerNavigator() {
         <Stack.Screen name="GuestProfile" component={GuestProfileScreen} />
         <Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
         <Stack.Screen name="AddRoom" component={AddRoomScreen} />
+        <Stack.Screen name="RoomVerification" component={RoomVerificationScreen} />
         <Stack.Screen name="MaintenanceDetail" component={MaintenanceDetailScreen} />
         <Stack.Screen name="Chat" component={ChatScreen} />
         <Stack.Screen name="EditProfile" component={EditProfileScreen} />

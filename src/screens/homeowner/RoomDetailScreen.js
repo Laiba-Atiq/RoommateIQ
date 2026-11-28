@@ -8,6 +8,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import ConfirmDialog from './components/ConfirmDialog';
+import { VerificationBadge, verificationMessage } from './components/VerificationParts';
 import {
   EmptyState,
   GuestRow,
@@ -55,6 +56,12 @@ export default function RoomDetailScreen({ navigation, route }) {
           <Text style={styles.imageNote}>Photos coming soon</Text>
         </View>
 
+        {/* Verification: is this room visible to roommates? */}
+        <VerificationCard
+          status={room.verification?.status ?? 'Not submitted'}
+          onPress={() => goTo(navigation, 'RoomVerification', { roomId: room.id })}
+        />
+
         {/* Key facts */}
         <View style={styles.facts}>
           <View style={styles.factsTop}>
@@ -62,7 +69,8 @@ export default function RoomDetailScreen({ navigation, route }) {
               {formatPKR(room.rent)}
               <Text style={styles.perMonth}> / month</Text>
             </Text>
-            <StatusChip room={room} />
+            {/* Availability only matters once roommates can see the room */}
+            {room.verification?.status === 'Verified' && <StatusChip room={room} />}
           </View>
           <View style={styles.row}>
             <Ionicons name="location-outline" size={15} color={COLORS.charcoal} />
@@ -172,6 +180,33 @@ export default function RoomDetailScreen({ navigation, route }) {
   );
 }
 
+function VerificationCard({ status, onPress }) {
+  const listed = status === 'Verified';
+  const action = {
+    Verified: 'View documents',
+    'In review': 'View status',
+    'Needs changes': 'Fix documents',
+    'Not submitted': 'Upload documents',
+  }[status];
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.verify, listed ? styles.verifyOk : styles.verifyTodo, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityLabel={`${verificationMessage(status)} ${action}`}
+    >
+      <View style={styles.flex}>
+        <VerificationBadge status={status} />
+        <Text style={styles.verifyText}>{verificationMessage(status)}</Text>
+      </View>
+      <View style={styles.verifyAction}>
+        <Text style={[styles.verifyActionText, !listed && status !== 'In review' && styles.verifyActionTodo]}>{action}</Text>
+        <Ionicons name="chevron-forward" size={16} color={COLORS.charcoal} />
+      </View>
+    </Pressable>
+  );
+}
+
 function Fact({ icon, label, value }) {
   return (
     <View style={styles.fact}>
@@ -186,6 +221,14 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
   content: { padding: 20, paddingBottom: 40 },
   pressed: { opacity: 0.7 },
+  flex: { flex: 1 },
+  verify: { ...cardStyle, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, marginTop: 14 },
+  verifyOk: { borderColor: COLORS.softCyan, borderWidth: 1.5, backgroundColor: 'rgba(169, 220, 224, 0.15)' },
+  verifyTodo: { borderColor: COLORS.vermilion, borderWidth: 1.5 },
+  verifyText: { fontSize: 14, color: COLORS.charcoal, marginTop: 6 },
+  verifyAction: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  verifyActionText: { fontSize: 13, fontWeight: '700', color: COLORS.deepBurgundy },
+  verifyActionTodo: { color: COLORS.vermilion },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   image: {
     height: 170,

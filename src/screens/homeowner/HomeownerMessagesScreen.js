@@ -3,35 +3,37 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import COLORS from '../../constants/colors';
-import OptionChips from '../../components/OptionChips';
 import TextField from '../../components/TextField';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import HomeownerHeader from './components/HomeownerHeader';
 import { Avatar, EmptyState } from './components/HomeParts';
 import { KindTag } from './components/ChatParts';
+import MultiChips from './components/MultiChips';
 
-const FILTERS = ['All', 'Unread', 'Inquiries', 'Tenants'];
+// Toggle filters. Nothing selected = all chats.
+// Unread narrows the list; Tenants and Inquiries add up (both = every kind).
+const FILTERS = ['Unread', 'Tenants', 'Inquiries'];
 
 // Messages tab: chats with tenants and with people asking about rooms.
 export default function HomeownerMessagesScreen({ navigation, route }) {
   const { conversations, unreadChats, roomById } = useHomeownerStore();
-  const [filter, setFilter] = useState('All');
+  const [filters, setFilters] = useState([]);
   const [query, setQuery] = useState('');
 
   // Other screens can open this tab on a filter, e.g. Home → "new room inquiries"
   useEffect(() => {
     if (route.params?.filter) {
-      setFilter(route.params.filter);
+      setFilters([route.params.filter]);
       navigation.setParams({ filter: undefined });
     }
   }, [route.params?.filter]);
 
   const q = query.trim().toLowerCase();
   const shown = conversations.filter((c) => {
-    if (filter === 'Unread' && !c.unread) return false;
-    if (filter === 'Inquiries' && c.kind !== 'inquiry') return false;
-    if (filter === 'Tenants' && c.kind !== 'tenant') return false;
+    if (filters.includes('Unread') && !c.unread) return false;
+    const kinds = [filters.includes('Tenants') && 'tenant', filters.includes('Inquiries') && 'inquiry'].filter(Boolean);
+    if (kinds.length && !kinds.includes(c.kind)) return false;
     if (!q) return true;
     const room = roomById(c.roomId)?.name ?? '';
     return c.name.toLowerCase().includes(q) || room.toLowerCase().includes(q);
@@ -60,7 +62,17 @@ export default function HomeownerMessagesScreen({ navigation, route }) {
               accessibilityLabel="Search messages"
             />
             {/* The unread count is already in the header, so chips stay short and fit one row */}
-            <OptionChips options={FILTERS} value={filter} onChange={setFilter} />
+            <MultiChips options={FILTERS} values={filters} onChange={setFilters} />
+            <View style={styles.showingRow}>
+              <Text style={styles.showing}>
+                {filters.length ? `Showing ${describe(filters)} · ${shown.length}` : `Showing all chats · ${shown.length}`}
+              </Text>
+              {filters.length > 0 && (
+                <Pressable onPress={() => setFilters([])} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear filters, show all chats">
+                  <Text style={styles.clear}>Clear</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
         }
         renderItem={({ item }) => (
@@ -74,13 +86,22 @@ export default function HomeownerMessagesScreen({ navigation, route }) {
         ListEmptyComponent={
           <EmptyState
             icon="chatbubbles-outline"
-            title={q ? 'No chats match your search' : filter === 'Unread' ? 'No unread messages' : 'No chats here yet'}
-            text={q ? 'Try a different name or room.' : 'New messages will show up here.'}
+            title={q ? 'No chats match your search' : filters.includes('Unread') ? 'No unread messages' : 'No chats here yet'}
+            text={q ? 'Try a different name or room.' : filters.length ? 'Tap a selected filter to turn it off.' : 'New messages will show up here.'}
           />
         }
       />
     </SafeAreaView>
   );
+}
+
+// e.g. ['Unread', 'Inquiries'] -> "unread inquiries"
+function describe(filters) {
+  const unread = filters.includes('Unread') ? 'unread ' : '';
+  const t = filters.includes('Tenants');
+  const i = filters.includes('Inquiries');
+  const kind = t && i ? 'tenant and inquiry chats' : t ? 'tenant chats' : i ? 'inquiries' : 'chats';
+  return unread + kind;
 }
 
 function ChatRow({ chat, roomName, onPress }) {
@@ -128,7 +149,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
   content: { paddingHorizontal: 20, paddingBottom: 30 },
-  top: { gap: 14, marginBottom: 16 },
+  top: { gap: 12, marginBottom: 14 },
+  showingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -2 },
+  showing: { fontSize: 13, color: COLORS.charcoal, opacity: 0.7 },
+  clear: { fontSize: 14, fontWeight: '700', color: COLORS.deepBurgundy },
   sep: { height: 10 },
 
   row: {

@@ -76,7 +76,21 @@ export default function HomeownerHomeScreen({ navigation }) {
         target: { screen: 'Messages', params: { filter: 'Inquiries' } },
       }
     : null;
-  const needsAttention = [urgentRequests[0], inquiryRow, ...urgentRequests.slice(1)].filter(Boolean);
+  // Rooms hidden from roommates that are waiting on the owner (not ones in review)
+  const toVerify = rooms.filter((r) => ['Not submitted', 'Needs changes'].includes(r.verification?.status));
+  const verifyRow = toVerify.length
+    ? {
+        id: 'verify',
+        icon: 'shield-outline',
+        title:
+          toVerify[0].verification.status === 'Needs changes'
+            ? 'Verification needs changes'
+            : `${toVerify.length} room${toVerify.length > 1 ? 's' : ''} not listed yet`,
+        detail: `${toVerify.map((r) => r.name).join(', ')} · hidden until verified`,
+        target: { screen: 'RoomVerification', params: { roomId: toVerify[0].id } },
+      }
+    : null;
+  const needsAttention = [urgentRequests[0], verifyRow, inquiryRow, ...urgentRequests.slice(1)].filter(Boolean);
 
   const stats = [
     { key: 'listings', icon: 'bed-outline', value: String(rooms.length), label: 'Listings', to: 'Rooms' },

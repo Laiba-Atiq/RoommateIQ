@@ -110,6 +110,16 @@ export const initialRooms = [
     amenities: ['Wi-Fi', 'Air conditioning', 'Attached bathroom', 'Kitchen access'],
     rules: 'No smoking indoors · Guests until 10 pm · Quiet hours after 11 pm',
     description: 'Bright master bedroom with a large window, wardrobe and study desk. 5 minutes from Liberty Market.',
+    verification: {
+      status: 'Verified',
+      verifiedOn: '12 Jan 2026',
+      docs: {
+        ownership: { name: 'property-registry.jpg' },
+        cnic: { name: 'cnic-front-back.jpg' },
+        utility: { name: 'electricity-bill-oct.jpg' },
+      },
+      rejected: {},
+    },
   },
   {
     id: 'r2',
@@ -124,6 +134,16 @@ export const initialRooms = [
     amenities: ['Wi-Fi', 'Laundry', 'Kitchen access', 'Parking'],
     rules: 'No smoking · Shared cleaning rota · Guests until 9 pm',
     description: 'Spacious shared room for students, close to LUMS and DHA Phase 5 market.',
+    verification: {
+      status: 'Verified',
+      verifiedOn: '3 Mar 2026',
+      docs: {
+        ownership: { name: 'property-registry.jpg' },
+        cnic: { name: 'cnic-front-back.jpg' },
+        utility: { name: 'electricity-bill-oct.jpg' },
+      },
+      rejected: {},
+    },
   },
   {
     id: 'r3',
@@ -138,8 +158,63 @@ export const initialRooms = [
     amenities: ['Wi-Fi', 'Air conditioning', 'Attached bathroom', 'Kitchenette'],
     rules: 'No pets · No smoking',
     description: 'Self-contained studio, a 10-minute walk from FAST NUCES. Ideal for one student or professional.',
+    verification: {
+      status: 'Verified',
+      verifiedOn: '20 Aug 2026',
+      docs: {
+        ownership: { name: 'property-registry.jpg' },
+        cnic: { name: 'cnic-front-back.jpg' },
+        utility: { name: 'electricity-bill-oct.jpg' },
+      },
+      rejected: {},
+    },
+  },
+  {
+    id: 'r4',
+    name: 'Rooftop Room, Johar Town',
+    area: 'Johar Town, Lahore',
+    rent: 15000,
+    type: 'Private room',
+    beds: 1,
+    occupiedBeds: 0,
+    tenants: [],
+    availableFrom: 'Available now',
+    amenities: ['Wi-Fi', 'Parking'],
+    rules: 'No smoking · Guests until 10 pm',
+    description: 'Quiet rooftop room with its own terrace, close to Emporium Mall.',
+    verification: {
+      status: 'Needs changes',
+      submittedOn: '24 Nov 2026',
+      docs: {
+        ownership: { name: 'sale-deed.jpg' },
+        cnic: { name: 'cnic.jpg' },
+      },
+      // Why a document was sent back (explained in plain words, with what to do next)
+      rejected: { utility: 'The bill photo was too blurry to read the address. Upload a clearer photo of a recent bill.' },
+    },
   },
 ];
+
+// ---------- Room verification ----------
+// A room is only shown to roommates once its documents are checked.
+//   'Not submitted' -> 'In review' -> 'Verified'   (or 'Needs changes' if a document is sent back)
+export const VERIFICATION_DOCS = [
+  {
+    key: 'ownership',
+    title: 'Proof of ownership',
+    hint: 'Registry, fard or sale deed. Renting it out? A rent agreement that allows subletting.',
+    icon: 'document-text-outline',
+  },
+  { key: 'cnic', title: 'Your CNIC', hint: 'Front and back of your national ID card, clearly readable.', icon: 'card-outline' },
+  {
+    key: 'utility',
+    title: 'Recent utility bill',
+    hint: 'Electricity, gas or water bill from the last 3 months showing this address.',
+    icon: 'receipt-outline',
+  },
+];
+
+export const isListed = (room) => room.verification?.status === 'Verified';
 
 export const roomStatus = (room) => {
   if (room.occupiedBeds >= room.beds) return 'Occupied';
@@ -310,6 +385,15 @@ export const QUICK_REPLIES = {
 // ---------- Notifications (initial state for the store) ----------
 // target.screen is a route name; params are passed along.
 export const initialNotifications = [
+  {
+    id: 'n0',
+    icon: 'shield-outline',
+    title: 'Verification needs changes',
+    text: 'Rooftop Room, Johar Town: the utility bill was unclear. Upload a new one to get listed.',
+    when: '1 hour ago',
+    unread: true,
+    target: { screen: 'RoomVerification', params: { roomId: 'r4' } },
+  },
   {
     id: 'n1',
     icon: 'water-outline',

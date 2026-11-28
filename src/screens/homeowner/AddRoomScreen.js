@@ -9,7 +9,6 @@ import TextField from '../../components/TextField';
 import OptionChips from '../../components/OptionChips';
 import AuthButton from '../../components/AuthButton';
 import { useHomeownerStore } from './HomeownerStore';
-import goTo from './goTo';
 import MultiChips from './components/MultiChips';
 import AvailabilityField, { formatAvailability, todayKey } from './components/AvailabilityField';
 import { AMENITIES, ROOM_TYPES } from './data/mockData';
@@ -55,7 +54,8 @@ export default function AddRoomScreen({ navigation }) {
       area: form.area.trim(),
       rent: Number(form.rent.replace(/,/g, '')),
     });
-    goTo(navigation, 'Rooms', { justAdded: room.name });
+    // Step 2: documents. The room stays hidden until it's verified.
+    navigation.replace('RoomVerification', { roomId: room.id, justAdded: true });
   };
 
   return (
@@ -64,7 +64,7 @@ export default function AddRoomScreen({ navigation }) {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ScreenHeader
             title="List a new room"
-            subtitle="Fields marked * are required"
+            subtitle="Step 1 of 2: room details · * required"
             onBack={() => navigation.goBack()}
           />
 
@@ -148,7 +148,7 @@ export default function AddRoomScreen({ navigation }) {
             />
           </View>
 
-          <AuthButton title="Publish listing" variant="primary" onPress={onPublish} />
+          <AuthButton title="Save and continue to verification" variant="primary" onPress={onPublish} />
           <Pressable onPress={() => navigation.goBack()} style={styles.cancel} hitSlop={8}>
             <Text style={styles.cancelText}>Cancel</Text>
           </Pressable>

@@ -11,16 +11,23 @@ import HomeownerHeader from './components/HomeownerHeader';
 import ConfirmDialog from './components/ConfirmDialog';
 import Snackbar from './components/Snackbar';
 import { EmptyState, Rating, StatusChip, cardStyle } from './components/HomeParts';
-import { average, formatPKR, roomReviews, roomStatus } from './data/mockData';
+import { VerificationBadge } from './components/VerificationParts';
+import { average, formatPKR, isListed, roomReviews, roomStatus } from './data/mockData';
 
 const FILTERS = ['All', 'Available', 'Occupied'];
 
 // Rooms tab: all your listings — view, delete (with Undo), or list a new one.
-export default function HomeownerRoomsScreen({ navigation, route }) {
+// Rooms that aren't verified yet are flagged, because roommates can't see them.
+export default function HomeownerRoomsScreen({ navigation }) {
   const { rooms, deleteRoom, lastDeleted, undoDelete, clearLastDeleted } = useHomeownerStore();
   const [filter, setFilter] = useState('All');
   const [toDelete, setToDelete] = useState(null);
-  const justAdded = route.params?.justAdded;
+
+  // Rooms hidden from roommates. Ones that need fixing come first.
+  const unlisted = rooms
+    .filter((r) => !isListed(r))
+    .sort((a, b) => (b.verification?.status === 'Needs changes') - (a.verification?.status === 'Needs changes'));
+  const needsAction = unlisted.filter((r) => r.verification?.status !== 'In review');
 
   const shown = rooms.filter((r) => {
     if (filter === 'All') return true;
@@ -35,7 +42,10 @@ export default function HomeownerRoomsScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <HomeownerHeader title="Rooms" subtitle={`${rooms.length} listing${rooms.length === 1 ? '' : 's'}`} />
+      <HomeownerHeader
+        title="Rooms"
+        subtitle={`${rooms.length - unlisted.length} listed${unlisted.length ? ` · ${unlisted.length} not listed yet` : ''}`}
+      />
 
       <FlatList
         data={shown}
@@ -51,6 +61,26 @@ export default function HomeownerRoomsScreen({ navigation, route }) {
               <Ionicons name="add-circle-outline" size={22} color={COLORS.offWhite} />
               <Text style={styles.addText}>List a new room</Text>
             </Pressable>
+            {needsAction.length > 0 && (
+              <Pressable
+                onPress={() => goTo(navigation, 'RoomVerification', { roomId: needsAction[0].id })}
+                style={({ pressed }) => [styles.banner, pressed && styles.pressed]}
+                accessibilityRole="button"
+              >
+                <Ionicons name="shield-outline" size={22} color={COLORS.vermilion} />
+                <View style={styles.flex}>
+                  <Text style={styles.bannerTitle}>
+                    {needsAction.length} room{needsAction.length > 1 ? 's' : ''} hidden from roommates
+                  </Text>
+                  <Text style={styles.bannerText}>
+                    {needsAction[0].verification?.status === 'Needs changes'
+                      ? `${needsAction[0].name}: a document needs replacing`
+                      : `Upload documents for ${needsAction[0].name} to get it listed`}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.charcoal} />
+              </Pressable>
+            )}
             <OptionChips options={FILTERS} value={filter} onChange={setFilter} />
           </View>
         }
@@ -78,7 +108,17 @@ export default function HomeownerRoomsScreen({ navigation, route }) {
                   </Text>
                   <Rating value={average(list)} count={list.length} />
                 </View>
-                <StatusChip room={item} style={styles.chip} />
+                <View style={styles.badges}>
+                  {isListed(item) ? (
+                    <StatusChip room={item} />
+                  ) : (
+                    <View style={styles.hidden}>
+                      <Ionicons name="eye-off-outline" size={12} color={COLORS.charcoal} />
+                      <Text style={styles.hiddenText}>Not listed</Text>
+                    </View>
+                  )}
+                  <VerificationBadge status={item.verification?.status} />
+                </View>
               </View>
               <Pressable
                 onPress={() => setToDelete(item)}
@@ -117,12 +157,6 @@ export default function HomeownerRoomsScreen({ navigation, route }) {
         onAction={undoDelete}
         onHide={clearLastDeleted}
       />
-      <Snackbar
-        visible={!!justAdded && !lastDeleted}
-        message={`"${justAdded}" is now listed`}
-        onHide={() => navigation.setParams({ justAdded: undefined })}
-        duration={3500}
-      />
     </SafeAreaView>
   );
 }
@@ -159,7 +193,29 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
   rent: { fontSize: 15, fontWeight: '700', color: COLORS.deepBurgundy },
   perMonth: { fontSize: 12, fontWeight: '400', color: COLORS.charcoal },
-  chip: { marginTop: 8 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: COLORS.vermilion,
+    backgroundColor: 'rgba(228, 71, 40, 0.06)',
+  },
+  hidden: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: COLORS.ashGrey,
+  },
+  hiddenText: { fontSize: 11, fontWeight: '700', color: COLORS.charcoal },
+  bannerTitle: { fontSize: 15, fontWeight: '700', color: COLORS.charcoal },
+  bannerText: { fontSize: 13, color: COLORS.charcoal, opacity: 0.75, marginTop: 2 },
   trash: {
     width: 44,
     height: 44,
