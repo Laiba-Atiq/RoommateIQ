@@ -1,0 +1,52 @@
+// Profile photos for the sample people, looked up by name (both sides).
+// Made from four real photos: each person has their own crop, direction, tone
+// and backdrop (assets/images/people). Anyone not listed shows initials.
+// The logged-in user's own avatar is not here on purpose.
+const P = {
+  ayesha: require('../../assets/images/people/ayesha.jpg'),
+  fatima: require('../../assets/images/people/fatima.jpg'),
+  zainab: require('../../assets/images/people/zainab.jpg'),
+  nadia: require('../../assets/images/people/nadia_h.jpg'),
+  sara: require('../../assets/images/people/sara.jpg'),
+  sana: require('../../assets/images/people/sana.jpg'),
+  mina: require('../../assets/images/people/mina.jpg'),
+  rabia: require('../../assets/images/people/rabia.jpg'),
+  hamza: require('../../assets/images/people/hamza.jpg'),
+  usman: require('../../assets/images/people/usman.jpg'),
+  faisal: require('../../assets/images/people/faisal.jpg'),
+  hamzaR: require('../../assets/images/people/hamza_r.jpg'),
+  ali: require('../../assets/images/people/ali.jpg'),
+  bilal: require('../../assets/images/people/bilal.jpg'),
+  kamran: require('../../assets/images/people/kamran.jpg'),
+  bilalA: require('../../assets/images/people/bilal_a.jpg'),
+  imranB: require('../../assets/images/people/imran_b.jpg'),
+  imranM: require('../../assets/images/people/imran_m.jpg'),
+};
+
+const BY_NAME = {
+  // homeowner side: tenants, people asking about rooms, other hosts
+  'Ayesha Khan': P.ayesha,
+  'Fatima Noor': P.fatima,
+  'Zainab Ali': P.zainab,
+  'Nadia Hussain': P.nadia,
+  'Sara Ahmed': P.sara,
+  'Ali Raza': P.ali,
+  'Hamza Iqbal': P.hamza,
+  'Usman Tariq': P.usman,
+  'Bilal Ahmed': P.bilal,
+  'Imran Malik': P.imranM,
+  // room-seeker side: possible roommates and room owners
+  'Ayesha K.': P.ayesha,
+  'Sana M.': P.sana,
+  'Mina Q.': P.mina,
+  'Hamza R.': P.hamzaR,
+  'Bilal A.': P.bilalA,
+  'Imran Butt': P.imranB,
+  'Nadia Hassan': P.nadia,
+  'Faisal Mehmood': P.faisal,
+  'Rabia Siddiqui': P.rabia,
+  'Kamran Ali': P.kamran,
+};
+
+export const photoFor = (name) => BY_NAME[name] ?? null;
+export default BY_NAME;

@@ -5,6 +5,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import COLORS from '../../constants/colors';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import FuseButton from '../homeowner/components/FuseButton';
+import PersonPhoto from '../../components/PersonPhoto';
 import { roomById, withScores } from './data/mock';
 import { useRoommateStore } from './RoommateStore';
 import { BackBar, BookingStatus, Heart, MatchBreakdown, MatchChip, initialsOf } from './components/Cards';
@@ -109,6 +110,7 @@ export default function SeekerRoomDetailScreen({ navigation, route }) {
           <View style={styles.owner}>
             <View style={styles.avatar}>
               <Text style={styles.initials}>{initialsOf(room.owner)}</Text>
+              <PersonPhoto name={room.owner} />
             </View>
             <View style={styles.flex}>
               <Text style={styles.ownerName}>{room.owner}</Text>
@@ -238,7 +240,7 @@ const styles = StyleSheet.create({
   amenity: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, backgroundColor: COLORS.softCyan },
   amenityText: { fontSize: 13, fontWeight: '600', color: COLORS.charcoal },
   owner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
-  avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
+  avatar: { width: 48, height: 48, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   initials: { fontSize: 17, fontWeight: '700', color: COLORS.deepBurgundy },
   ownerName: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal },
   msgBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderColor: COLORS.deepBurgundy },

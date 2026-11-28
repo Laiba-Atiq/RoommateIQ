@@ -3,6 +3,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import COLORS from '../../../constants/colors';
 import { useFavorites } from '../../../services/favorites';
 import { QUIZ } from '../../../constants/quiz';
+import PersonPhoto from '../../../components/PersonPhoto';
 
 // Shared pieces for the seeker screens.
 //
@@ -94,6 +95,7 @@ export function PersonRow({ person, onPress }) {
     >
       <View style={[styles.tile, styles.avatar]}>
         <Text style={styles.initials}>{initials}</Text>
+        <PersonPhoto name={person.name} />
       </View>
       <View style={styles.body}>
         <Text style={styles.title} numberOfLines={1}>{person.name}, {person.age}</Text>
@@ -192,7 +194,7 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: '700', color: COLORS.deepBurgundy },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   tile: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
-  avatar: { borderRadius: 28 },
+  avatar: { borderRadius: 28, overflow: 'hidden' },
   photo: { width: '100%', height: '100%', borderRadius: 16 },
   initials: { fontSize: 18, fontWeight: '700', color: COLORS.deepBurgundy },
   body: { flex: 1 },

@@ -2,6 +2,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import COLORS from '../../constants/colors';
+import PersonPhoto from '../../components/PersonPhoto';
 import { roomById } from './data/mock';
 import { useRoommateStore } from './RoommateStore';
 import { TabHeader } from './components/Cards';
@@ -35,6 +36,7 @@ export default function RoommateMessagesScreen({ navigation }) {
           >
             <View style={styles.avatar}>
               <Text style={styles.initials}>{c.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</Text>
+              <PersonPhoto name={c.name} />
             </View>
             <View style={styles.text}>
               <Text style={[styles.name, c.unread > 0 && styles.bold]}>{c.name}</Text>
@@ -65,7 +67,7 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: 24, paddingBottom: 130 },
   sep: { height: 1, backgroundColor: COLORS.ashGrey },
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  avatar: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
+  avatar: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   initials: { fontSize: 17, fontWeight: '700', color: COLORS.deepBurgundy },
   text: { flex: 1 },
   name: { fontSize: 16, color: COLORS.charcoal },

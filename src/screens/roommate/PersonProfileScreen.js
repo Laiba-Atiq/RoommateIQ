@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../constants/colors';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import PeekRating from '../homeowner/components/PeekRating';
+import PersonPhoto from '../../components/PersonPhoto';
 import { personById, withScores } from './data/mock';
 import { useRoommateStore } from './RoommateStore';
 import { BackBar, Heart, MatchBreakdown, MatchChip, initialsOf } from './components/Cards';
@@ -37,6 +38,7 @@ export default function PersonProfileScreen({ navigation, route }) {
         <View style={styles.identity}>
           <View style={styles.avatar}>
             <Text style={styles.initials}>{initialsOf(person.name)}</Text>
+            <PersonPhoto name={person.name} />
           </View>
           <Text style={styles.name} accessibilityRole="header">{person.name}, {person.age}</Text>
           <Text style={styles.sub}>{person.gender} · {person.org} · {person.area}</Text>
@@ -115,7 +117,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.75 },
   empty: { fontSize: 15, color: COLORS.muted, textAlign: 'center', marginTop: 40 },
   identity: { alignItems: 'center', marginTop: 4 },
-  avatar: { width: 92, height: 92, borderRadius: 46, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
+  avatar: { width: 92, height: 92, borderRadius: 46, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   initials: { fontSize: 32, fontWeight: '700', color: COLORS.deepBurgundy },
   name: { fontSize: 24, fontWeight: '700', color: COLORS.charcoal, marginTop: 12 },
   sub: { fontSize: 14, color: COLORS.muted, marginTop: 4, textAlign: 'center' },

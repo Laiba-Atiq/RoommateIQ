@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../constants/colors';
 import SlingButton from '../homeowner/components/SlingButton';
+import PersonPhoto from '../../components/PersonPhoto';
 import { SEEKER_QUICK_REPLIES, personById, roomById } from './data/mock';
 import { useRoommateStore } from './RoommateStore';
 import { initialsOf } from './components/Cards';
@@ -55,6 +56,7 @@ export default function SeekerChatScreen({ navigation, route }) {
         >
           <View style={styles.avatar}>
             <Text style={styles.initials}>{initialsOf(name)}</Text>
+            <PersonPhoto name={name} />
           </View>
           <View style={styles.flex}>
             <View style={styles.nameRow}>
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: COLORS.ashGrey },
   back: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.softCyan },
+  avatar: { width: 40, height: 40, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.softCyan },
   initials: { fontSize: 15, fontWeight: '700', color: COLORS.deepBurgundy },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal, flexShrink: 1 },

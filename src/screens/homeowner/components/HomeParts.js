@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../../constants/colors';
 import { average, formatPKR, guestById, roomReviews, roomStatus } from '../data/mockData';
 import RoomPhoto from './RoomPhoto';
+import PersonPhoto from '../../../components/PersonPhoto';
 
 // Building blocks shared by the homeowner screens.
 
@@ -62,6 +63,7 @@ export function Avatar({ name, size = 44, style }) {
   return (
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }, style]}>
       <Text style={[styles.avatarText, { fontSize: size * 0.34 }]}>{initials}</Text>
+      <PersonPhoto name={name} />
     </View>
   );
 }
@@ -233,6 +235,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
+    overflow: 'hidden',
   },
   avatarText: { fontWeight: '700', color: COLORS.charcoal },
 
