@@ -65,7 +65,7 @@ export default function HomeownerHomeScreen({ navigation }) {
         {/* Quick stats */}
         <View style={styles.statsRow}>
           {stats.map((s) => (
-            <StatCard key={s.key} {...s} />
+            <StatCard key={s.key} icon={s.icon} value={s.value} label={s.label} />
           ))}
         </View>
 
