@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import COLORS from '../../constants/colors';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import FuseButton from '../homeowner/components/FuseButton';
 import PersonPhoto from '../../components/PersonPhoto';
+import LoadingPhoto from '../../components/LoadingPhoto';
 import { roomById, withScores } from './data/mock';
 import { useRoommateStore } from './RoommateStore';
 import { BackBar, BookingStatus, Heart, MatchBreakdown, MatchChip, initialsOf } from './components/Cards';
@@ -58,7 +59,7 @@ export default function SeekerRoomDetailScreen({ navigation, route }) {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.photoBox}>
           {room.photo ? (
-            <Image source={room.photo} style={styles.photo} resizeMode="cover" accessibilityLabel={`Photo of ${room.title}`} />
+            <LoadingPhoto source={room.photo} photoKey={room.title} accessibilityLabel={`Photo of ${room.title}`} />
           ) : (
             <MaterialCommunityIcons name="bed-outline" size={56} color={COLORS.deepBurgundy} />
           )}
@@ -221,7 +222,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.75 },
   empty: { fontSize: 15, color: COLORS.muted, textAlign: 'center', marginTop: 40 },
   photoBox: { height: 220, borderRadius: 20, overflow: 'hidden', backgroundColor: COLORS.ashGrey, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
-  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   title: { fontSize: 24, fontWeight: '700', color: COLORS.charcoal, marginTop: 16 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   sub: { fontSize: 14, color: COLORS.muted },

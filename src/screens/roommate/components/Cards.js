@@ -1,9 +1,10 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import COLORS from '../../../constants/colors';
 import { useFavorites } from '../../../services/favorites';
 import { QUIZ } from '../../../constants/quiz';
 import PersonPhoto from '../../../components/PersonPhoto';
+import LoadingPhoto from '../../../components/LoadingPhoto';
 
 // Shared pieces for the seeker screens.
 //
@@ -62,7 +63,7 @@ export function RoomCard({ room, onPress }) {
     >
       <View style={styles.tile}>
         {room.photo ? (
-          <Image source={room.photo} style={styles.photo} resizeMode="cover" accessibilityLabel={`Photo of ${room.title}`} />
+          <LoadingPhoto source={room.photo} photoKey={room.title} accessibilityLabel={`Photo of ${room.title}`} />
         ) : (
           <MaterialCommunityIcons name="bed-outline" size={28} color={COLORS.deepBurgundy} />
         )}
@@ -193,9 +194,8 @@ const styles = StyleSheet.create({
   chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, paddingVertical: 3, paddingHorizontal: 8, borderRadius: 12, backgroundColor: COLORS.ashGrey },
   chipText: { fontSize: 13, fontWeight: '700', color: COLORS.deepBurgundy },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
-  tile: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
+  tile: { width: 56, height: 56, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   avatar: { borderRadius: 28, overflow: 'hidden' },
-  photo: { width: '100%', height: '100%', borderRadius: 16 },
   initials: { fontSize: 18, fontWeight: '700', color: COLORS.deepBurgundy },
   body: { flex: 1 },
   title: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal },
