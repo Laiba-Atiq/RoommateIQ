@@ -20,8 +20,9 @@ App.js                    Entry point + navigation (all screens registered here)
 index.js                  Registers the app with Expo
 app.json                  Expo config (name, icon, colours)
 assets/images/roommateiq-logo-v2.png    App logo
+assets/animations/house-build.json      Welcome screen Lottie animation
 src/
   screens/                Splash (3 s) -> Welcome -> EmailLogin / SignUp
-  components/             Reusable UI (AuthButton, TextField, OptionChips, ScreenHeader, HouseBuildAnimation)
+  components/             Reusable UI (AuthButton, TextField, OptionChips, ScreenHeader)
   constants/colors.js     Colour palette — use these instead of hex codes
 ```

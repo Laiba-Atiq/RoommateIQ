@@ -5,11 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 
 import COLORS from '../constants/colors';
-import HouseBuildAnimation from '../components/HouseBuildAnimation';
+import LottieView from 'lottie-react-native';
 import AuthButton from '../components/AuthButton';
 
 // Login / Register landing screen.
-// Top half: house builds itself on Deep Burgundy (continues from the splash).
+// Top half: Lottie house-building animation on Deep Burgundy
+//           (assets/animations/house-build.json).
 // Bottom half: Off White sheet with Google, Email and Sign up options.
 const GOOGLE_SIGN_IN_URL = 'https://accounts.google.com/signin';
 
@@ -39,7 +40,13 @@ export default function WelcomeScreen({ navigation }) {
 
       {/* Upper half: animation */}
       <SafeAreaView edges={['top']} style={styles.top}>
-        <HouseBuildAnimation onFinish={showTitle} />
+        <LottieView
+          source={require('../../assets/animations/house-build.json')}
+          autoPlay
+          loop={false}
+          onAnimationFinish={showTitle}
+          style={styles.animation}
+        />
         <Animated.View style={[styles.titleBox, { opacity: title }]}>
           <Text style={styles.appName}>RoommateIQ</Text>
           <Text style={styles.tagline}>Find a home. Find your people.</Text>
@@ -94,6 +101,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  animation: {
+    // Lottie canvas is 650 x 400
+    width: 320,
+    height: (320 * 400) / 650,
   },
   titleBox: {
     alignItems: 'center',
