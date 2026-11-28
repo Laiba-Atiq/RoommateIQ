@@ -12,6 +12,9 @@ import NotificationsScreen from '../screens/roommate/NotificationsScreen';
 import FavouritesScreen from '../screens/roommate/FavouritesScreen';
 import RoomDetailScreen from '../screens/roommate/RoomDetailScreen';
 import PersonDetailScreen from '../screens/roommate/PersonDetailScreen';
+import ExpensesScreen from '../screens/roommate/ExpensesScreen';
+import ChoresScreen from '../screens/roommate/ChoresScreen';
+import MaintenanceScreen from '../screens/roommate/MaintenanceScreen';
 import ChatScreen from '../screens/roommate/ChatScreen';
 import { useChats } from '../services/chats';
 
@@ -49,6 +52,9 @@ export default function RoommateNavigator() {
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="Favourites" component={FavouritesScreen} />
         <Stack.Screen name="Chat" component={ChatScreen} />
+        <Stack.Screen name="Expenses" component={ExpensesScreen} />
+        <Stack.Screen name="Chores" component={ChoresScreen} />
+        <Stack.Screen name="Maintenance" component={MaintenanceScreen} />
         <Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
         <Stack.Screen name="PersonDetail" component={PersonDetailScreen} />
       </Stack.Navigator>
