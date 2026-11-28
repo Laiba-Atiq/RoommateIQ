@@ -81,7 +81,7 @@ export default function TextField({
           </Pressable>
         )}
       </View>
-      {helper && !error ? <Text style={styles.helper}>{helper}</Text> : null}
+      {helper && focused && !error ? <Text style={styles.helper}>{helper}</Text> : null}
       <ErrorText>{error}</ErrorText>
     </View>
   );

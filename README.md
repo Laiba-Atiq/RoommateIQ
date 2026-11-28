@@ -29,7 +29,7 @@ src/
   navigation/             HomeownerNavigator, RoommateNavigator, navigationRef
   services/auth.js        Mock login (homeowner@gmail.com / roommate@gmail.com, password 12345678)
   components/             Reusable UI: AuthButton, TextField, OptionChips, ScreenHeader, StepProgress,
-                          TextLink, ErrorText, InfoNote, DoorScene (Log in / Sign up door), KeyBuilder,
+                          TextLink, ErrorText, InfoNote, DoorScene (Log in / Sign up door),
                           ButtonAnimations, ComingSoon
   hooks/                  useReduceMotion (pauses animations when the phone's "Reduce motion" is on)
   utils/                  validation.js (shared form rules + messages), notify.js (alerts that also work on web)
@@ -49,8 +49,8 @@ Keep role work inside your own folders so the branches merge cleanly.
 
 ## Design rules (from the HCI lectures)
 
-- **Brand palette.** Off White pages, Ash Grey borders, Charcoal text, Soft Cyan for secondary accents and
-  info notes (`InfoNote`), Deep Burgundy only for the main action and links.
+- **Brand palette.** Off White pages, Ash Grey for borders, selected chips and icon tiles, Charcoal text,
+  Soft Cyan only for info notes (`InfoNote`), Deep Burgundy only for the main action and links.
 - **Red (vermilion) = errors only.** Links and secondary actions are burgundy + underlined. Green = success only.
 - **Never colour alone.** Errors have a ⚠ icon + text, valid fields a ✓, selected chips a ✓.
 - **Tap targets ≥ 44 pt.** Use `TextLink` for links and `AuthButton` for buttons.

@@ -10,7 +10,7 @@ import COLORS from '../constants/colors';
 //  - `symbol` repeats the icon from the Welcome button the user tapped
 //    (door = Log in, open lock = Sign up), so they know where they are (consistency,
 //    "knowing where you are").
-// `art` (optional) replaces the symbol tile with a custom illustration, e.g. KeyBuilder.
+// `art` (optional) replaces the symbol tile with a custom illustration.
 export default function ScreenHeader({ title, subtitle, onBack, symbol, art, backLabel = 'Go back' }) {
   return (
     <View style={styles.wrap}>
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.softCyan,
+    backgroundColor: COLORS.ashGrey,
     marginBottom: 14,
   },
   title: {

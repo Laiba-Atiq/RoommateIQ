@@ -14,9 +14,6 @@ export default function StepProgress({ step, steps }) {
       accessibilityLabel={`Step ${step + 1} of ${total}: ${steps[step]}`}
       accessibilityValue={{ min: 1, max: total, now: step + 1 }}
     >
-      <Text style={styles.text}>
-        Step {step + 1} of {total} · <Text style={styles.bold}>{steps[step]}</Text>
-      </Text>
       <View style={styles.bar}>
         {steps.map((name, i) => (
           <View key={name} style={[styles.segment, i <= step && styles.segmentDone]} />

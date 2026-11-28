@@ -287,9 +287,6 @@ export default function WelcomeScreen({ navigation }) {
           importantForAccessibility={collapsed ? 'no-hide-descendants' : 'auto'}
         >
           <Text style={styles.heading}>Welcome home</Text>
-          <Text style={styles.subheading}>
-            Log in, or create an account to find your best-matched roommate.
-          </Text>
 
           <View style={styles.buttons}>
             <AuthButton
@@ -310,7 +307,7 @@ export default function WelcomeScreen({ navigation }) {
           <View style={styles.privacy}>
             <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.muted} />
             <Text style={styles.privacyText}>
-              Your contact details stay private until you choose to share them.
+              Your details stay private until you share them.
             </Text>
           </View>
         </SafeAreaView>

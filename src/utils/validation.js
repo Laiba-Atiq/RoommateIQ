@@ -16,6 +16,21 @@ export const emailError = (v) => {
   return '';
 };
 
+// Pakistani CNIC: 13 digits, shown as 35202-1234567-1
+export const formatCnic = (v) => {
+  const d = v.replace(/\D/g, '').slice(0, 13);
+  if (d.length <= 5) return d;
+  if (d.length <= 12) return `${d.slice(0, 5)}-${d.slice(5)}`;
+  return `${d.slice(0, 5)}-${d.slice(5, 12)}-${d.slice(12)}`;
+};
+export const isCnic = (v) => v.replace(/\D/g, '').length === 13;
+export const cnicError = (v) => {
+  const n = v.replace(/\D/g, '').length;
+  if (!n) return 'Enter your CNIC number';
+  if (n !== 13) return `A CNIC has 13 digits. You've entered ${n}.`;
+  return '';
+};
+
 export const nameError = (v) => (v.trim().length < 2 ? 'Enter your full name' : '');
 
 export const loginPasswordError = (p) => (p ? '' : 'Enter your password');
