@@ -38,9 +38,7 @@ function describe(p) {
 }
 
 export default function PasswordStrength({ password }) {
-  if (!password) {
-    return <Text style={styles.empty}>Use at least 8 characters, including a number.</Text>;
-  }
+  if (!password) return null;
   const { filled, label, hint, color } = describe(password);
   return (
     <View

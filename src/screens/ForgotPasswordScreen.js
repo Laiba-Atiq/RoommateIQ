@@ -63,7 +63,7 @@ export default function ForgotPasswordScreen({ navigation, route }) {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ScreenHeader
             title="Reset password"
-            subtitle="Enter the email you signed up with and we'll send you a reset link."
+            subtitle="We'll email you a reset link."
             onBack={() => navigation.goBack()}
           />
           <TextField

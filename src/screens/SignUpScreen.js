@@ -20,14 +20,15 @@ import COLORS from '../constants/colors';
 import AuthButton from '../components/AuthButton';
 import DoorScene, { sceneHeightFor } from '../components/DoorScene';
 import ErrorText from '../components/ErrorText';
-import InfoNote from '../components/InfoNote';
 import OptionChips from '../components/OptionChips';
+import PlaceField from '../components/PlaceField';
 import PasswordStrength from '../components/PasswordStrength';
 import ScreenHeader from '../components/ScreenHeader';
 import StepProgress from '../components/StepProgress';
 import TextField from '../components/TextField';
 import TextLink from '../components/TextLink';
-import { confirmDiscard, notify } from '../utils/notify';
+import { confirmDiscard } from '../utils/notify';
+import { resetTo } from '../navigation/navigationRef';
 import {
   cnicError,
   emailError,
@@ -47,8 +48,7 @@ import {
 //  2. Your key     -> plain form: email + CNIC + password + terms
 //                     (CNIC auto-formats and says why it's needed)
 //  3. About you    -> plain form, OPTIONAL: city, gender
-//  Finish          -> the door comes back with your name (and city) and
-//                     opens; next comes "Find a room / Rent out a room"
+//  Finish          -> straight to "Find a room / Rent out a room" (no extra animation)
 //
 // HCI notes
 //  - Same door as Welcome and Log in (consistency, real-world metaphor), and
@@ -66,13 +66,12 @@ import {
 //    visible above the keyboard.
 
 const STEPS = ['Your name', 'Your key', 'About you'];
-const CITIES = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Other'];
 const GENDERS = ['Female', 'Male', 'Prefer not to say'];
 
 const HEADINGS = [
   ['Put your name on the door', 'This is how people on RoommateIQ will see you.'],
   ['Now make your key', 'You’ll use these to log in.'],
-  ['A little about you', 'Helps people near you find you.'],
+  ['About you (optional)', 'Helps people near you find you.'],
 ];
 
 const REQUIRED = [['name'], ['email', 'cnic', 'password', 'agreed'], []];
@@ -84,7 +83,6 @@ const EMPTY = {
   password: '',
   agreed: false,
   city: '',
-  cityOther: '',
   gender: '',
 };
 
@@ -114,10 +112,8 @@ export default function SignUpScreen({ navigation }) {
   const [form, setForm] = useState(EMPTY);
   const [touched, setTouched] = useState({});
   const [loading, setLoading] = useState(false);
-  const [doorOpen, setDoorOpen] = useState(false);
   const [rattle, setRattle] = useState(0);
   const [focused, setFocused] = useState(null);
-  const [finishing, setFinishing] = useState(false); // door shown again for the final opening
   const finished = useRef(false);
   const scrollRef = useRef(null);
   const passwordRef = useRef(null);
@@ -141,7 +137,7 @@ export default function SignUpScreen({ navigation }) {
     return () => sub.remove();
   }, []);
 
-  const compact = focused !== null && !doorOpen;
+  const compact = focused !== null;
   // A field that disappears with its step doesn't fire blur, so reset here
   useEffect(() => setFocused(null), [step]);
   useEffect(() => {
@@ -179,9 +175,8 @@ export default function SignUpScreen({ navigation }) {
     Keyboard.dismiss();
     setFocused(null);
     finished.current = true;
-    setFinishing(true); // bring the door back, closed, with the name on it
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-    setTimeout(() => setDoorOpen(true), 500);
+    // straight to "What brings you here?" (no way back into sign-up)
+    resetTo('RoleChoice', { name: titleCase(form.name.trim()).split(' ')[0] });
   };
 
   const onNext = () => {
@@ -196,20 +191,11 @@ export default function SignUpScreen({ navigation }) {
     else finish();
   };
 
-  const onOpened = () =>
-    notify(
-      `Welcome, ${titleCase(form.name.trim()).split(' ')[0]}!`,
-      'Your door is ready. Next: tell us whether you want to find a room or rent one out.'
-    );
-
-  // What the door shows
-  const city = form.city === 'Other' ? titleCase(form.cityOther.trim()) : form.city;
-  const subtitle = city;
-  const showDoor = step === 0 || finishing;
+  const showDoor = step === 0;
   const symbol = step === 1 ? 'key-variant' : 'account-outline';
 
   const compactH = Math.round(Math.max(150, Math.min(sceneHeightFor(width) * 0.66, height * 0.24)));
-  const [heading, sub] = HEADINGS[step];
+  const [heading] = HEADINGS[step];
 
   return (
     <View style={styles.screen}>
@@ -228,17 +214,13 @@ export default function SignUpScreen({ navigation }) {
               compactHeight={compactH}
               compact={compact}
               name={titleCase(form.name.trim())}
-              subtitle={finishing ? subtitle : ''}
-              open={doorOpen}
               rattle={rattle}
-              onOpened={onOpened}
             />
           ) : (
             <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
               <ScreenHeader
                 symbol={symbol}
                 title={heading}
-                subtitle={sub}
                 onBack={() => navigation.goBack()}
                 backLabel="Back to previous step"
               />
@@ -252,7 +234,6 @@ export default function SignUpScreen({ navigation }) {
                 <Text style={styles.title} accessibilityRole="header">
                   {heading}
                 </Text>
-                {!compact && <Text style={styles.subtitle}>{sub}</Text>}
               </>
             )}
 
@@ -318,7 +299,7 @@ export default function SignUpScreen({ navigation }) {
                     ref={passwordRef}
                     label="Password"
                     icon="lock-closed-outline"
-                    placeholder="Create a password"
+                    placeholder="8+ characters, with a number"
                     secure
                     autoComplete="new-password"
                     textContentType="newPassword"
@@ -347,12 +328,17 @@ export default function SignUpScreen({ navigation }) {
                     <View style={[styles.checkbox, form.agreed && styles.checkboxOn]}>
                       {form.agreed && <Ionicons name="checkmark" size={18} color={COLORS.white} />}
                     </View>
-                    <Text style={styles.termsText}>I agree to the Terms of Service and Privacy Policy</Text>
+                    <Text style={styles.termsText}>
+                      I agree to the{' '}
+                      <Text style={styles.linkText} onPress={() => navigation.navigate('Legal', { doc: 'terms' })}>
+                        Terms
+                      </Text>{' '}
+                      and{' '}
+                      <Text style={styles.linkText} onPress={() => navigation.navigate('Legal', { doc: 'privacy' })}>
+                        Privacy Policy
+                      </Text>
+                    </Text>
                   </Pressable>
-                  <View style={styles.termsLinks}>
-                    <TextLink title="Read Terms" onPress={() => navigation.navigate('Legal', { doc: 'terms' })} />
-                    <TextLink title="Read Privacy Policy" onPress={() => navigation.navigate('Legal', { doc: 'privacy' })} />
-                  </View>
                   <ErrorText>{err('agreed')}</ErrorText>
                 </View>
               </View>
@@ -360,30 +346,14 @@ export default function SignUpScreen({ navigation }) {
 
             {step === 2 && (
               <View style={styles.form}>
-                <OptionChips label="City" options={CITIES} value={form.city} onChange={set('city')} />
-                {form.city === 'Other' && (
-                  <TextField
-                    label="Your city"
-                    icon="location-outline"
-                    placeholder="e.g. Multan"
-                    autoCapitalize="words"
-                    value={form.cityOther}
-                    onChangeText={set('cityOther')}
-                    onFocus={onFocus('cityOther')}
-                    onBlur={onBlur('cityOther')}
-                  />
-                )}
-                <View>
-                  <OptionChips label="Gender" options={GENDERS} value={form.gender} onChange={set('gender')} />
-                  <Text style={styles.note}>Only used for matching, for example women-only homes.</Text>
-                </View>
-                <InfoNote icon="time-outline">Everything on this step is optional. You can add or change it later in your profile.</InfoNote>
+                <PlaceField value={form.city} onChange={set('city')} />
+                <OptionChips label="Gender" options={GENDERS} value={form.gender} onChange={set('gender')} />
               </View>
             )}
 
             <AuthButton
-              title={step < STEPS.length - 1 ? 'Next' : 'Open my door'}
-              icon={step < STEPS.length - 1 ? 'arrow-right' : 'door-open'}
+              title={step < STEPS.length - 1 ? 'Next' : 'Finish'}
+              icon={step < STEPS.length - 1 ? 'arrow-right' : 'check'}
               variant="primary"
               loading={loading}
               onPress={onNext}
@@ -489,6 +459,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: COLORS.charcoal,
   },
+  linkText: { color: COLORS.deepBurgundy, fontWeight: '700', textDecorationLine: 'underline' },
   termsLinks: {
     flexDirection: 'row',
     gap: 20,

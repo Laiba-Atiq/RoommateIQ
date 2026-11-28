@@ -5,8 +5,8 @@ import { createNavigationContainerRef } from '@react-navigation/native';
 export const navigationRef = createNavigationContainerRef();
 
 // Replace the whole history with one route, so "back" can't return to it.
-export function resetTo(name) {
+export function resetTo(name, params) {
   if (navigationRef.isReady()) {
-    navigationRef.reset({ index: 0, routes: [{ name }] });
+    navigationRef.reset({ index: 0, routes: [{ name, params }] });
   }
 }

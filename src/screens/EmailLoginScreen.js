@@ -18,17 +18,16 @@ import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../constants/colors';
 import AuthButton from '../components/AuthButton';
 import DoorScene, { sceneHeightFor } from '../components/DoorScene';
-import InfoNote from '../components/InfoNote';
 import TextField from '../components/TextField';
 import TextLink from '../components/TextLink';
 import { emailError, fakeRequest, isEmail, loginPasswordError } from '../utils/validation';
-import { login, ROLE_HOME } from '../services/auth';
+import { login } from '../services/auth';
 import { resetTo } from '../navigation/navigationRef';
 
 // Log in: "your front door". Uses the shared mock login (services/auth.js):
 //   homeowner@gmail.com / 12345678 -> homeowner screens (HomeownerApp)
 //   roommate@gmail.com  / 12345678 -> roommate screens  (RoommateApp)
-// Right details: the door opens, then you're taken to your role's screens.
+// Right details: the door opens, then "What brings you here?" (RoleChoice).
 // Wrong details: the door rattles and stays shut, with a message saying what to do.
 //
 // HCI notes
@@ -137,7 +136,7 @@ export default function EmailLoginScreen({ navigation }) {
   };
 
   // After the door has opened, go to this person's part of the app
-  const onOpened = () => resetTo(ROLE_HOME[user.current.role]);
+  const onOpened = () => resetTo('RoleChoice', { name: user.current.name.split(' ')[0] });
 
   // Short scene while typing, so the form fits above the keyboard
   const compactH = Math.round(Math.max(150, Math.min(sceneHeightFor(width) * 0.66, height * 0.24)));
@@ -167,11 +166,6 @@ export default function EmailLoginScreen({ navigation }) {
             <Text style={styles.title} accessibilityRole="header">
               Welcome back
             </Text>
-            {!compact && (
-              <InfoNote icon="sparkles-outline" style={styles.note}>
-                Type your email and watch your name appear on your door.
-              </InfoNote>
-            )}
 
             <View style={styles.form}>
               <TextField

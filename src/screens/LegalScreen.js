@@ -37,7 +37,7 @@ export default function LegalScreen({ navigation, route }) {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title={doc.title} subtitle="The short version, in plain words." onBack={() => navigation.goBack()} />
+        <ScreenHeader title={doc.title} onBack={() => navigation.goBack()} />
         <View style={styles.list}>
           {doc.points.map(([heading, body]) => (
             <View key={heading} style={styles.item}>
