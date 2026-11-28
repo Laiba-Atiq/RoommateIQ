@@ -39,7 +39,8 @@ const makePaths = () =>
     endScale: rand(0.4, 0.8),
   }));
 
-export default function GlassTabBar({ state, descriptors, navigation }) {
+// `icons` lets the homeowner side reuse the bar with its own tabs.
+export default function GlassTabBar({ state, descriptors, navigation, icons = ICONS }) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const [barW, setBarW] = useState(0);
@@ -150,7 +151,7 @@ export default function GlassTabBar({ state, descriptors, navigation }) {
           {state.routes.map((route, i) => {
             const focused = state.index === i;
             const opts = descriptors[route.key].options;
-            const name = ICONS[route.name] ?? 'ellipse';
+            const name = icons[route.name] ?? 'ellipse';
             // white icon fades in as the circle fills; the grey one fades out
             const near = fills[i].interpolate({ inputRange: [0.45, 1], outputRange: [0, 1], extrapolate: 'clamp' });
             const far = fills[i].interpolate({ inputRange: [0, 0.45], outputRange: [1, 0], extrapolate: 'clamp' });

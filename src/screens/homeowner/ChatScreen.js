@@ -18,6 +18,7 @@ import goTo from './goTo';
 import { Avatar } from './components/HomeParts';
 import { KindTag } from './components/ChatParts';
 import { QUICK_REPLIES, formatPKR, guestById } from './data/mockData';
+import SlingButton from './components/SlingButton';
 
 // One conversation. Opened from the Messages tab, a notification, or
 // "Message tenant" (params.guestId — a chat is created on the first message).
@@ -169,16 +170,8 @@ export default function ChatScreen({ navigation, route }) {
             multiline
             accessibilityLabel="Message"
           />
-          <Pressable
-            onPress={() => send(text)}
-            disabled={!canSend}
-            style={({ pressed }) => [styles.send, !canSend && styles.sendOff, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Send message"
-            accessibilityState={{ disabled: !canSend }}
-          >
-            <Ionicons name="send" size={20} color={canSend ? COLORS.offWhite : COLORS.charcoal} />
-          </Pressable>
+          {/* tap to send, or pull it back like a slingshot and let go */}
+          <SlingButton onSend={() => send(text)} disabled={!canSend} ariaLabel="Send message" />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

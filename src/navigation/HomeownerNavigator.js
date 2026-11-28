@@ -1,9 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-
-import COLORS from '../constants/colors';
+import GlassTabBar from '../components/GlassTabBar';
 import { HomeownerStoreProvider, useHomeownerStore } from '../screens/homeowner/HomeownerStore';
 import HomeownerHomeScreen from '../screens/homeowner/HomeownerHomeScreen';
 import HomeownerRoomsScreen from '../screens/homeowner/HomeownerRoomsScreen';
@@ -32,49 +29,42 @@ import InfoScreen from '../screens/homeowner/InfoScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Each tab: [icon when not selected, filled icon when selected]
+// Ionicons base names: the bar shows "<name>-outline" when not selected and
+// the filled icon when selected.
 const TAB_ICONS = {
-  Home: ['home-outline', 'home'],
-  Rooms: ['bed-outline', 'bed'],
-  Maintenance: ['construct-outline', 'construct'],
-  Messages: ['chatbubbles-outline', 'chatbubbles'],
-  Account: ['person-circle-outline', 'person-circle'],
+  Home: 'home',
+  Rooms: 'bed',
+  Maintenance: 'construct',
+  Messages: 'chatbubbles',
+  Account: 'person-circle',
 };
 
+// Same floating glass bar as the room-seeker side (consistency): the colour
+// drains from the old tab and travels as droplets to the new one.
 function HomeownerTabs() {
-  const insets = useSafeAreaInsets();
   const { activeRequestsCount, unreadChats } = useHomeownerStore();
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: COLORS.deepBurgundy,
-        tabBarInactiveTintColor: 'rgba(41, 41, 41, 0.6)',
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        tabBarStyle: {
-          backgroundColor: COLORS.offWhite,
-          borderTopColor: COLORS.ashGrey,
-          height: 70 + insets.bottom,
-          paddingTop: 6,
-          paddingBottom: 10 + insets.bottom,
-        },
-        tabBarBadgeStyle: { backgroundColor: COLORS.vermilion, fontSize: 10 },
-        tabBarIcon: ({ focused, color }) => (
-          <Ionicons name={TAB_ICONS[route.name][focused ? 1 : 0]} size={24} color={color} />
-        ),
-      })}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <GlassTabBar {...props} icons={TAB_ICONS} />}
     >
       <Tab.Screen name="Home" component={HomeownerHomeScreen} />
       <Tab.Screen name="Rooms" component={HomeownerRoomsScreen} />
       <Tab.Screen
         name="Maintenance"
         component={HomeownerMaintenanceScreen}
-        options={{ tabBarBadge: activeRequestsCount || undefined }}
+        options={{
+          tabBarBadge: activeRequestsCount || undefined,
+          tabBarAccessibilityLabel: activeRequestsCount ? `Maintenance, ${activeRequestsCount} open` : 'Maintenance',
+        }}
       />
       <Tab.Screen
         name="Messages"
         component={HomeownerMessagesScreen}
-        options={{ tabBarBadge: unreadChats || undefined }}
+        options={{
+          tabBarBadge: unreadChats || undefined,
+          tabBarAccessibilityLabel: unreadChats ? `Messages, ${unreadChats} unread` : 'Messages',
+        }}
       />
       <Tab.Screen name="Account" component={HomeownerAccountScreen} />
     </Tab.Navigator>

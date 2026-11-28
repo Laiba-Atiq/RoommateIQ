@@ -136,7 +136,7 @@ export default function HomeownerAccountScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { padding: 20, paddingTop: 4, paddingBottom: 32 },
+  content: { padding: 20, paddingTop: 4, paddingBottom: 130 }, // room for the floating tab bar
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
 

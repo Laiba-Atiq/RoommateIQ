@@ -4,7 +4,7 @@ import COLORS from '../../../constants/colors';
 
 // Short message at the bottom of the screen, with an optional action (e.g. Undo).
 // Hides itself after `duration` ms.
-export default function Snackbar({ visible, message, actionLabel, onAction, onHide, duration = 5000 }) {
+export default function Snackbar({ visible, message, actionLabel, onAction, onHide, duration = 5000, bottom = 16 }) {
   useEffect(() => {
     if (!visible) return;
     const t = setTimeout(onHide, duration);
@@ -13,7 +13,7 @@ export default function Snackbar({ visible, message, actionLabel, onAction, onHi
 
   if (!visible) return null;
   return (
-    <View style={styles.bar} accessibilityLiveRegion="polite">
+    <View style={[styles.bar, { bottom }]} accessibilityLiveRegion="polite">
       <Text style={styles.text}>{message}</Text>
       {actionLabel && (
         <Pressable onPress={onAction} hitSlop={10}>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,11 +7,13 @@ import COLORS from '../../constants/colors';
 import ScreenHeader from '../../components/ScreenHeader';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
+import FuseButton from './components/FuseButton';
 
 // Opened from the bell on every homeowner tab.
 // Tapping a notification marks it read and opens the page it's about.
 export default function HomeownerNotificationsScreen({ navigation }) {
-  const { notifications, unreadCount, markRead, markAllRead } = useHomeownerStore();
+  const { notifications, unreadCount, markRead, markAllRead, restoreNotifications } = useHomeownerStore();
+  const [before, setBefore] = useState(null); // the list before "Mark all", while Undo is on offer
 
   const open = (n) => {
     markRead(n.id);
@@ -30,11 +33,24 @@ export default function HomeownerNotificationsScreen({ navigation }) {
               subtitle={unreadCount ? `${unreadCount} unread` : 'You are all caught up'}
               onBack={() => navigation.goBack()}
             />
-            {unreadCount > 0 && (
-              <Pressable onPress={markAllRead} style={styles.markAll} hitSlop={8}>
-                <Ionicons name="checkmark-done" size={18} color={COLORS.deepBurgundy} />
-                <Text style={styles.markAllText}>Mark all as read</Text>
-              </Pressable>
+            {(unreadCount > 0 || before) && (
+              <FuseButton
+                label="Mark all as read"
+                icon="checkmark-done"
+                doneLabel="All marked as read"
+                size="sm"
+                radius={18}
+                background={COLORS.offWhite}
+                borderColor={COLORS.deepBurgundy}
+                color={COLORS.deepBurgundy}
+                onCommit={() => {
+                  setBefore(notifications);
+                  markAllRead();
+                }}
+                onUndo={() => before && restoreNotifications(before)}
+                onPhaseChange={(p) => p === 'idle' && setBefore(null)}
+                style={styles.markAll}
+              />
             )}
           </View>
         }
@@ -70,15 +86,7 @@ const styles = StyleSheet.create({
   content: { padding: 20 },
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
-  markAll: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    alignSelf: 'flex-end',
-    marginTop: -8,
-    marginBottom: 14,
-  },
-  markAllText: { fontSize: 14, fontWeight: '600', color: COLORS.deepBurgundy },
+  markAll: { alignSelf: 'flex-end', minHeight: 44, marginTop: -8, marginBottom: 14 },
   item: {
     flexDirection: 'row',
     alignItems: 'center',

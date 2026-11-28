@@ -18,6 +18,7 @@ export function HomeownerStoreProvider({ children }) {
   const [rooms, setRooms] = useState(initialRooms);
   const [notifications, setNotifications] = useState(initialNotifications);
   const [lastDeleted, setLastDeleted] = useState(null); // { room, index } for Undo
+  const [guestRatings, setGuestRatings] = useState({}); // { [guestId]: 1-5 } your own rating of a guest
   const [requests, setRequests] = useState(initialRequests);
   const [conversations, setConversations] = useState(initialConversations);
   // Profile starts from the logged-in user; the extra details are sample data
@@ -174,9 +175,15 @@ export function HomeownerStoreProvider({ children }) {
       markRead: (id) =>
         setNotifications((list) => list.map((n) => (n.id === id ? { ...n, unread: false } : n))),
 
+      guestRatings,
+      rateGuest: (guestId, value) => setGuestRatings((r) => ({ ...r, [guestId]: value })),
+
       markAllRead: () => setNotifications((list) => list.map((n) => ({ ...n, unread: false }))),
+      // Undo for "Mark all as read": put back each one's unread flag
+      restoreNotifications: (saved) =>
+        setNotifications((list) => list.map((n) => ({ ...n, unread: saved.find((o) => o.id === n.id)?.unread ?? n.unread }))),
     }),
-    [rooms, notifications, lastDeleted, requests, conversations, profile, settings]
+    [rooms, notifications, lastDeleted, requests, conversations, profile, settings, guestRatings]
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

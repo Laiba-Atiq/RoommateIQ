@@ -6,11 +6,16 @@ import COLORS from '../../constants/colors';
 import ScreenHeader from '../../components/ScreenHeader';
 import { Avatar, EmptyState, Rating, SectionHeader, Stars, cardStyle } from './components/HomeParts';
 import { guestById, guestRating } from './data/mockData';
+import { useHomeownerStore } from './HomeownerStore';
+import PeekRating from './components/PeekRating';
+
+const RATING_WORDS = ['Poor', 'Fair', 'Good', 'Great', 'Superb'];
 
 // A guest's PUBLIC profile: what they chose to share, the reviews hosts
 // left about them, and the rooms they've rented. No private contact details.
 export default function GuestProfileScreen({ navigation, route }) {
   const guest = guestById(route.params?.guestId);
+  const { guestRatings, rateGuest } = useHomeownerStore();
 
   if (!guest) {
     return (
@@ -24,6 +29,8 @@ export default function GuestProfileScreen({ navigation, route }) {
   }
 
   const rating = guestRating(guest);
+  const first = guest.name.split(' ')[0];
+  const mine = guestRatings[guest.id] ?? 0;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -62,6 +69,25 @@ export default function GuestProfileScreen({ navigation, route }) {
         <View style={styles.section}>
           <SectionHeader title="About" />
           <Text style={styles.about}>{guest.about}</Text>
+        </View>
+
+        {/* Your own rating of this guest */}
+        <View style={styles.section}>
+          <SectionHeader title={`Rate ${first}`} />
+          <View style={styles.rateCard}>
+            <PeekRating
+              value={mine}
+              onChange={(v) => rateGuest(guest.id, v)}
+              labels={RATING_WORDS}
+              size={32}
+              ariaLabel={`Your rating of ${first}`}
+            />
+            <Text style={styles.rateNote} accessibilityLiveRegion="polite">
+              {mine
+                ? `You rated ${first} ${mine} of 5 · ${RATING_WORDS[mine - 1]}. Tap the same star to clear it.`
+                : 'Touch the stars and slide to choose. Let go to save.'}
+            </Text>
+          </View>
         </View>
 
         {/* Reviews from hosts */}
@@ -138,6 +164,8 @@ const styles = StyleSheet.create({
   occupation: { fontSize: 14, color: COLORS.charcoal, opacity: 0.75, marginTop: 4, textAlign: 'center' },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   ratingNote: { fontSize: 13, color: COLORS.charcoal, opacity: 0.6 },
+  rateCard: { ...cardStyle, paddingHorizontal: 12, paddingBottom: 14 },
+  rateNote: { fontSize: 13, lineHeight: 19, color: COLORS.muted, marginTop: 4, paddingHorizontal: 4 },
   card: { ...cardStyle, overflow: 'hidden' },
   detail: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, gap: 10 },
   detailLabel: { fontSize: 14, color: COLORS.charcoal, opacity: 0.7, width: 105 },

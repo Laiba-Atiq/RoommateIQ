@@ -7,7 +7,7 @@ import COLORS from '../../constants/colors';
 import ScreenHeader from '../../components/ScreenHeader';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
-import Snackbar from './components/Snackbar';
+import FuseButton from './components/FuseButton';
 import { EmptyState, GuestRow, PriorityPill, SectionHeader, cardStyle } from './components/HomeParts';
 import { CategoryIcon, RequestStatus } from './components/MaintenanceParts';
 import { STATUS_STEPS, guestById, guestRating } from './data/mockData';
@@ -25,11 +25,14 @@ const DONE_MESSAGE = {
 };
 
 // One maintenance request: what's wrong, who reported it, where, its progress,
-// and the next step. Every status change can be undone straight away.
+// and the next step. Every status change is a Fuse button: it happens at once
+// and the button turns into Undo while its fuse burns (about 4 seconds).
 export default function MaintenanceDetailScreen({ navigation, route }) {
   const { requestById, roomById, setRequestStatus, restoreRequest } = useHomeownerStore();
   const request = requestById(route.params?.requestId);
-  const [snack, setSnack] = useState(null); // { message, saved }
+  // While Undo is on offer: the request as it was, and the status you picked.
+  // The buttons keep showing the old step so the one you pressed stays put.
+  const [pending, setPending] = useState(null); // { saved, status }
 
   if (!request) {
     return (
@@ -47,15 +50,27 @@ export default function MaintenanceDetailScreen({ navigation, route }) {
   const firstName = guest?.name.split(' ')[0] ?? 'tenant';
   const currentStep = STATUS_STEPS.indexOf(request.status);
 
-  const changeStatus = (status) => {
-    setSnack({ message: DONE_MESSAGE[status], saved: request });
-    setRequestStatus(request.id, status);
-  };
-
-  const undo = () => {
-    restoreRequest(snack.saved);
-    setSnack(null);
-  };
+  const from = pending ? pending.saved.status : request.status;
+  // one Fuse button per status change; hidden while a different one is burning
+  const statusButton = (status, icon, title, primary) =>
+    (!pending || pending.status === status) && (
+      <FuseButton
+        key={status}
+        label={title}
+        icon={icon}
+        doneLabel={DONE_MESSAGE[status]}
+        size="lg"
+        background={primary ? COLORS.deepBurgundy : COLORS.offWhite}
+        borderColor={primary ? COLORS.deepBurgundy : COLORS.ashGrey}
+        color={primary ? COLORS.offWhite : COLORS.deepBurgundy}
+        onCommit={() => {
+          setPending({ saved: request, status });
+          setRequestStatus(request.id, status);
+        }}
+        onUndo={() => pending && restoreRequest(pending.saved)}
+        onPhaseChange={(p) => p === 'idle' && setPending(null)}
+      />
+    );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -147,20 +162,9 @@ export default function MaintenanceDetailScreen({ navigation, route }) {
 
         {/* Next step */}
         <View style={styles.actions}>
-          {request.status === 'Open' && (
-            <ActionButton icon="hammer-outline" title="Start work" primary onPress={() => changeStatus('In progress')} />
-          )}
-          {request.status !== 'Resolved' && (
-            <ActionButton
-              icon="checkmark-done"
-              title="Mark as resolved"
-              primary={request.status === 'In progress'}
-              onPress={() => changeStatus('Resolved')}
-            />
-          )}
-          {request.status === 'Resolved' && (
-            <ActionButton icon="refresh" title="Reopen request" onPress={() => changeStatus('Open')} />
-          )}
+          {from === 'Open' && statusButton('In progress', 'hammer-outline', 'Start work', true)}
+          {from !== 'Resolved' && statusButton('Resolved', 'checkmark-done', 'Mark as resolved', from === 'In progress')}
+          {from === 'Resolved' && statusButton('Open', 'refresh', 'Reopen request', false)}
           <ActionButton
             icon="chatbubbles-outline"
             title={`Message ${firstName}`}
@@ -168,14 +172,6 @@ export default function MaintenanceDetailScreen({ navigation, route }) {
           />
         </View>
       </ScrollView>
-
-      <Snackbar
-        visible={!!snack}
-        message={snack?.message ?? ''}
-        actionLabel="Undo"
-        onAction={undo}
-        onHide={() => setSnack(null)}
-      />
     </SafeAreaView>
   );
 }

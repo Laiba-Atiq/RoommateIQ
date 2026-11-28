@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,7 +6,7 @@ import COLORS from '../../constants/colors';
 import ScreenHeader from '../../components/ScreenHeader';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
-import ConfirmDialog from './components/ConfirmDialog';
+import FuseButton from './components/FuseButton';
 import RoomPhoto from './components/RoomPhoto';
 import { VerificationBadge, verificationMessage } from './components/VerificationParts';
 import {
@@ -23,9 +22,8 @@ import { average, formatPKR, guestById, guestRating, roomReviews } from './data/
 
 // Full details of one listing, its tenants and reviews, with Delete.
 export default function RoomDetailScreen({ navigation, route }) {
-  const { roomById, deleteRoom } = useHomeownerStore();
+  const { roomById, deleteRoom, clearLastDeleted } = useHomeownerStore();
   const room = roomById(route.params?.roomId);
-  const [confirming, setConfirming] = useState(false);
 
   if (!room) {
     return (
@@ -41,10 +39,12 @@ export default function RoomDetailScreen({ navigation, route }) {
   const list = roomReviews(room.id);
   const tenants = room.tenants.map(guestById).filter(Boolean);
 
+  // Delete waits for the fuse: tap Undo within 4 s and nothing is removed.
+  // (Undo is offered here, so the Rooms tab doesn't show a second one.)
+  const id = room.id;
   const onDelete = () => {
-    setConfirming(false);
-    deleteRoom(room.id);
-    goTo(navigation, 'Rooms'); // Rooms tab shows "deleted · Undo"
+    deleteRoom(id);
+    clearLastDeleted();
   };
 
   return (
@@ -159,23 +159,23 @@ export default function RoomDetailScreen({ navigation, route }) {
           </View>
         )}
 
-        <Pressable
-          onPress={() => setConfirming(true)}
-          style={({ pressed }) => [styles.delete, pressed && styles.pressed]}
-        >
-          <Ionicons name="trash-outline" size={20} color={COLORS.vermilion} />
-          <Text style={styles.deleteText}>Delete listing</Text>
-        </Pressable>
+        <FuseButton
+          label="Delete listing"
+          icon="trash-outline"
+          doneLabel={`Deleting "${room.name}"`}
+          undoLabel="Undo delete"
+          size="lg"
+          commitOn="fuseEnd"
+          background={COLORS.offWhite}
+          borderColor={COLORS.vermilion}
+          color={COLORS.vermilion}
+          accessibilityHint="Deletes this listing after 4 seconds unless you tap Undo"
+          onFuseEnd={() => goTo(navigation, 'Rooms')}
+          onCommit={onDelete}
+          style={styles.delete}
+        />
+        <Text style={styles.deleteNote}>You get 4 seconds to undo before the listing is removed.</Text>
       </ScrollView>
-
-      <ConfirmDialog
-        visible={confirming}
-        title="Delete this room?"
-        message={`"${room.name}" will be removed from your listings. You can undo this straight after.`}
-        confirmLabel="Delete"
-        onConfirm={onDelete}
-        onCancel={() => setConfirming(false)}
-      />
     </SafeAreaView>
   );
 }
@@ -264,16 +264,6 @@ const styles = StyleSheet.create({
   amenityText: { fontSize: 13, fontWeight: '600', color: COLORS.charcoal },
   card: { ...cardStyle, overflow: 'hidden' },
   reviews: { gap: 12 },
-  delete: {
-    marginTop: 32,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: COLORS.vermilion,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  deleteText: { fontSize: 16, fontWeight: '600', color: COLORS.vermilion },
+  delete: { marginTop: 32 },
+  deleteNote: { fontSize: 13, color: COLORS.muted, textAlign: 'center', marginTop: 8 },
 });

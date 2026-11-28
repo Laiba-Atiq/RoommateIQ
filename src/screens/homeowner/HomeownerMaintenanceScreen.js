@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
-  content: { paddingHorizontal: 20, paddingBottom: 30 },
+  content: { paddingHorizontal: 20, paddingBottom: 130 }, // room for the floating tab bar
   top: { gap: 16, marginBottom: 16 },
   sep: { height: 12 },
   urgent: {

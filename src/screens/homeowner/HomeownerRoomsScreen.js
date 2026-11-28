@@ -155,6 +155,7 @@ export default function HomeownerRoomsScreen({ navigation }) {
         actionLabel="Undo"
         onAction={undoDelete}
         onHide={clearLastDeleted}
+        bottom={110} // above the floating tab bar
       />
     </SafeAreaView>
   );
@@ -162,7 +163,7 @@ export default function HomeownerRoomsScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 20, paddingBottom: 90 },
+  content: { paddingHorizontal: 20, paddingBottom: 130 }, // room for the floating tab bar
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
   sep: { height: 12 },

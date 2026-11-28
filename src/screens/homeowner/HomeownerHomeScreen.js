@@ -220,7 +220,7 @@ export default function HomeownerHomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 20, paddingBottom: 32 },
+  content: { paddingHorizontal: 20, paddingBottom: 130 }, // room for the floating tab bar
   pressed: { opacity: 0.8 },
   hero: { backgroundColor: COLORS.deepBurgundy, borderRadius: 20, padding: 20 },
   heroLabel: { fontSize: 14, color: COLORS.offWhite, opacity: 0.85 },
