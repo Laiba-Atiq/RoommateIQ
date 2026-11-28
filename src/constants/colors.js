@@ -11,10 +11,9 @@ const COLORS = {
   // Brand palette
   deepBurgundy: '#591C30', // Primary brand · Main buttons · Links
   vermilion: '#C8381C', // ERRORS ONLY (darkened from #E44728 for 4.5:1 text contrast)
-  softCyan: '#A9DCE0', // Selected-state fills · Compatibility backgrounds
+  softCyan: '#A9DCE0', // Info notes (InfoNote) only
   softCyanTint: '#EAF6F7', // very light Soft Cyan for info notes
-  cyanDeep: '#3E8C93', // outline for Soft Cyan shapes so they stand out on Off White (3:1+)
-  ashGrey: '#D9D9D9', // Borders · Dividers · Secondary surfaces
+  ashGrey: '#D9D9D9', // Borders · Dividers · Selected chips · Icon tiles
   offWhite: '#FAFAFA', // Main background · Cards
   charcoal: '#292929', // Headings · Body text
 

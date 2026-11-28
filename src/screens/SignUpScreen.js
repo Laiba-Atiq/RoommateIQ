@@ -21,25 +21,33 @@ import AuthButton from '../components/AuthButton';
 import DoorScene, { sceneHeightFor } from '../components/DoorScene';
 import ErrorText from '../components/ErrorText';
 import InfoNote from '../components/InfoNote';
-import KeyBuilder from '../components/KeyBuilder';
 import OptionChips from '../components/OptionChips';
+import PasswordStrength from '../components/PasswordStrength';
 import ScreenHeader from '../components/ScreenHeader';
 import StepProgress from '../components/StepProgress';
 import TextField from '../components/TextField';
 import TextLink from '../components/TextLink';
 import { confirmDiscard, notify } from '../utils/notify';
-import { PASSWORD_RULES, emailError, fakeRequest, isEmail, isStrongPassword, newPasswordError } from '../utils/validation';
+import {
+  cnicError,
+  emailError,
+  fakeRequest,
+  formatCnic,
+  isCnic,
+  isEmail,
+  isStrongPassword,
+  newPasswordError,
+} from '../utils/validation';
 
 // Create account: "set up your door". Common to everyone. Homeowners and
 // room-seekers pick their role AFTER this, so nothing here is role-specific.
 // Frontend only: the request is simulated.
 //
 //  1. Your name    -> the door scene: name engraved on the nameplate as you type
-//  2. Your key     -> plain form: email + password + terms; a Soft Cyan key
-//                     forms piece by piece as each entry is done (KeyBuilder)
-//  3. About you    -> plain form, OPTIONAL: city, student / professional, where,
-//                     gender
-//  Finish          -> the door comes back with your name (and city · role) and
+//  2. Your key     -> plain form: email + CNIC + password + terms
+//                     (CNIC auto-formats and says why it's needed)
+//  3. About you    -> plain form, OPTIONAL: city, gender
+//  Finish          -> the door comes back with your name (and city) and
 //                     opens; next comes "Find a room / Rent out a room"
 //
 // HCI notes
@@ -48,9 +56,9 @@ import { PASSWORD_RULES, emailError, fakeRequest, isEmail, isStrongPassword, new
 //  - One small group of questions per step, "Step x of 3" always shown
 //    (simplify task structure, 7±2, visibility of system status).
 //  - Optional step says so and has "Skip for now" (user control and freedom).
-//  - Password: one field with show/hide and a live rule checklist instead of a
+//  - Password: one field with show/hide and a live strength bar instead of a
 //    "confirm password" box (error prevention without extra effort).
-//  - City / occupation / gender are picked, not typed (recognition, constraints).
+//  - City and gender are picked, not typed (recognition, constraints).
 //  - Back keeps everything typed; leaving with data asks first (forgiveness).
 //  - Terms box starts unticked and both documents are readable before agreeing
 //    (ethical design: informed consent).
@@ -59,7 +67,6 @@ import { PASSWORD_RULES, emailError, fakeRequest, isEmail, isStrongPassword, new
 
 const STEPS = ['Your name', 'Your key', 'About you'];
 const CITIES = ['Lahore', 'Islamabad', 'Karachi', 'Rawalpindi', 'Other'];
-const OCCUPATIONS = ['Student', 'Working professional', 'Other'];
 const GENDERS = ['Female', 'Male', 'Prefer not to say'];
 
 const HEADINGS = [
@@ -68,17 +75,16 @@ const HEADINGS = [
   ['A little about you', 'Helps people near you find you.'],
 ];
 
-const REQUIRED = [['name'], ['email', 'password', 'agreed'], []];
+const REQUIRED = [['name'], ['email', 'cnic', 'password', 'agreed'], []];
 
 const EMPTY = {
   name: '',
   email: '',
+  cnic: '',
   password: '',
   agreed: false,
   city: '',
   cityOther: '',
-  occupation: '',
-  place: '',
   gender: '',
 };
 
@@ -88,6 +94,8 @@ function fieldError(key, f) {
       return f.name.trim().length < 2 ? 'Enter your full name' : '';
     case 'email':
       return emailError(f.email);
+    case 'cnic':
+      return cnicError(f.cnic);
     case 'password':
       return newPasswordError(f.password);
     case 'agreed':
@@ -113,6 +121,7 @@ export default function SignUpScreen({ navigation }) {
   const finished = useRef(false);
   const scrollRef = useRef(null);
   const passwordRef = useRef(null);
+  const cnicRef = useRef(null);
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const touch = (key) => setTouched((t) => ({ ...t, [key]: true }));
@@ -195,24 +204,12 @@ export default function SignUpScreen({ navigation }) {
 
   // What the door shows
   const city = form.city === 'Other' ? titleCase(form.cityOther.trim()) : form.city;
-  const occ = form.occupation === 'Working professional' ? 'Professional' : form.occupation === 'Other' ? '' : form.occupation;
-  const subtitle = [city, occ].filter(Boolean).join(' · ');
+  const subtitle = city;
   const showDoor = step === 0 || finishing;
-  const symbol = 'account-outline';
-  const keyArt =
-    step === 1 ? (
-      <KeyBuilder
-        bow={isEmail(form.email)}
-        shaft={form.password.length >= 8}
-        teeth={/\d/.test(form.password)}
-        ready={form.agreed}
-      />
-    ) : null;
+  const symbol = step === 1 ? 'key-variant' : 'account-outline';
 
   const compactH = Math.round(Math.max(150, Math.min(sceneHeightFor(width) * 0.66, height * 0.24)));
   const [heading, sub] = HEADINGS[step];
-  const placeLabel =
-    form.occupation === 'Student' ? 'University' : form.occupation === 'Working professional' ? 'Workplace' : 'University or workplace';
 
   return (
     <View style={styles.screen}>
@@ -240,7 +237,6 @@ export default function SignUpScreen({ navigation }) {
             <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
               <ScreenHeader
                 symbol={symbol}
-                art={keyArt}
                 title={heading}
                 subtitle={sub}
                 onBack={() => navigation.goBack()}
@@ -291,13 +287,31 @@ export default function SignUpScreen({ navigation }) {
                   autoComplete="email"
                   returnKeyType="next"
                   submitBehavior="submit"
-                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  onSubmitEditing={() => cnicRef.current?.focus()}
                   value={form.email}
                   onChangeText={set('email')}
                   onFocus={onFocus('email')}
                   onBlur={onBlur('email')}
                   error={err('email')}
                   valid={touched.email && isEmail(form.email)}
+                />
+                <TextField
+                  ref={cnicRef}
+                  label="CNIC number"
+                  icon="card-outline"
+                  placeholder="35202-1234567-1"
+                  helper="Used only to verify your identity. Never shown on your profile."
+                  keyboardType="number-pad"
+                  maxLength={15}
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  value={form.cnic}
+                  onChangeText={(v) => set('cnic')(formatCnic(v))}
+                  onFocus={onFocus('cnic')}
+                  onBlur={onBlur('cnic')}
+                  error={err('cnic')}
+                  valid={isCnic(form.cnic)}
                 />
                 <View>
                   <TextField
@@ -316,7 +330,7 @@ export default function SignUpScreen({ navigation }) {
                     error={err('password')}
                     valid={isStrongPassword(form.password)}
                   />
-                  <PasswordChecklist password={form.password} />
+                  <PasswordStrength password={form.password} />
                 </View>
 
                 <View>
@@ -357,19 +371,6 @@ export default function SignUpScreen({ navigation }) {
                     onChangeText={set('cityOther')}
                     onFocus={onFocus('cityOther')}
                     onBlur={onBlur('cityOther')}
-                  />
-                )}
-                <OptionChips label="I'm a…" options={OCCUPATIONS} value={form.occupation} onChange={set('occupation')} />
-                {!!form.occupation && (
-                  <TextField
-                    label={placeLabel}
-                    icon={form.occupation === 'Student' ? 'school-outline' : 'briefcase-outline'}
-                    placeholder={form.occupation === 'Student' ? 'e.g. FAST NUCES' : 'e.g. Systems Ltd'}
-                    autoCapitalize="words"
-                    value={form.place}
-                    onChangeText={set('place')}
-                    onFocus={onFocus('place')}
-                    onBlur={onBlur('place')}
                   />
                 )}
                 <View>
@@ -418,23 +419,6 @@ export default function SignUpScreen({ navigation }) {
   );
 }
 
-// Each rule ticks green as it's met: icon + text, never colour alone.
-function PasswordChecklist({ password }) {
-  return (
-    <View style={styles.checklist}>
-      {PASSWORD_RULES.map((rule) => {
-        const met = rule.test(password);
-        return (
-          <View key={rule.id} style={styles.ruleRow} accessible accessibilityLabel={`${rule.label}: ${met ? 'done' : 'not yet'}`}>
-            <Ionicons name={met ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={met ? COLORS.success : COLORS.muted} />
-            <Text style={[styles.ruleText, met && styles.ruleMet]}>{rule.label}</Text>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -478,23 +462,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: COLORS.muted,
-  },
-  checklist: {
-    marginTop: 8,
-    gap: 4,
-  },
-  ruleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  ruleText: {
-    fontSize: 14,
-    color: COLORS.muted,
-  },
-  ruleMet: {
-    color: COLORS.success,
-    fontWeight: '600',
   },
   termsRow: {
     minHeight: 48,

@@ -7,7 +7,7 @@ import ErrorText from './ErrorText';
 //
 // HCI notes
 //  - Options are shown, not typed (recognition rather than recall, constraints).
-//  - Selected = Soft Cyan fill + burgundy border + ✓ icon + bold text,
+//  - Selected = Ash Grey fill + burgundy border + ✓ icon + bold text,
 //    so selection is visible without relying on colour.
 //  - Each chip is at least 44 pt tall (Fitts' law).
 //  - Screen readers hear "radio button, selected, 2 of 3".
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   chipSelected: {
-    backgroundColor: COLORS.softCyan,
+    backgroundColor: COLORS.ashGrey,
     borderColor: COLORS.deepBurgundy,
   },
   pressed: {
