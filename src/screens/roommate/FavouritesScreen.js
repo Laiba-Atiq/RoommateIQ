@@ -5,7 +5,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import { useFavorites } from '../../services/favorites';
 import { PEOPLE, ROOMS, withScores } from './data/mock';
-import { PersonRow, RoomCard } from './components/Cards';
+import { FeaturedCard, FeaturedPersonCard } from './components/Cards';
 
 // Everything you've saved with the heart. Tapping the heart again removes it.
 export default function FavouritesScreen({ navigation }) {
@@ -22,8 +22,8 @@ export default function FavouritesScreen({ navigation }) {
           <Text style={styles.empty}>Nothing saved yet. Tap the heart on a room or person to keep them here.</Text>
         ) : (
           <View style={styles.list}>
-            {rooms.map((r) => <RoomCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)}
-            {people.map((p) => <PersonRow key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}
+            {rooms.map((r) => <FeaturedCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)}
+            {people.map((p) => <FeaturedPersonCard key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}
           </View>
         )}
       </ScrollView>
@@ -34,6 +34,6 @@ export default function FavouritesScreen({ navigation }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
   content: { padding: 24 },
-  list: { gap: 12 },
+  list: { gap: 16 },
   empty: { fontSize: 15, lineHeight: 22, color: COLORS.muted },
 });

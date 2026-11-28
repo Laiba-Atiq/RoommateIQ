@@ -1,18 +1,31 @@
 import { budgetBucket, matchScore } from '../../../utils/match';
-import ROOM_PHOTOS from '../../../constants/roomPhotos';
 
 // Mock data for the room-seeker side (no backend yet).
-const room = (id, title, area, rent, type, answers, photo) => ({ id, title, area, rent, type, photo, answers: { ...answers, budget: budgetBucket(rent) } });
+// extra: photo plus what the big room cards show (Verified badge, distance, tag)
+const room = (id, title, area, rent, type, answers, extra) => ({ id, title, area, rent, type, ...extra, answers: { ...answers, budget: budgetBucket(rent) } });
+const PHOTO = {
+  cozy: require('../../../../assets/images/rooms/room-cozy.jpg'),
+  desk: require('../../../../assets/images/rooms/room-desk.jpg'),
+  bunk: require('../../../../assets/images/rooms/room-bunk.jpg'),
+  blue: require('../../../../assets/images/rooms/room-blue.jpg'),
+  artsy: require('../../../../assets/images/rooms/room-artsy.jpg'),
+};
 
 export const ROOMS = [
-  room('r1', 'Sunny room near FAST', 'Gulberg, Lahore', 22000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' }, ROOM_PHOTOS.room1),
-  room('r2', 'Quiet room in DHA', 'DHA Phase 5, Lahore', 32000, 'Private room', { sleep: 'early', noise: 'quiet', smoking: 'none', guests: 'rarely' }, ROOM_PHOTOS.room5),
-  room('r3', 'Shared room in F-10', 'F-10, Islamabad', 14000, 'Shared room', { sleep: 'late', noise: 'lively', smoking: 'outside', guests: 'often' }, ROOM_PHOTOS.room6),
-  room('r4', 'Cosy room in Gulshan', 'Gulshan-e-Iqbal, Karachi', 18000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' }, ROOM_PHOTOS.room4),
-  room('r5', 'Room with a balcony', 'Johar Town, Lahore', 26000, 'Private room', { sleep: 'early', noise: 'some', smoking: 'outside', guests: 'sometimes' }, ROOM_PHOTOS.room2),
+  room('r1', 'Sunny room near FAST', 'Gulberg, Lahore', 22000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' },
+    { photo: PHOTO.cozy, verified: true, distance: 2.5, tag: 'Students' }),
+  room('r2', 'Quiet room in DHA', 'DHA Phase 5, Lahore', 32000, 'Private room', { sleep: 'early', noise: 'quiet', smoking: 'none', guests: 'rarely' },
+    { photo: PHOTO.desk, verified: true, distance: 4.1, tag: 'Quiet home' }),
+  room('r3', 'Shared room in F-10', 'F-10, Islamabad', 14000, 'Shared room', { sleep: 'late', noise: 'lively', smoking: 'outside', guests: 'often' },
+    { photo: PHOTO.bunk, verified: false, distance: 1.8, tag: 'Bunk beds' }),
+  room('r4', 'Cosy room in Gulshan', 'Gulshan-e-Iqbal, Karachi', 18000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' },
+    { photo: PHOTO.blue, verified: true, distance: 3.2, tag: 'Professionals' }),
+  room('r5', 'Room with a balcony', 'Johar Town, Lahore', 26000, 'Private room', { sleep: 'early', noise: 'some', smoking: 'outside', guests: 'sometimes' },
+    { photo: PHOTO.artsy, verified: false, distance: 5.6, tag: 'Creative home' }),
 ];
 
-const person = (id, name, age, gender, org, area, answers) => ({ id, name, age, gender, org, area, answers });
+// verified: shown as a badge on the big roommate cards
+const person = (id, name, age, gender, org, area, answers) => ({ id, name, age, gender, org, area, answers, verified: id !== 'p5' });
 
 export const PEOPLE = [
   person('p1', 'Ayesha K.', 22, 'Female', 'FAST NUCES', 'Lahore', { sleep: 'mid', clean: 'tidy', noise: 'some', guests: 'sometimes', smoking: 'none', chores: 'rota', budget: '15_25' }),

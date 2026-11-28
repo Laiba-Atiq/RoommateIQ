@@ -8,7 +8,7 @@ import PlaceField from '../../components/PlaceField';
 import TextField from '../../components/TextField';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import { PEOPLE, ROOMS, withScores } from './data/mock';
-import { PersonRow, RoomCard, TabHeader } from './components/Cards';
+import { FeaturedCard, FeaturedPersonCard, TabHeader } from './components/Cards';
 
 // Search: one place for rooms and people, switched at the top (segmented control),
 // so nobody has to hunt between sections. Filters are tucked behind a "Filters"
@@ -107,8 +107,8 @@ export default function RoommateSearchScreen({ navigation, route }) {
         </Text>
         <View style={styles.list}>
           {tab === 'rooms'
-            ? rooms.map((r) => <RoomCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)
-            : people.map((p) => <PersonRow key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}
+            ? rooms.map((r) => <FeaturedCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)
+            : people.map((p) => <FeaturedPersonCard key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}
           {results.length === 0 && <Text style={styles.empty}>Nothing matches these filters. Try removing one.</Text>}
         </View>
       </ScrollView>
@@ -128,6 +128,6 @@ const styles = StyleSheet.create({
   filterText: { fontSize: 15, fontWeight: '600', color: COLORS.deepBurgundy },
   panel: { gap: 16, padding: 16, marginBottom: 8, borderRadius: 16, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   count: { fontSize: 14, color: COLORS.muted, marginVertical: 8 },
-  list: { gap: 12 },
+  list: { gap: 16 },
   empty: { fontSize: 15, color: COLORS.muted, textAlign: 'center', marginTop: 24 },
 });

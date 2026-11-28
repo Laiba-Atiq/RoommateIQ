@@ -49,4 +49,14 @@ const BY_NAME = {
 };
 
 export const photoFor = (name) => BY_NAME[name] ?? null;
+
+// Taller (4:5) versions for the big roommate cards; falls back to the avatar.
+const CARD = {
+  'Ayesha K.': require('../../assets/images/people/card/ayesha.jpg'),
+  'Hamza R.': require('../../assets/images/people/card/hamza_r.jpg'),
+  'Sana M.': require('../../assets/images/people/card/sana.jpg'),
+  'Bilal A.': require('../../assets/images/people/card/bilal_a.jpg'),
+  'Mina Q.': require('../../assets/images/people/card/mina.jpg'),
+};
+export const cardPhotoFor = (name) => CARD[name] ?? photoFor(name);
 export default BY_NAME;

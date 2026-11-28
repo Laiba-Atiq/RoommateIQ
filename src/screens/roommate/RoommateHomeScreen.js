@@ -7,7 +7,7 @@ import { getCurrentUser } from '../../services/auth';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import { PEOPLE, ROOMS, withScores } from './data/mock';
 import { useRoommateStore } from './RoommateStore';
-import { PersonRow, RoomCard, TabHeader } from './components/Cards';
+import { FeaturedCard, FeaturedPersonCard, TabHeader } from './components/Cards';
 
 // Home: your best matches. The bell (top right) opens notifications, with a
 // count badge (number + icon, not colour alone).
@@ -43,13 +43,13 @@ export default function RoommateHomeScreen({ navigation }) {
           <Text style={styles.section}>Rooms for you</Text>
           <TextLink title="See all" onPress={() => navigation.navigate('Search')} />
         </View>
-        <View style={styles.list}>{rooms.map((r) => <RoomCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)}</View>
+        <View style={styles.list}>{rooms.map((r) => <FeaturedCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)}</View>
 
         <View style={styles.sectionRow}>
           <Text style={styles.section}>People who fit you</Text>
           <TextLink title="See all" onPress={() => navigation.navigate('Search')} />
         </View>
-        <View style={styles.list}>{people.map((p) => <PersonRow key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}</View>
+        <View style={styles.list}>{people.map((p) => <FeaturedPersonCard key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}</View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 24, paddingBottom: 130 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   section: { fontSize: 18, fontWeight: '700', color: COLORS.charcoal },
-  list: { gap: 12, marginBottom: 12 },
+  list: { gap: 16, marginBottom: 12 },
   bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 4, right: 2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.deepBurgundy },
   badgeText: { fontSize: 11, fontWeight: '700', color: COLORS.white },
