@@ -4,7 +4,6 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../constants/colors';
-import { getCurrentUser } from '../../services/auth';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import HomeownerHeader from './components/HomeownerHeader';
@@ -39,8 +38,8 @@ const greeting = () => {
 // Homeowner Home: at-a-glance status first, then what needs action,
 // then best-performing rooms and guests, then latest reviews.
 export default function HomeownerHomeScreen({ navigation }) {
-  const { rooms, roomById, requests, activeRequestsCount, conversations } = useHomeownerStore();
-  const firstName = (getCurrentUser()?.name ?? 'there').split(' ')[0];
+  const { rooms, roomById, requests, activeRequestsCount, conversations, profile } = useHomeownerStore();
+  const firstName = profile.name.split(' ')[0];
   const collectedPct = Math.round((summary.rentCollected / summary.rentExpected) * 100);
 
   const totalBeds = rooms.reduce((s, r) => s + r.beds, 0);

@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState } from 'react';
-import { STATUS_STEPS, guestById, initialConversations, initialNotifications, initialRequests, initialRooms } from './data/mockData';
+import { getCurrentUser } from '../../services/auth';
+import { STATUS_STEPS, guestById, initialConversations, initialSettings, ownerProfile, initialNotifications, initialRequests, initialRooms } from './data/mockData';
 
 // Shared, changeable homeowner state (rooms + notifications) so every
 // homeowner screen stays in sync — e.g. deleting a room updates Home,
@@ -12,6 +13,12 @@ export function HomeownerStoreProvider({ children }) {
   const [lastDeleted, setLastDeleted] = useState(null); // { room, index } for Undo
   const [requests, setRequests] = useState(initialRequests);
   const [conversations, setConversations] = useState(initialConversations);
+  // Profile starts from the logged-in user; the extra details are sample data
+  const [profile, setProfile] = useState(() => {
+    const user = getCurrentUser();
+    return { ...ownerProfile, name: user?.name ?? ownerProfile.name, email: user?.email ?? ownerProfile.email };
+  });
+  const [settings, setSettings] = useState(initialSettings);
 
   const value = useMemo(
     () => ({
@@ -94,6 +101,14 @@ export function HomeownerStoreProvider({ children }) {
         return id;
       },
 
+      profile,
+      updateProfile: (changes) => setProfile((p) => ({ ...p, ...changes })),
+
+      settings,
+      // e.g. updateSetting('notifications', 'messages', false) or updateSetting('language', null, 'Urdu')
+      updateSetting: (group, key, value) =>
+        setSettings((s) => (key == null ? { ...s, [group]: value } : { ...s, [group]: { ...s[group], [key]: value } })),
+
       // Puts a saved copy back exactly as it was (used by Undo)
       restoreRequest: (saved) =>
         setRequests((list) => list.map((r) => (r.id === saved.id ? saved : r))),
@@ -103,7 +118,7 @@ export function HomeownerStoreProvider({ children }) {
 
       markAllRead: () => setNotifications((list) => list.map((n) => ({ ...n, unread: false }))),
     }),
-    [rooms, notifications, lastDeleted, requests, conversations]
+    [rooms, notifications, lastDeleted, requests, conversations, profile, settings]
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

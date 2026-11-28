@@ -16,7 +16,14 @@ import HomeownerMaintenanceScreen from '../screens/homeowner/HomeownerMaintenanc
 import MaintenanceDetailScreen from '../screens/homeowner/MaintenanceDetailScreen';
 import HomeownerMessagesScreen from '../screens/homeowner/HomeownerMessagesScreen';
 import ChatScreen from '../screens/homeowner/ChatScreen';
-import { HomeownerAccountScreen } from '../screens/homeowner/HomeownerTabPlaceholders';
+import HomeownerAccountScreen from '../screens/homeowner/HomeownerAccountScreen';
+import EditProfileScreen from '../screens/homeowner/EditProfileScreen';
+import SettingsScreen from '../screens/homeowner/SettingsScreen';
+import LanguageScreen from '../screens/homeowner/LanguageScreen';
+import ChangePasswordScreen from '../screens/homeowner/ChangePasswordScreen';
+import EarningsScreen from '../screens/homeowner/EarningsScreen';
+import HelpScreen from '../screens/homeowner/HelpScreen';
+import InfoScreen from '../screens/homeowner/InfoScreen';
 
 // HOMEOWNER section (Saood branch).
 //   Stack: Tabs (bottom bar) + pages opened on top of them
@@ -85,6 +92,13 @@ export default function HomeownerNavigator() {
         <Stack.Screen name="AddRoom" component={AddRoomScreen} />
         <Stack.Screen name="MaintenanceDetail" component={MaintenanceDetailScreen} />
         <Stack.Screen name="Chat" component={ChatScreen} />
+        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="Language" component={LanguageScreen} />
+        <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+        <Stack.Screen name="Earnings" component={EarningsScreen} />
+        <Stack.Screen name="Help" component={HelpScreen} />
+        <Stack.Screen name="Info" component={InfoScreen} />
       </Stack.Navigator>
     </HomeownerStoreProvider>
   );

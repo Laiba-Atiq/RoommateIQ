@@ -357,6 +357,45 @@ export const initialNotifications = [
   },
 ];
 
+// ---------- Account ----------
+export const ownerProfile = {
+  name: 'Homeowner',
+  email: '',
+  phone: '0300 1234567',
+  city: 'Lahore',
+  about: 'I rent out rooms near Lahore universities and reply within a few hours.',
+  memberSince: 'March 2024',
+  verified: ['Email', 'Phone'],
+};
+
+// Marketing and data sharing are OFF by default (opt-in, ethical design)
+export const initialSettings = {
+  notifications: { messages: true, maintenance: true, rent: true, reviews: true, offers: false },
+  privacy: { showPhone: false, showInSearch: true, shareUsage: false },
+  language: 'English',
+};
+
+// Rent per room this month (Earnings page)
+export const rentLedger = [
+  { id: 'p1', roomId: 'r1', tenant: 'Ayesha Khan', amount: 35000, status: 'Paid', when: '1 Nov' },
+  { id: 'p2', roomId: 'r2', tenant: 'Ali Raza', amount: 18000, status: 'Paid', when: '3 Nov' },
+  { id: 'p3', roomId: 'r2', tenant: 'Fatima Noor', amount: 18000, status: 'Pending', when: 'Due 30 Nov' },
+  { id: 'p4', roomId: 'r3', tenant: 'Usman Tariq', amount: 28000, status: 'Paid', when: 'Advance · 25 Nov' },
+];
+export const pastMonths = [
+  { month: 'October', amount: 99000 },
+  { month: 'September', amount: 96000 },
+  { month: 'August', amount: 81000 },
+];
+
+export const FAQS = [
+  { q: 'How do I list a new room?', a: 'Go to Rooms and tap "List a new room". Fill in the title, area and rent, pick when it is available, then tap Publish listing.' },
+  { q: 'Can I undo deleting a listing?', a: 'Yes. Right after you delete a room, tap Undo in the message at the bottom of the screen.' },
+  { q: 'How do maintenance requests work?', a: 'Tenants report problems from their app. Open a request in Maintenance, tap Start work when you begin, and Mark as resolved when it is fixed.' },
+  { q: 'Who can see my phone number?', a: 'Nobody, unless you turn on "Show my phone number to tenants" in Settings > Privacy.' },
+  { q: 'How do I change my password?', a: 'Go to Account > Settings > Change password.' },
+];
+
 // Options for the "List a new room" form
 export const ROOM_TYPES = ['Private room', 'Shared room', 'Studio'];
 export const AMENITIES = [

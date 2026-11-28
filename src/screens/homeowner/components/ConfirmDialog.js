@@ -4,13 +4,13 @@ import COLORS from '../../../constants/colors';
 
 // Confirmation pop-up for risky actions (e.g. deleting a room).
 // Cancel is the safe, easy-to-hit option; the destructive one is clearly labelled.
-export default function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm, onCancel }) {
+export default function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm, onCancel, icon = 'trash-outline' }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel}>
         <Pressable style={styles.box} onPress={() => {}}>
           <View style={styles.icon}>
-            <Ionicons name="trash-outline" size={26} color={COLORS.vermilion} />
+            <Ionicons name={icon} size={26} color={COLORS.vermilion} />
           </View>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
