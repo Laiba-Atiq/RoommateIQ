@@ -22,7 +22,6 @@ import {
   formatPKR,
   guestRating,
   guests,
-  otherAttention,
   CATEGORY_ICONS,
   PRIORITY_ORDER,
   reviews,
@@ -40,7 +39,7 @@ const greeting = () => {
 // Homeowner Home: at-a-glance status first, then what needs action,
 // then best-performing rooms and guests, then latest reviews.
 export default function HomeownerHomeScreen({ navigation }) {
-  const { rooms, roomById, requests, activeRequestsCount } = useHomeownerStore();
+  const { rooms, roomById, requests, activeRequestsCount, conversations } = useHomeownerStore();
   const firstName = (getCurrentUser()?.name ?? 'there').split(' ')[0];
   const collectedPct = Math.round((summary.rentCollected / summary.rentExpected) * 100);
 
@@ -66,7 +65,19 @@ export default function HomeownerHomeScreen({ navigation }) {
       priority: r.priority,
       target: { screen: 'MaintenanceDetail', params: { requestId: r.id } },
     }));
-  const needsAttention = [urgentRequests[0], ...otherAttention, ...urgentRequests.slice(1)].filter(Boolean);
+  // Unanswered room inquiries
+  const newInquiries = conversations.filter((c) => c.kind === 'inquiry' && c.unread > 0);
+  const inquiryRooms = [...new Set(newInquiries.map((c) => roomById(c.roomId)?.name).filter(Boolean))];
+  const inquiryRow = newInquiries.length
+    ? {
+        id: 'inquiries',
+        icon: 'chatbubble-ellipses-outline',
+        title: `${newInquiries.length} new room inquir${newInquiries.length > 1 ? 'ies' : 'y'}`,
+        detail: `${inquiryRooms.join(', ')} · reply to keep them interested`,
+        target: { screen: 'Messages', params: { filter: 'Inquiries' } },
+      }
+    : null;
+  const needsAttention = [urgentRequests[0], inquiryRow, ...urgentRequests.slice(1)].filter(Boolean);
 
   const stats = [
     { key: 'listings', icon: 'bed-outline', value: String(rooms.length), label: 'Listings', to: 'Rooms' },

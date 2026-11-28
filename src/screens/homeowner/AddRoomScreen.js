@@ -11,6 +11,7 @@ import AuthButton from '../../components/AuthButton';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import MultiChips from './components/MultiChips';
+import AvailabilityField, { formatAvailability, todayKey } from './components/AvailabilityField';
 import { AMENITIES, ROOM_TYPES } from './data/mockData';
 
 // "List a new room" form. Sensible defaults are pre-filled; required fields
@@ -23,7 +24,7 @@ export default function AddRoomScreen({ navigation }) {
     rent: '',
     type: ROOM_TYPES[0],
     beds: 1,
-    availableFrom: 'Available now',
+    availability: { mode: 'onwards', start: todayKey() },
     amenities: ['Wi-Fi'],
     description: '',
     rules: '',
@@ -45,8 +46,11 @@ export default function AddRoomScreen({ navigation }) {
     setErrors(e);
     if (Object.keys(e).length) return;
 
+    const { availability, ...fields } = form;
     const room = addRoom({
-      ...form,
+      ...fields,
+      availability,
+      availableFrom: formatAvailability(availability),
       name: form.name.trim(),
       area: form.area.trim(),
       rent: Number(form.rent.replace(/,/g, '')),
@@ -115,12 +119,10 @@ export default function AddRoomScreen({ navigation }) {
               </View>
             </View>
 
-            <TextField
+            <AvailabilityField
               label="Available from"
-              icon="calendar-outline"
-              placeholder="e.g. 1 January 2026"
-              value={form.availableFrom}
-              onChangeText={set('availableFrom')}
+              value={form.availability}
+              onChange={set('availability')}
             />
           </View>
 

@@ -81,7 +81,7 @@ export default function RoomDetailScreen({ navigation, route }) {
         <View style={styles.grid}>
           <Fact icon="home-outline" label="Type" value={room.type} />
           <Fact icon="bed-outline" label="Beds" value={`${room.occupiedBeds} of ${room.beds} taken`} />
-          <Fact icon="calendar-outline" label="Move-in" value={room.availableFrom} />
+          <Fact icon="calendar-outline" label="Available" value={room.availableFrom} />
         </View>
 
         {room.description ? (

@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react';
-import { STATUS_STEPS, initialNotifications, initialRequests, initialRooms } from './data/mockData';
+import { STATUS_STEPS, guestById, initialConversations, initialNotifications, initialRequests, initialRooms } from './data/mockData';
 
 // Shared, changeable homeowner state (rooms + notifications) so every
 // homeowner screen stays in sync — e.g. deleting a room updates Home,
@@ -11,6 +11,7 @@ export function HomeownerStoreProvider({ children }) {
   const [notifications, setNotifications] = useState(initialNotifications);
   const [lastDeleted, setLastDeleted] = useState(null); // { room, index } for Undo
   const [requests, setRequests] = useState(initialRequests);
+  const [conversations, setConversations] = useState(initialConversations);
 
   const value = useMemo(
     () => ({
@@ -65,6 +66,34 @@ export function HomeownerStoreProvider({ children }) {
           })
         ),
 
+      conversations,
+      unreadChats: conversations.filter((c) => c.unread > 0).length,
+      conversationById: (id) => conversations.find((c) => c.id === id),
+      conversationWithGuest: (guestId) => conversations.find((c) => c.guestId === guestId),
+
+      markChatRead: (id) =>
+        setConversations((list) => list.map((c) => (c.id === id && c.unread ? { ...c, unread: 0 } : c))),
+
+      // Sends a message. If there is no chat yet (e.g. "Message tenant" for
+      // someone you've never messaged), one is created. Returns the chat id.
+      sendMessage: ({ conversationId, guestId, roomId, text }) => {
+        const now = new Date();
+        const h = now.getHours();
+        const time = `${h % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+        const message = { id: `m${now.getTime()}`, from: 'me', text, time };
+        const id = conversationId ?? `c${now.getTime()}`;
+        setConversations((list) => {
+          const existing = list.find((c) => c.id === id);
+          if (existing) {
+            // Move the chat to the top with the new message
+            return [{ ...existing, messages: [...existing.messages, message] }, ...list.filter((c) => c.id !== id)];
+          }
+          const guest = guestById(guestId);
+          return [{ id, name: guest?.name ?? 'Guest', guestId, kind: 'tenant', roomId, unread: 0, messages: [message] }, ...list];
+        });
+        return id;
+      },
+
       // Puts a saved copy back exactly as it was (used by Undo)
       restoreRequest: (saved) =>
         setRequests((list) => list.map((r) => (r.id === saved.id ? saved : r))),
@@ -74,7 +103,7 @@ export function HomeownerStoreProvider({ children }) {
 
       markAllRead: () => setNotifications((list) => list.map((n) => ({ ...n, unread: false }))),
     }),
-    [rooms, notifications, lastDeleted, requests]
+    [rooms, notifications, lastDeleted, requests, conversations]
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

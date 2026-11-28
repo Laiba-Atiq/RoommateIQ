@@ -14,11 +14,9 @@ import RoomDetailScreen from '../screens/homeowner/RoomDetailScreen';
 import AddRoomScreen from '../screens/homeowner/AddRoomScreen';
 import HomeownerMaintenanceScreen from '../screens/homeowner/HomeownerMaintenanceScreen';
 import MaintenanceDetailScreen from '../screens/homeowner/MaintenanceDetailScreen';
-import {
-  HomeownerAccountScreen,
-  HomeownerMessagesScreen,
-} from '../screens/homeowner/HomeownerTabPlaceholders';
-import { unreadMessages } from '../screens/homeowner/data/mockData';
+import HomeownerMessagesScreen from '../screens/homeowner/HomeownerMessagesScreen';
+import ChatScreen from '../screens/homeowner/ChatScreen';
+import { HomeownerAccountScreen } from '../screens/homeowner/HomeownerTabPlaceholders';
 
 // HOMEOWNER section (Saood branch).
 //   Stack: Tabs (bottom bar) + pages opened on top of them
@@ -37,7 +35,7 @@ const TAB_ICONS = {
 
 function HomeownerTabs() {
   const insets = useSafeAreaInsets();
-  const { activeRequestsCount } = useHomeownerStore();
+  const { activeRequestsCount, unreadChats } = useHomeownerStore();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -68,7 +66,7 @@ function HomeownerTabs() {
       <Tab.Screen
         name="Messages"
         component={HomeownerMessagesScreen}
-        options={{ tabBarBadge: unreadMessages || undefined }}
+        options={{ tabBarBadge: unreadChats || undefined }}
       />
       <Tab.Screen name="Account" component={HomeownerAccountScreen} />
     </Tab.Navigator>
@@ -86,6 +84,7 @@ export default function HomeownerNavigator() {
         <Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
         <Stack.Screen name="AddRoom" component={AddRoomScreen} />
         <Stack.Screen name="MaintenanceDetail" component={MaintenanceDetailScreen} />
+        <Stack.Screen name="Chat" component={ChatScreen} />
       </Stack.Navigator>
     </HomeownerStoreProvider>
   );

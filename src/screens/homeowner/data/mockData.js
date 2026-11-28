@@ -10,7 +10,6 @@ export const summary = {
   rentExpected: 99000,
 };
 
-export const unreadMessages = 3;
 
 // ---------- Guests (public profile info only) ----------
 export const guests = [
@@ -237,16 +236,76 @@ export const initialRequests = [
   },
 ];
 
-// Other things that need the homeowner (maintenance rows come from the store)
-export const otherAttention = [
+// ---------- Conversations (initial state for the store) ----------
+// kind: 'inquiry' = someone interested in a room, 'tenant' = current/past tenant.
+// guestId links to a public profile when the person has one.
+// from: 'me' (homeowner) or 'them'.
+export const initialConversations = [
   {
-    id: 'q1',
-    icon: 'chatbubble-ellipses-outline',
-    title: '3 new room inquiries',
-    detail: 'Studio near FAST · reply to keep them interested',
-    target: { screen: 'Messages' },
+    id: 'c1',
+    name: 'Usman Tariq',
+    kind: 'inquiry',
+    roomId: 'r3',
+    unread: 2,
+    messages: [
+      { id: 'c1m1', from: 'them', text: 'Assalam o Alaikum! Is the Studio near FAST still available?', time: '10:02 am' },
+      { id: 'c1m2', from: 'them', text: 'Also, is electricity included in the rent?', time: '10:03 am' },
+    ],
+  },
+  {
+    id: 'c2',
+    name: 'Ayesha Khan',
+    guestId: 'g1',
+    kind: 'tenant',
+    roomId: 'r1',
+    unread: 1,
+    messages: [
+      { id: 'c2m1', from: 'me', text: 'Hi Ayesha, just checking everything is fine with the room.', time: 'Yesterday' },
+      { id: 'c2m2', from: 'them', text: 'All good, thank you! Only the kitchen tap is leaking again.', time: 'Yesterday' },
+      { id: 'c2m3', from: 'them', text: "I've added a maintenance request for it.", time: '9:41 am' },
+    ],
+  },
+  {
+    id: 'c3',
+    name: 'Bilal Ahmed',
+    kind: 'inquiry',
+    roomId: 'r3',
+    unread: 1,
+    messages: [
+      { id: 'c3m1', from: 'them', text: 'Hi, can I visit the studio this weekend?', time: 'Yesterday' },
+    ],
+  },
+  {
+    id: 'c4',
+    name: 'Zainab Ali',
+    kind: 'inquiry',
+    roomId: 'r3',
+    unread: 1,
+    messages: [
+      { id: 'c4m1', from: 'them', text: 'Hello! Is the studio suitable for a female student? How far is it from FAST?', time: 'Mon' },
+    ],
+  },
+  {
+    id: 'c5',
+    name: 'Ali Raza',
+    guestId: 'g2',
+    kind: 'tenant',
+    roomId: 'r2',
+    unread: 0,
+    messages: [
+      { id: 'c5m1', from: 'them', text: "I've sent this month's rent.", time: 'Sun' },
+      { id: 'c5m2', from: 'me', text: 'Received, thank you Ali!', time: 'Sun' },
+      { id: 'c5m3', from: 'them', text: 'Also, the hallway light is flickering.', time: 'Mon' },
+      { id: 'c5m4', from: 'me', text: 'Thanks for telling me, an electrician is coming on Tuesday.', time: 'Mon' },
+    ],
   },
 ];
+
+// Ready-made replies shown in a chat, so common answers take one tap
+export const QUICK_REPLIES = {
+  inquiry: ['Yes, it is still available.', 'Would you like to visit this week?', 'Rent includes Wi-Fi and utilities.'],
+  tenant: ['Thanks for letting me know!', "I'll get it fixed soon.", 'Received, thank you!'],
+};
 
 // ---------- Notifications (initial state for the store) ----------
 // target.screen is a route name; params are passed along.
@@ -267,7 +326,7 @@ export const initialNotifications = [
     text: 'Usman asked about the Studio near FAST.',
     when: '1 hour ago',
     unread: true,
-    target: { screen: 'Messages' },
+    target: { screen: 'Chat', params: { conversationId: 'c1' } },
   },
   {
     id: 'n3',

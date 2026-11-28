@@ -3,25 +3,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../constants/colors';
-import ComingSoon from '../../components/ComingSoon';
 import { getCurrentUser, logout } from '../../services/auth';
 import { resetTo } from '../../navigation/navigationRef';
 import HomeownerHeader from './components/HomeownerHeader';
 import { Avatar } from './components/HomeParts';
-
-// Temporary pages for the homeowner tabs that aren't designed yet.
-function Placeholder({ title, icon }) {
-  return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <HomeownerHeader title={title} />
-      <ComingSoon icon={icon} title={title} />
-    </SafeAreaView>
-  );
-}
-
-export const HomeownerMessagesScreen = () => (
-  <Placeholder title="Messages" icon="chatbubbles-outline" />
-);
 
 export function HomeownerAccountScreen() {
   const user = getCurrentUser() ?? { name: 'Homeowner', email: '' };

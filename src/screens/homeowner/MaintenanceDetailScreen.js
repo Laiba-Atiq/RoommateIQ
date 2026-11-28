@@ -164,7 +164,7 @@ export default function MaintenanceDetailScreen({ navigation, route }) {
           <ActionButton
             icon="chatbubbles-outline"
             title={`Message ${firstName}`}
-            onPress={() => goTo(navigation, 'Messages')}
+            onPress={() => goTo(navigation, 'Chat', { guestId: request.guestId, roomId: request.roomId })}
           />
         </View>
       </ScrollView>
