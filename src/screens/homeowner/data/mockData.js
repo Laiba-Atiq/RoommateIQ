@@ -2,6 +2,8 @@
 // Rooms and notifications are copied into HomeownerStore so they can change
 // (delete a room, read a notification); everything else is read-only here.
 
+import ROOM_PHOTOS from '../../../constants/roomPhotos';
+
 export const formatPKR = (n) => `PKR ${Number(n).toLocaleString('en-PK')}`;
 
 export const summary = {
@@ -99,6 +101,7 @@ export const guestRating = (guest) =>
 export const initialRooms = [
   {
     id: 'r1',
+    photo: ROOM_PHOTOS.room1,
     name: 'Sunny Master Bedroom',
     area: 'Gulberg III, Lahore',
     rent: 35000,
@@ -123,6 +126,7 @@ export const initialRooms = [
   },
   {
     id: 'r2',
+    photo: ROOM_PHOTOS.room3,
     name: 'Cozy Shared Room',
     area: 'DHA Phase 5, Lahore',
     rent: 18000,
@@ -147,6 +151,7 @@ export const initialRooms = [
   },
   {
     id: 'r3',
+    photo: ROOM_PHOTOS.room5,
     name: 'Studio near FAST',
     area: 'Faisal Town, Lahore',
     rent: 28000,
@@ -171,17 +176,18 @@ export const initialRooms = [
   },
   {
     id: 'r4',
+    photo: ROOM_PHOTOS.room2,
     name: 'Rooftop Room, Johar Town',
     area: 'Johar Town, Lahore',
     rent: 15000,
-    type: 'Private room',
-    beds: 1,
+    type: 'Shared room',
+    beds: 2,
     occupiedBeds: 0,
     tenants: [],
     availableFrom: 'Available now',
     amenities: ['Wi-Fi', 'Parking'],
     rules: 'No smoking · Guests until 10 pm',
-    description: 'Quiet rooftop room with its own terrace, close to Emporium Mall.',
+    description: 'Quiet two-bed rooftop room with a big balcony window, close to Emporium Mall.',
     verification: {
       status: 'Needs changes',
       submittedOn: '24 Nov 2026',
@@ -191,6 +197,81 @@ export const initialRooms = [
       },
       // Why a document was sent back (explained in plain words, with what to do next)
       rejected: { utility: 'The bill photo was too blurry to read the address. Upload a clearer photo of a recent bill.' },
+    },
+  },
+  {
+    id: 'r5',
+    photo: ROOM_PHOTOS.room4,
+    name: 'Twin Study Room, Model Town',
+    area: 'Model Town, Lahore',
+    rent: 22000,
+    type: 'Shared room',
+    beds: 2,
+    occupiedBeds: 0,
+    tenants: [],
+    availableFrom: 'Available now',
+    amenities: ['Wi-Fi', 'Air conditioning', 'Kitchen access', 'Laundry'],
+    rules: 'No smoking · Quiet hours after 11 pm',
+    description: 'Calm twin room with two study desks, built-in storage and AC. Good for two students.',
+    verification: {
+      status: 'Verified',
+      verifiedOn: '2 Oct 2026',
+      docs: {
+        ownership: { name: 'property-registry.jpg' },
+        cnic: { name: 'cnic-front-back.jpg' },
+        utility: { name: 'electricity-bill.jpg' },
+      },
+      rejected: {},
+    },
+  },
+  {
+    id: 'r6',
+    photo: ROOM_PHOTOS.room6,
+    name: 'Budget Bunk Room near UET',
+    area: 'GT Road, Lahore',
+    rent: 12000,
+    type: 'Shared room',
+    beds: 2,
+    occupiedBeds: 0,
+    tenants: [],
+    availableFrom: 'Available now',
+    amenities: ['Wi-Fi', 'Laundry'],
+    rules: 'No smoking · Guests until 9 pm',
+    description: 'Simple, bright bunk-bed room with a clothes rail. A 5-minute walk to UET.',
+    verification: {
+      status: 'Verified',
+      verifiedOn: '15 Oct 2026',
+      docs: {
+        ownership: { name: 'property-registry.jpg' },
+        cnic: { name: 'cnic-front-back.jpg' },
+        utility: { name: 'electricity-bill.jpg' },
+      },
+      rejected: {},
+    },
+  },
+  {
+    id: 'r7',
+    photo: ROOM_PHOTOS.room7,
+    name: 'Bright Twin Room, Township',
+    area: 'Township, Lahore',
+    rent: 16000,
+    type: 'Shared room',
+    beds: 2,
+    occupiedBeds: 0,
+    tenants: [],
+    availableFrom: 'Available now',
+    amenities: ['Wi-Fi', 'Parking', 'Kitchen access'],
+    rules: 'No smoking indoors · Shared cleaning rota',
+    description: 'Twin room with a balcony door, two desks and office chairs.',
+    verification: {
+      status: 'In review',
+      submittedOn: '27 Nov 2026',
+      docs: {
+        ownership: { name: 'registry.jpg' },
+        cnic: { name: 'cnic.jpg' },
+        utility: { name: 'gas-bill-nov.jpg' },
+      },
+      rejected: {},
     },
   },
 ];

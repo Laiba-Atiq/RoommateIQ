@@ -93,6 +93,12 @@ export default function HomeownerAccountScreen({ navigation }) {
         </MenuSection>
 
         <MenuSection title="Preferences">
+          <MenuRow
+            icon="swap-horizontal-outline"
+            label="Switch to Find a room"
+            hint="Look for a room or roommates yourself"
+            onPress={() => resetTo('RoommateApp')}
+          />
           <MenuRow icon="settings-outline" label="Settings" hint="Notifications, privacy, password" onPress={() => go('Settings')} />
           <MenuRow icon="language-outline" label="Language" value={settings.language} onPress={() => go('Language')} last />
         </MenuSection>

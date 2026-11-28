@@ -7,6 +7,7 @@ import { navigationRef, resetTo } from '../../navigation/navigationRef';
 import { clearSeekerProfile, getSeekerProfile } from '../../services/seekerProfile';
 import { useFavorites } from '../../services/favorites';
 import { TabHeader } from './components/Cards';
+import RoommateKeys from './components/RoommateKeys';
 
 // Account: who you are, your saved items, and the housekeeping rows.
 // Settings are built next. Log out sits last and is visually separate.
@@ -42,6 +43,17 @@ export default function RoommateAccountScreen({ navigation }) {
             </View>
           </View>
         </View>
+
+        {/* Roommate ID + room key (tilts with the phone) */}
+        <RoommateKeys
+          name={name}
+          email={user?.email}
+          who={who}
+          place={profile?.place}
+          verification={profile?.verification}
+          quizDone={!!profile?.answers && Object.keys(profile.answers).length > 0}
+          saved={ids.length}
+        />
 
         <View style={styles.group}>
           {rows.map((r, i) => (

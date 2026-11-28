@@ -8,6 +8,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import ConfirmDialog from './components/ConfirmDialog';
+import RoomPhoto from './components/RoomPhoto';
 import { VerificationBadge, verificationMessage } from './components/VerificationParts';
 import {
   EmptyState,
@@ -51,10 +52,9 @@ export default function RoomDetailScreen({ navigation, route }) {
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenHeader title={room.name} onBack={() => navigation.goBack()} />
 
-        <View style={styles.image}>
-          <Ionicons name="bed-outline" size={56} color={COLORS.deepBurgundy} />
-          <Text style={styles.imageNote}>Photos coming soon</Text>
-        </View>
+        <RoomPhoto room={room} style={styles.image} iconSize={56}>
+          {!room.photo && <Text style={styles.imageNote}>No photo yet</Text>}
+        </RoomPhoto>
 
         {/* Verification: is this room visible to roommates? */}
         <VerificationCard
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   verifyActionTodo: { color: COLORS.vermilion },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   image: {
-    height: 170,
+    height: 210,
     borderRadius: 18,
     backgroundColor: COLORS.softCyan,
     alignItems: 'center',

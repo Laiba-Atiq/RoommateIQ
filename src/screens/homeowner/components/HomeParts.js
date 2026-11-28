@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../../constants/colors';
 import { average, formatPKR, guestById, roomReviews, roomStatus } from '../data/mockData';
+import RoomPhoto from './RoomPhoto';
 
 // Building blocks shared by the homeowner screens.
 
@@ -132,10 +133,9 @@ export function RoomCard({ room, onPress }) {
   const list = roomReviews(room.id);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.roomCard, pressed && styles.pressed]}>
-      <View style={styles.roomImage}>
-        <Ionicons name="bed-outline" size={34} color={COLORS.deepBurgundy} />
+      <RoomPhoto room={room} style={styles.roomImage} iconSize={34}>
         <StatusChip room={room} style={styles.chipCorner} />
-      </View>
+      </RoomPhoto>
       <View style={styles.roomBody}>
         <Text style={styles.roomName} numberOfLines={1}>
           {room.name}

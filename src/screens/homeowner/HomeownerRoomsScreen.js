@@ -12,6 +12,7 @@ import ConfirmDialog from './components/ConfirmDialog';
 import Snackbar from './components/Snackbar';
 import { EmptyState, Rating, StatusChip, cardStyle } from './components/HomeParts';
 import { VerificationBadge } from './components/VerificationParts';
+import RoomPhoto from './components/RoomPhoto';
 import { average, formatPKR, isListed, roomReviews, roomStatus } from './data/mockData';
 
 const FILTERS = ['All', 'Available', 'Occupied'];
@@ -91,9 +92,7 @@ export default function HomeownerRoomsScreen({ navigation }) {
               onPress={() => goTo(navigation, 'RoomDetail', { roomId: item.id })}
               style={({ pressed }) => [styles.card, pressed && styles.pressed]}
             >
-              <View style={styles.thumb}>
-                <Ionicons name="bed-outline" size={28} color={COLORS.deepBurgundy} />
-              </View>
+              <RoomPhoto room={item} style={styles.thumb} />
               <View style={styles.flex}>
                 <Text style={styles.name} numberOfLines={1}>
                   {item.name}

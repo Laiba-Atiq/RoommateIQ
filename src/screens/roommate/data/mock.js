@@ -1,14 +1,15 @@
 import { budgetBucket, matchScore } from '../../../utils/match';
+import ROOM_PHOTOS from '../../../constants/roomPhotos';
 
 // Mock data for the room-seeker side (no backend yet).
-const room = (id, title, area, rent, type, answers) => ({ id, title, area, rent, type, answers: { ...answers, budget: budgetBucket(rent) } });
+const room = (id, title, area, rent, type, answers, photo) => ({ id, title, area, rent, type, photo, answers: { ...answers, budget: budgetBucket(rent) } });
 
 export const ROOMS = [
-  room('r1', 'Sunny room near FAST', 'Gulberg, Lahore', 22000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' }),
-  room('r2', 'Quiet room in DHA', 'DHA Phase 5, Lahore', 32000, 'Private room', { sleep: 'early', noise: 'quiet', smoking: 'none', guests: 'rarely' }),
-  room('r3', 'Shared room in F-10', 'F-10, Islamabad', 14000, 'Shared room', { sleep: 'late', noise: 'lively', smoking: 'outside', guests: 'often' }),
-  room('r4', 'Cosy room in Gulshan', 'Gulshan-e-Iqbal, Karachi', 18000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' }),
-  room('r5', 'Room with a balcony', 'Johar Town, Lahore', 26000, 'Private room', { sleep: 'early', noise: 'some', smoking: 'outside', guests: 'sometimes' }),
+  room('r1', 'Sunny room near FAST', 'Gulberg, Lahore', 22000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' }, ROOM_PHOTOS.room1),
+  room('r2', 'Quiet room in DHA', 'DHA Phase 5, Lahore', 32000, 'Private room', { sleep: 'early', noise: 'quiet', smoking: 'none', guests: 'rarely' }, ROOM_PHOTOS.room5),
+  room('r3', 'Shared room in F-10', 'F-10, Islamabad', 14000, 'Shared room', { sleep: 'late', noise: 'lively', smoking: 'outside', guests: 'often' }, ROOM_PHOTOS.room6),
+  room('r4', 'Cosy room in Gulshan', 'Gulshan-e-Iqbal, Karachi', 18000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' }, ROOM_PHOTOS.room4),
+  room('r5', 'Room with a balcony', 'Johar Town, Lahore', 26000, 'Private room', { sleep: 'early', noise: 'some', smoking: 'outside', guests: 'sometimes' }, ROOM_PHOTOS.room2),
 ];
 
 const person = (id, name, age, gender, org, area, answers) => ({ id, name, age, gender, org, area, answers });

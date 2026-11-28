@@ -22,6 +22,14 @@ const METALS = {
     tile: 'rgba(250, 250, 250, 0.14)',
     stripe: 'rgba(0, 0, 0, 0.45)',
   },
+  // Room-seeker ID: Soft Cyan metal with dark text
+  cyan: {
+    colors: ['#d6eff1', '#A9DCE0', '#c8e9ec', '#8fcdd2', '#bfe4e7'],
+    ink: COLORS.charcoal,
+    muted: 'rgba(41, 41, 41, 0.7)',
+    tile: 'rgba(255, 255, 255, 0.55)',
+    stripe: 'rgba(41, 41, 41, 0.75)',
+  },
   // Room keys: brushed silver with dark text
   silver: {
     colors: ['#f7f7f8', '#d6d6db', '#eeeef1', '#c4c4ca', '#e8e8eb'],

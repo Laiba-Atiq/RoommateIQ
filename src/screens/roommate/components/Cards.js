@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import COLORS from '../../../constants/colors';
 import { useFavorites } from '../../../services/favorites';
@@ -51,7 +51,11 @@ export function RoomCard({ room }) {
   return (
     <View style={styles.card}>
       <View style={styles.tile}>
-        <MaterialCommunityIcons name="bed-outline" size={28} color={COLORS.deepBurgundy} />
+        {room.photo ? (
+          <Image source={room.photo} style={styles.photo} resizeMode="cover" accessibilityLabel={`Photo of ${room.title}`} />
+        ) : (
+          <MaterialCommunityIcons name="bed-outline" size={28} color={COLORS.deepBurgundy} />
+        )}
       </View>
       <View style={styles.body}>
         <Text style={styles.title} numberOfLines={1}>{room.title}</Text>
@@ -91,6 +95,7 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   tile: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   avatar: { borderRadius: 28 },
+  photo: { width: '100%', height: '100%', borderRadius: 16 },
   initials: { fontSize: 18, fontWeight: '700', color: COLORS.deepBurgundy },
   body: { flex: 1 },
   title: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal },

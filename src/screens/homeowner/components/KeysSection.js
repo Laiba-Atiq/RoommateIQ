@@ -11,7 +11,7 @@ import { formatPKR, isListed } from '../data/mockData';
 const maskCnic = (cnic = '') => cnic.replace(/^(\d{5})-(\d{7})-(\d)$/, '$1-•••••••-$3');
 
 // Stable, readable key number for a room, e.g. "RIQ 4821 0071"
-const roomKeyNumber = (id) => {
+export const keyNumber = (id) => {
   let h = 2166136261; // FNV-1a, so similar ids still get very different numbers
   for (const ch of `roommateiq:${id}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   const n = String(h % 100000000).padStart(8, '0');
@@ -76,7 +76,7 @@ export default function KeysSection({ profile, rooms }) {
       title: r.name,
       subtitle: `${r.type} · ${r.area}`,
       idLabel: 'Room key number',
-      idValue: roomKeyNumber(r.id),
+      idValue: keyNumber(r.id),
       tile: { icon: live ? 'finger-print-outline' : 'lock-closed-outline', label: live ? 'Active key' : 'Key locked until the room is verified' },
       back: [
         { label: 'Rent', value: `${formatPKR(r.rent)} / month` },
