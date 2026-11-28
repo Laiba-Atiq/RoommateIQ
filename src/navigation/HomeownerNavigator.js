@@ -15,6 +15,7 @@ import MaintenanceDetailScreen from '../screens/homeowner/MaintenanceDetailScree
 import HomeownerMessagesScreen from '../screens/homeowner/HomeownerMessagesScreen';
 import ChatScreen from '../screens/homeowner/ChatScreen';
 import HomeownerAccountScreen from '../screens/homeowner/HomeownerAccountScreen';
+import { profileTabListeners, withProfileLoading } from '../components/ProfileLoading';
 import EditProfileScreen from '../screens/homeowner/EditProfileScreen';
 import SettingsScreen from '../screens/homeowner/SettingsScreen';
 import LanguageScreen from '../screens/homeowner/LanguageScreen';
@@ -22,6 +23,9 @@ import ChangePasswordScreen from '../screens/homeowner/ChangePasswordScreen';
 import EarningsScreen from '../screens/homeowner/EarningsScreen';
 import HelpScreen from '../screens/homeowner/HelpScreen';
 import InfoScreen from '../screens/homeowner/InfoScreen';
+
+// Account shows a short loading moment when opened from its tab button.
+const AccountTab = withProfileLoading(HomeownerAccountScreen);
 
 // HOMEOWNER section (Saood branch).
 //   Stack: Tabs (bottom bar) + pages opened on top of them
@@ -66,7 +70,7 @@ function HomeownerTabs() {
           tabBarAccessibilityLabel: unreadChats ? `Messages, ${unreadChats} unread` : 'Messages',
         }}
       />
-      <Tab.Screen name="Account" component={HomeownerAccountScreen} />
+      <Tab.Screen name="Account" component={AccountTab} listeners={profileTabListeners} />
     </Tab.Navigator>
   );
 }

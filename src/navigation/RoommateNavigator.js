@@ -7,12 +7,16 @@ import RoommateSearchScreen from '../screens/roommate/RoommateSearchScreen';
 import RoommateHouseholdScreen from '../screens/roommate/RoommateHouseholdScreen';
 import RoommateMessagesScreen from '../screens/roommate/RoommateMessagesScreen';
 import RoommateAccountScreen from '../screens/roommate/RoommateAccountScreen';
+import { profileTabListeners, withProfileLoading } from '../components/ProfileLoading';
 import NotificationsScreen from '../screens/roommate/NotificationsScreen';
 import FavouritesScreen from '../screens/roommate/FavouritesScreen';
 import SeekerRoomDetailScreen from '../screens/roommate/SeekerRoomDetailScreen';
 import PersonProfileScreen from '../screens/roommate/PersonProfileScreen';
 import SeekerChatScreen from '../screens/roommate/SeekerChatScreen';
 import { RoommateStoreProvider, useRoommateStore } from '../screens/roommate/RoommateStore';
+
+// Account shows a short loading moment when opened from its tab button.
+const AccountTab = withProfileLoading(RoommateAccountScreen);
 
 // ROOMMATE (room-seeker) section: Home · Search · Household · Messages · Account,
 // with the floating glass tab bar (src/components/GlassTabBar.js).
@@ -34,7 +38,7 @@ function Tabs() {
           tabBarAccessibilityLabel: unread ? `Messages, ${unread} unread` : 'Messages',
         }}
       />
-      <Tab.Screen name="Account" component={RoommateAccountScreen} />
+      <Tab.Screen name="Account" component={AccountTab} listeners={profileTabListeners} />
     </Tab.Navigator>
   );
 }
