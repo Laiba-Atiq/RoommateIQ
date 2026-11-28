@@ -21,7 +21,7 @@ index.js                  Registers the app with Expo
 app.json                  Expo config (name, icon, colours)
 assets/images/roommateiq-logo-v2.png    App logo
 src/
-  screens/                SplashScreen (3 s) -> WelcomeScreen (login / register)
-  components/             Reusable UI (AuthButton, HouseBuildAnimation…)
+  screens/                Splash (3 s) -> Welcome -> EmailLogin / SignUp
+  components/             Reusable UI (AuthButton, TextField, OptionChips, ScreenHeader, HouseBuildAnimation)
   constants/colors.js     Colour palette — use these instead of hex codes
 ```

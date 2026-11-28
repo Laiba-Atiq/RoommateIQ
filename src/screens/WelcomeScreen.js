@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
 
 import COLORS from '../constants/colors';
 import HouseBuildAnimation from '../components/HouseBuildAnimation';
@@ -9,8 +10,10 @@ import AuthButton from '../components/AuthButton';
 
 // Login / Register landing screen.
 // Top half: house builds itself on Deep Burgundy (continues from the splash).
-// Bottom half: Off White sheet with Google, Facebook and Sign up options.
-export default function WelcomeScreen() {
+// Bottom half: Off White sheet with Google, Email and Sign up options.
+const GOOGLE_SIGN_IN_URL = 'https://accounts.google.com/signin';
+
+export default function WelcomeScreen({ navigation }) {
   const sheet = useRef(new Animated.Value(0)).current;
   const title = useRef(new Animated.Value(0)).current;
 
@@ -22,11 +25,13 @@ export default function WelcomeScreen() {
   const showTitle = () =>
     Animated.timing(title, { toValue: 1, duration: 500, useNativeDriver: true }).start();
 
-  // TODO: hook these up when the auth / sign-up screens are built
-  const onGoogle = () => {};
-  const onFacebook = () => {};
-  const onSignUp = () => {};
-  const onLogIn = () => {};
+  // Opens Google's sign-in page in an in-app browser.
+  // Real Google sign-in (getting the user's account back into the app) needs
+  // Google Cloud client IDs + a development build — Expo Go can't do it.
+  const onGoogle = () => WebBrowser.openBrowserAsync(GOOGLE_SIGN_IN_URL);
+  const onEmail = () => navigation.navigate('EmailLogin');
+  const onSignUp = () => navigation.navigate('SignUp');
+  const onLogIn = () => navigation.navigate('EmailLogin');
 
   return (
     <View style={styles.container}>
@@ -57,7 +62,7 @@ export default function WelcomeScreen() {
 
           <View style={styles.buttons}>
             <AuthButton title="Continue with Google" icon="google" onPress={onGoogle} />
-            <AuthButton title="Continue with Facebook" icon="facebook" onPress={onFacebook} />
+            <AuthButton title="Continue with Email" icon="envelope" onPress={onEmail} />
 
             <View style={styles.dividerRow}>
               <View style={styles.dividerLine} />
