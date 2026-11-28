@@ -21,9 +21,8 @@ import TextField from '../components/TextField';
 
 // SAMPLE sign-up page — edit freely.
 // Fields follow the project doc: name, university/workplace, city,
-// gender preference and role (offering / looking / both).
+// and roommate gender preference.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ROLES = ['Looking for a room', 'Offering a room', 'Both'];
 const GENDER_PREFS = ['Male', 'Female', 'No preference'];
 
 export default function SignUpScreen({ navigation }) {
@@ -35,7 +34,6 @@ export default function SignUpScreen({ navigation }) {
     institution: '',
     city: '',
     gender: '',
-    role: '',
   });
   const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState({});
@@ -51,7 +49,6 @@ export default function SignUpScreen({ navigation }) {
     if (!form.institution.trim()) e.institution = 'Enter your university or workplace';
     if (!form.city.trim()) e.city = 'Enter your city';
     if (!form.gender) e.gender = 'Choose a preference';
-    if (!form.role) e.role = 'Choose what you are here for';
     if (!agreed) e.agreed = 'Please accept the terms to continue';
     return e;
   };
@@ -145,13 +142,6 @@ export default function SignUpScreen({ navigation }) {
               value={form.gender}
               onChange={set('gender')}
               error={errors.gender}
-            />
-            <OptionChips
-              label="I am..."
-              options={ROLES}
-              value={form.role}
-              onChange={set('role')}
-              error={errors.role}
             />
           </View>
 
