@@ -22,17 +22,115 @@ export const PEOPLE = [
   person('p5', 'Mina Q.', 25, 'Female', 'NUST', 'Islamabad', { sleep: 'early', clean: 'tidy', noise: 'quiet', guests: 'sometimes', smoking: 'none', chores: 'rota', budget: 'u15' }),
 ];
 
+
+// Extra listing details shown on the room page
+const ROOM_DETAILS = {
+  r1: {
+    owner: 'Imran Butt',
+    beds: 1,
+    availableFrom: '1 Dec 2026',
+    description: 'Bright private room with a desk and wardrobe, a 10-minute walk from FAST. Shared kitchen with two quiet students.',
+    amenities: ['Wi-Fi', 'Air conditioning', 'Kitchen access', 'Laundry'],
+    rules: 'No smoking indoors · Guests until 10 pm',
+  },
+  r2: {
+    owner: 'Nadia Hassan',
+    beds: 1,
+    availableFrom: 'Available now',
+    description: 'Calm double room with a desk and TV in a family home. Very quiet street, good for early risers.',
+    amenities: ['Wi-Fi', 'Air conditioning', 'Parking', 'Meals on request'],
+    rules: 'No smoking · Quiet hours after 10 pm',
+  },
+  r3: {
+    owner: 'Faisal Mehmood',
+    beds: 2,
+    availableFrom: 'Available now',
+    description: 'Budget bunk-bed room shared with one other student. Lively flat close to the F-10 markaz.',
+    amenities: ['Wi-Fi', 'Laundry'],
+    rules: 'Smoking on the balcony only · Guests welcome',
+  },
+  r4: {
+    owner: 'Rabia Siddiqui',
+    beds: 2,
+    availableFrom: '15 Dec 2026',
+    description: 'Twin study room with two desks and AC. You would share with one working professional.',
+    amenities: ['Wi-Fi', 'Air conditioning', 'Kitchen access'],
+    rules: 'No smoking · Shared cleaning rota',
+  },
+  r5: {
+    owner: 'Kamran Ali',
+    beds: 1,
+    availableFrom: '1 Jan 2027',
+    description: 'Roomy private room with a big balcony window and lots of light, near Emporium Mall.',
+    amenities: ['Wi-Fi', 'Balcony', 'Parking', 'Kitchen access'],
+    rules: 'Smoking on the balcony only · Guests until 11 pm',
+  },
+};
+
+// Extra profile details shown on a person's page (only what they chose to share)
+const PERSON_DETAILS = {
+  p1: { bio: 'Computer science student. I cook a lot and like a tidy kitchen.', languages: ['Urdu', 'English'], moveIn: 'December' },
+  p2: { bio: 'Software engineer, night owl, plays guitar. Easy-going about chores.', languages: ['Urdu', 'English', 'Punjabi'], moveIn: 'January' },
+  p3: { bio: 'Economics student who loves early mornings, books and quiet evenings.', languages: ['Urdu', 'English'], moveIn: 'December' },
+  p4: { bio: 'Works in operations, often travels for work. Happy to split a cleaner.', languages: ['Urdu', 'English', 'Sindhi'], moveIn: 'Flexible' },
+  p5: { bio: 'Engineering student on a tight budget. Organised and friendly.', languages: ['Urdu', 'English', 'Pashto'], moveIn: 'February' },
+};
+
+ROOMS.forEach((r) => Object.assign(r, ROOM_DETAILS[r.id]));
+PEOPLE.forEach((p) => Object.assign(p, PERSON_DETAILS[p.id]));
+export const roomById = (id) => ROOMS.find((r) => r.id === id);
+export const personById = (id) => PEOPLE.find((p) => p.id === id);
+
 export const withScores = (items, mine) => {
   const hasQuiz = Object.keys(mine).length > 0;
   const scored = items.map((x) => ({ ...x, score: hasQuiz ? matchScore(mine, x.answers) : null }));
   return hasQuiz ? scored.sort((a, b) => b.score - a.score) : scored;
 };
 
+// Chats on the room-seeker side: with room OWNERS (about a listing) and with
+// possible ROOMMATES. Kept separate from the homeowner inbox on purpose.
+// `with`: { kind: 'owner', roomId } or { kind: 'person', personId }
+const msg = (id, from, text, time) => ({ id, from, text, time });
 export const CONVERSATIONS = [
-  { id: 'c1', name: 'Ayesha K.', last: 'Hi! Is the room still available?', time: '2m', unread: 2 },
-  { id: 'c2', name: 'Sana M.', last: 'Great, see you on Saturday.', time: '1h', unread: 0 },
-  { id: 'c3', name: 'Bilal A.', last: 'Thanks for the details.', time: 'Yesterday', unread: 0 },
+  {
+    id: 'c1',
+    name: 'Imran Butt',
+    with: { kind: 'owner', roomId: 'r1' },
+    unread: 1,
+    messages: [
+      msg('c1m1', 'me', 'Hi! Is the Sunny room near FAST still free from December?', 'Mon'),
+      msg('c1m2', 'them', 'Yes, it is. Would you like to come and see it this weekend?', '2m'),
+    ],
+  },
+  {
+    id: 'c2',
+    name: 'Sana M.',
+    with: { kind: 'person', personId: 'p3' },
+    unread: 0,
+    messages: [
+      msg('c2m1', 'them', 'Hey! The app says we are a strong match. Are you also looking in Lahore?', 'Sat'),
+      msg('c2m2', 'me', 'Yes! Somewhere quiet near campus. Want to view a few rooms together?', 'Sat'),
+      msg('c2m3', 'them', 'Great, see you on Saturday.', '1h'),
+    ],
+  },
+  {
+    id: 'c3',
+    name: 'Nadia Hassan',
+    with: { kind: 'owner', roomId: 'r2' },
+    unread: 0,
+    messages: [
+      msg('c3m1', 'me', 'What is included in the rent?', 'Yesterday'),
+      msg('c3m2', 'them', 'Internet and water are included. Electricity is split by usage.', 'Yesterday'),
+    ],
+  },
 ];
+
+// One-tap starters for the seeker's chats (different from the homeowner's)
+export const SEEKER_QUICK_REPLIES = {
+  owner: ['Is it still available?', 'Can I visit this weekend?', 'What is included in the rent?'],
+  person: ['Want to look for rooms together?', 'Which area do you prefer?', 'When do you want to move in?'],
+};
+
 
 export const NOTIFICATIONS = [
   { id: 'n1', icon: 'heart-outline', text: 'Sana M. saved your profile', time: '5m', unread: true },

@@ -8,8 +8,7 @@ import OptionChips from '../../components/OptionChips';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import HomeownerHeader from './components/HomeownerHeader';
-import ConfirmDialog from './components/ConfirmDialog';
-import Snackbar from './components/Snackbar';
+import FuseButton from './components/FuseButton';
 import { EmptyState, Rating, StatusChip, cardStyle } from './components/HomeParts';
 import { VerificationBadge } from './components/VerificationParts';
 import RoomPhoto from './components/RoomPhoto';
@@ -17,12 +16,13 @@ import { average, formatPKR, isListed, roomReviews, roomStatus } from './data/mo
 
 const FILTERS = ['All', 'Available', 'Occupied'];
 
-// Rooms tab: all your listings — view, delete (with Undo), or list a new one.
+// Rooms tab: all your listings — view, delete, or list a new one.
+// Delete is a Fuse button: it turns into Undo for 4 s and the room is only
+// removed when the fuse runs out (no confirmation pop-up needed).
 // Rooms that aren't verified yet are flagged, because roommates can't see them.
 export default function HomeownerRoomsScreen({ navigation }) {
-  const { rooms, deleteRoom, lastDeleted, undoDelete, clearLastDeleted } = useHomeownerStore();
+  const { rooms, deleteRoom, clearLastDeleted } = useHomeownerStore();
   const [filter, setFilter] = useState('All');
-  const [toDelete, setToDelete] = useState(null);
 
   // Rooms hidden from roommates. Ones that need fixing come first.
   const unlisted = rooms
@@ -36,9 +36,9 @@ export default function HomeownerRoomsScreen({ navigation }) {
     return filter === 'Occupied' ? occupied : !occupied;
   });
 
-  const confirmDelete = () => {
-    deleteRoom(toDelete.id);
-    setToDelete(null);
+  const remove = (id) => {
+    deleteRoom(id);
+    clearLastDeleted(); // Undo was the fuse itself
   };
 
   return (
@@ -119,15 +119,21 @@ export default function HomeownerRoomsScreen({ navigation }) {
                   <VerificationBadge status={item.verification?.status} />
                 </View>
               </View>
-              <Pressable
-                onPress={() => setToDelete(item)}
-                style={({ pressed }) => [styles.trash, pressed && styles.pressed]}
-                hitSlop={6}
-                accessibilityRole="button"
-                accessibilityLabel={`Delete ${item.name}`}
-              >
-                <Ionicons name="trash-outline" size={20} color={COLORS.vermilion} />
-              </Pressable>
+              <FuseButton
+                label={`Delete ${item.name}`}
+                iconOnly
+                icon="trash-outline"
+                doneLabel={`Deleting ${item.name}`}
+                size="sm"
+                radius={18}
+                commitOn="fuseEnd"
+                background={COLORS.offWhite}
+                borderColor={COLORS.vermilion}
+                color={COLORS.vermilion}
+                accessibilityHint="Deletes this listing after 4 seconds unless you tap Undo"
+                onCommit={() => remove(item.id)}
+                style={styles.trash}
+              />
             </Pressable>
           );
         }}
@@ -140,23 +146,6 @@ export default function HomeownerRoomsScreen({ navigation }) {
         }
       />
 
-      <ConfirmDialog
-        visible={!!toDelete}
-        title="Delete this room?"
-        message={toDelete ? `"${toDelete.name}" will be removed from your listings.` : ''}
-        confirmLabel="Delete"
-        onConfirm={confirmDelete}
-        onCancel={() => setToDelete(null)}
-      />
-
-      <Snackbar
-        visible={!!lastDeleted}
-        message={lastDeleted ? `"${lastDeleted.room.name}" deleted` : ''}
-        actionLabel="Undo"
-        onAction={undoDelete}
-        onHide={clearLastDeleted}
-        bottom={110} // above the floating tab bar
-      />
     </SafeAreaView>
   );
 }
@@ -216,13 +205,5 @@ const styles = StyleSheet.create({
   hiddenText: { fontSize: 11, fontWeight: '700', color: COLORS.charcoal },
   bannerTitle: { fontSize: 15, fontWeight: '700', color: COLORS.charcoal },
   bannerText: { fontSize: 13, color: COLORS.charcoal, opacity: 0.75, marginTop: 2 },
-  trash: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 6,
-    backgroundColor: 'rgba(228, 71, 40, 0.10)',
-  },
+  trash: { marginLeft: 6, minHeight: 44, minWidth: 44, paddingHorizontal: 10 },
 });

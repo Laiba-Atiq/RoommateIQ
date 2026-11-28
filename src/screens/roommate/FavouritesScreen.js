@@ -22,8 +22,8 @@ export default function FavouritesScreen({ navigation }) {
           <Text style={styles.empty}>Nothing saved yet. Tap the heart on a room or person to keep them here.</Text>
         ) : (
           <View style={styles.list}>
-            {rooms.map((r) => <RoomCard key={r.id} room={r} />)}
-            {people.map((p) => <PersonRow key={p.id} person={p} />)}
+            {rooms.map((r) => <RoomCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)}
+            {people.map((p) => <PersonRow key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}
           </View>
         )}
       </ScrollView>

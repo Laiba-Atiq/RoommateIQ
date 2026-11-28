@@ -10,6 +10,7 @@ import useReduceMotion from '../../../hooks/useReduceMotion';
 // slingshot: the band stretches, turns vermilion once it's loaded (with a small
 // buzz), and letting go fires the message off with a burst of particles.
 // Let go before it's loaded and it just springs back without sending.
+// A plain tap sends too, with a small launch so every send is seen.
 //
 // HCI notes
 //  - A plain tap always sends, so the gesture is a bonus, never required.
@@ -102,7 +103,16 @@ export default function SlingButton({
         setArmed(false);
         grip.current.armed = false;
         if (!moved) {
-          if (live.current.tapSends) live.current.onSend?.();
+          if (!live.current.tapSends) return;
+          if (!still) {
+            // a tap launches too: the pad kicks up and particles fly towards the chat
+            Animated.sequence([
+              Animated.timing(pos, { toValue: { x: 0, y: -10 }, duration: 90, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+              Animated.spring(pos, { toValue: { x: 0, y: 0 }, friction: 4 + (1 - recoil) * 4, tension: 180, useNativeDriver: false }),
+            ]).start();
+            fire(0, -1);
+          }
+          live.current.onSend?.();
           return;
         }
         if (still) {

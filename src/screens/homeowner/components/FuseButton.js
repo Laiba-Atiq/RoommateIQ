@@ -43,6 +43,7 @@ export default function FuseButton({
   commitOn = 'press', // 'press': act now, Undo reverts · 'fuseEnd': act only when the fuse runs out
   settle = 'reset', // 'reset': back to the idle face · 'stay': keep the done face
   disabled = false,
+  iconOnly = false, // idle face shows just the icon (label is still read out); widens to "Undo" while armed
   onCommit,
   onUndo,
   onFuseEnd,
@@ -75,17 +76,17 @@ export default function FuseButton({
 
   // Leaving the screen while a "fuseEnd" action is still burning: do it now,
   // the way a sent email goes out if you close the undo bar.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true; // (set again: React may run effects twice in development)
+    return () => {
       mounted.current = false;
       burn.stopAnimation();
       if (phaseRef.current === 'armed' && cb.current.commitOn === 'fuseEnd' && !committed.current) {
         committed.current = true;
         cb.current.onCommit?.('fuseEnd');
       }
-    },
-    [] // eslint-disable-line react-hooks/exhaustive-deps
-  );
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const arm = () => {
     committed.current = false;
@@ -155,17 +156,20 @@ export default function FuseButton({
       ]}
     >
       {/* idle (or settled "done") face */}
-      <Animated.View style={[styles.face, { opacity: idleOpacity, transform: [{ scale: idleScale }] }]}>
+      {/* the face that's showing sets the button's size; the other one lies over it */}
+      <Animated.View style={[armed && StyleSheet.absoluteFill, styles.face, { opacity: idleOpacity, transform: [{ scale: idleScale }] }]}>
         {(settled ? doneIcon : icon) && <Ionicons name={settled ? doneIcon : icon} size={s.icon} color={color} />}
-        <Text style={[styles.label, { color, fontSize: s.font }]} numberOfLines={1}>
-          {settled ? doneLabel : label}
-        </Text>
+        {!(iconOnly && !settled) && (
+          <Text style={[styles.label, { color, fontSize: s.font }]} numberOfLines={1}>
+            {settled ? doneLabel : label}
+          </Text>
+        )}
       </Animated.View>
 
-      {/* undo face, laid over the idle one */}
+      {/* undo face */}
       <Animated.View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, styles.face, { opacity: face, transform: [{ scale: undoScale }] }]}
+        style={[!armed && StyleSheet.absoluteFill, styles.face, { opacity: face, transform: [{ scale: undoScale }] }, !armed && styles.clip]}
       >
         <Ionicons name="arrow-undo" size={s.icon} color={color} />
         <Text style={[styles.label, { color, fontSize: s.font }]} numberOfLines={1}>
@@ -189,6 +193,7 @@ const styles = StyleSheet.create({
   pill: { overflow: 'hidden', borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   face: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   label: { fontWeight: '700' },
+  clip: { overflow: 'hidden' },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.45 },
   track: { position: 'absolute', left: 0, right: 0 },

@@ -10,7 +10,7 @@ import { keyNumber } from '../../homeowner/components/KeysSection';
 // The room key only turns on once you've moved in, so until then it shows
 // locked and says why (visibility of system status, no dead ends).
 // Same card as the homeowner side: tilt the phone, drag to spin, tap to flip.
-export default function RoommateKeys({ name, email, who, place, verification, quizDone, saved }) {
+export default function RoommateKeys({ name, email, who, place, verification, quizDone, saved, home }) {
   const { width: screen } = useWindowDimensions();
   const cardWidth = Math.min(screen - 48, 380);
   const [selected, setSelected] = useState('id');
@@ -35,7 +35,23 @@ export default function RoommateKeys({ name, email, who, place, verification, qu
         { label: 'Saved', value: `${saved} room${saved === 1 ? '' : 's'} or people` },
       ],
     },
-    room: {
+    room: home ? {
+      metal: 'silver',
+      badge: 'Room key',
+      badgeIcon: 'key-outline',
+      status: 'Active',
+      statusDot: COLORS.deepBurgundy,
+      title: home.title,
+      subtitle: home.area,
+      idLabel: 'Room key number',
+      idValue: keyNumber(`${home.id}-${email || name}`),
+      tile: { icon: 'home-outline', label: 'You live here' },
+      back: [
+        { label: 'Owner', value: home.owner },
+        { label: 'Rent', value: `${home.rent.toLocaleString()} PKR / month` },
+        { label: 'Move-in', value: home.availableFrom },
+      ],
+    } : {
       metal: 'silver',
       badge: 'Room key',
       badgeIcon: 'key-outline',
@@ -55,7 +71,7 @@ export default function RoommateKeys({ name, email, who, place, verification, qu
   };
   const options = [
     { id: 'id', label: 'Roommate ID', icon: 'id-card-outline' },
-    { id: 'room', label: 'Room key', icon: 'lock-closed-outline' },
+    { id: 'room', label: 'Room key', icon: home ? 'key-outline' : 'lock-closed-outline' },
   ];
 
   return (

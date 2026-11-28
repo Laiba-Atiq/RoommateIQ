@@ -42,13 +42,13 @@ export default function RoommateHomeScreen({ navigation }) {
           <Text style={styles.section}>Rooms for you</Text>
           <TextLink title="See all" onPress={() => navigation.navigate('Search')} />
         </View>
-        <View style={styles.list}>{rooms.map((r) => <RoomCard key={r.id} room={r} />)}</View>
+        <View style={styles.list}>{rooms.map((r) => <RoomCard key={r.id} room={r} onPress={() => navigation.navigate('SeekerRoomDetail', { roomId: r.id })} />)}</View>
 
         <View style={styles.sectionRow}>
           <Text style={styles.section}>People who fit you</Text>
           <TextLink title="See all" onPress={() => navigation.navigate('Search')} />
         </View>
-        <View style={styles.list}>{people.map((p) => <PersonRow key={p.id} person={p} />)}</View>
+        <View style={styles.list}>{people.map((p) => <PersonRow key={p.id} person={p} onPress={() => navigation.navigate('PersonProfile', { personId: p.id })} />)}</View>
       </ScrollView>
     </SafeAreaView>
   );

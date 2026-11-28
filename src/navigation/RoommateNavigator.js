@@ -9,16 +9,18 @@ import RoommateMessagesScreen from '../screens/roommate/RoommateMessagesScreen';
 import RoommateAccountScreen from '../screens/roommate/RoommateAccountScreen';
 import NotificationsScreen from '../screens/roommate/NotificationsScreen';
 import FavouritesScreen from '../screens/roommate/FavouritesScreen';
-import { CONVERSATIONS } from '../screens/roommate/data/mock';
+import SeekerRoomDetailScreen from '../screens/roommate/SeekerRoomDetailScreen';
+import PersonProfileScreen from '../screens/roommate/PersonProfileScreen';
+import SeekerChatScreen from '../screens/roommate/SeekerChatScreen';
+import { RoommateStoreProvider, useRoommateStore } from '../screens/roommate/RoommateStore';
 
 // ROOMMATE (room-seeker) section: Home · Search · Household · Messages · Account,
 // with the floating glass tab bar (src/components/GlassTabBar.js).
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-const unread = CONVERSATIONS.reduce((n, c) => n + c.unread, 0);
-
 function Tabs() {
+  const { unreadChats: unread } = useRoommateStore();
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <GlassTabBar {...props} />}>
       <Tab.Screen name="Home" component={RoommateHomeScreen} />
@@ -39,10 +41,15 @@ function Tabs() {
 
 export default function RoommateNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="RoommateTabs" component={Tabs} />
-      <Stack.Screen name="Notifications" component={NotificationsScreen} />
-      <Stack.Screen name="Favourites" component={FavouritesScreen} />
-    </Stack.Navigator>
+    <RoommateStoreProvider>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+        <Stack.Screen name="RoommateTabs" component={Tabs} options={{ animation: 'fade' }} />
+        <Stack.Screen name="Notifications" component={NotificationsScreen} />
+        <Stack.Screen name="Favourites" component={FavouritesScreen} />
+        <Stack.Screen name="SeekerRoomDetail" component={SeekerRoomDetailScreen} />
+        <Stack.Screen name="PersonProfile" component={PersonProfileScreen} />
+        <Stack.Screen name="SeekerChat" component={SeekerChatScreen} />
+      </Stack.Navigator>
+    </RoommateStoreProvider>
   );
 }
