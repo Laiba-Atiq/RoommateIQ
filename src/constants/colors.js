@@ -25,7 +25,7 @@ const COLORS = {
   brassInk: '#4A2F12', // name engraved on the brass nameplate
   brass: '#D2A85C', // brass fittings drawn on the door (padlock)
   fadeOffWhite: 'rgba(250,250,250,0)', // transparent offWhite, end of fades into the page
-  scrim: 'rgba(41,41,41,0.4)', // dims the page behind a bottom sheet
+  scrim:'rgba(41,41,41,0.4)', // dims the page behind a bottom sheet
   groundGlow:'rgba(217,217,217,0.75)', // soft ash grey ground under the Home hero house
 
   // Supporting tones

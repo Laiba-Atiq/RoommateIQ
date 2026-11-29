@@ -8,7 +8,7 @@ import { ROOMS, roomById, withScores } from './data/mock';
 import { useRoommateStore } from './RoommateStore';
 import { BookingStatus, TabHeader } from './components/Cards';
 import HouseholdTools, { InviteCode, TOOL_CARDS } from './components/HouseholdTools';
-import { Image } from 'expo-image';
+import ToolAnimation from './components/ToolAnimation';
 import { useHousehold } from '../../services/household';
 
 // Household: expenses, chores and maintenance for the home you live in.
@@ -99,11 +99,9 @@ export default function RoommateHouseholdScreen({ navigation }) {
           <>
             <Text style={styles.label}>Household tools</Text>
             <View style={styles.list}>
-              {TOOL_CARDS.map((t) => (
+              {TOOL_CARDS.map((t, i) => (
                 <View key={t.key} style={styles.row} accessible accessibilityLabel={`${t.key}. ${t.text}. Opens on move-in day.`}>
-                  <View style={styles.tile}>
-                    <Image source={t.icon} style={styles.toolIcon} contentFit="contain" />
-                  </View>
+                  <ToolAnimation tool={t.key} delay={i * 220} />
                   <View style={styles.text}>
                     <Text style={styles.title}>{t.key}</Text>
                     <Text style={styles.sub}>{t.text}</Text>
@@ -160,6 +158,5 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   title: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal },
   sub: { marginTop: 2, fontSize: 14, color: COLORS.muted },
-  toolIcon: { width: 34, height: 34 },
   statusGap: { marginTop: 6 },
 });

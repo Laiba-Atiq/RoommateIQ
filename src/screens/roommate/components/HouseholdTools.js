@@ -1,22 +1,23 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../../constants/colors';
 import TextField from '../../../components/TextField';
 import AuthButton from '../../../components/AuthButton';
 import TextLink from '../../../components/TextLink';
 import PersonPhoto from '../../../components/PersonPhoto';
+import ToolAnimation from './ToolAnimation';
 import { confirmDiscard } from '../../../utils/notify';
 import { ME, MEMBERS, balances, formatPKR, joinHousehold, leaveHousehold, useHousehold } from '../../../services/household';
 
 // The unlocked Household: housemates on top, then Expenses, Chores and Maintenance,
-// each card with a live one-line summary (recognition over recall).
+// each card with an animated icon that plays once and a live one-line summary
+// (recognition over recall).
 // Also the invite-code box that unlocks it (no dead end when you are not in a room yet).
 export const TOOL_CARDS = [
-  { key: 'Expenses', icon: require('../../../../assets/images/household/expenses.png'), text: 'Split bills and see who owes whom' },
-  { key: 'Chores', icon: require('../../../../assets/images/household/chores.png'), text: 'A fair weekly rota with reminders' },
-  { key: 'Maintenance', icon: require('../../../../assets/images/household/maintenance.png'), text: 'Log problems and track them' },
+  { key: 'Expenses', text: 'Split bills and see who owes whom' },
+  { key: 'Chores', text: 'A fair weekly rota with reminders' },
+  { key: 'Maintenance', text: 'Log problems and track them' },
 ];
 const DEMO_CODE = 'HOME24';
 
@@ -78,7 +79,7 @@ export default function HouseholdTools({ navigation }) {
 
       <Text style={styles.label}>Household tools</Text>
       <View style={styles.list}>
-        {TOOL_CARDS.map((t) => (
+        {TOOL_CARDS.map((t, i) => (
           <Pressable
             key={t.key}
             onPress={() => navigation.navigate(t.key)}
@@ -86,9 +87,7 @@ export default function HouseholdTools({ navigation }) {
             accessibilityLabel={`${t.key}. ${summary[t.key]}. Open`}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           >
-            <View style={styles.tile}>
-              <Image source={t.icon} style={styles.icon} contentFit="contain" />
-            </View>
+            <ToolAnimation tool={t.key} delay={i * 220} />
             <View style={styles.text}>
               <Text style={styles.title}>{t.key}</Text>
               <Text style={styles.sub}>{summary[t.key]}</Text>
@@ -128,8 +127,6 @@ const styles = StyleSheet.create({
   list: { gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   pressed: { backgroundColor: COLORS.burgundyTint },
-  tile: { width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
-  icon: { width: 34, height: 34 },
   text: { flex: 1 },
   title: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal },
   sub: { marginTop: 2, fontSize: 14, color: COLORS.muted },
