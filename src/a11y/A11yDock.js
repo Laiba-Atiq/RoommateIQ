@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Speech from 'expo-speech';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import useReduceMotion from '../hooks/useReduceMotion';
 import haptic from './haptics';
 import { getA11y, stepZoom, useA11y, ZOOM_STEPS, zoomLabel } from './settings';
 import { EXAMPLES, runCommand } from './voice';
+import Zoom from './Zoom';
 
 // Floating accessibility button, on every screen of both sides (above the tab bar).
 // Tap it for: Voice command, Zoom in, Zoom out, Accessibility settings.
@@ -159,79 +160,87 @@ function VoiceSheet({ onClose }) {
   };
 
   return (
-    <View style={styles.backdrop} accessibilityViewIsModal>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close voice command" accessibilityRole="button" />
-      <View style={styles.sheet}>
-        <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle} accessibilityRole="header">Voice command</Text>
-          <Pressable onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
-            <Ionicons name="close" size={22} color={COLORS.charcoal} />
-          </Pressable>
-        </View>
+    // Its own top layer (Modal): always above the tab bar, the accessibility
+    // button and everything else, and it moves up with the keyboard. Zoom applies here too.
+    <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <Zoom>
+        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          <View style={styles.backdrop} accessibilityViewIsModal>
+            <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close voice command" accessibilityRole="button" />
+            <View style={styles.sheet}>
+              <View style={styles.sheetHead}>
+                <Text style={styles.sheetTitle} accessibilityRole="header">Voice command</Text>
+                <Pressable onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
+                  <Ionicons name="close" size={22} color={COLORS.charcoal} />
+                </Pressable>
+              </View>
 
-        {SR ? (
-          <View style={styles.micWrap}>
-            <Animated.View style={[styles.ring, ring]} />
-            <Pressable
-              onPress={listening ? () => rec.current?.stop() : listen}
-              style={({ pressed }) => [styles.mic, listening && styles.micOn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel={listening ? 'Stop listening' : 'Start listening'}
-            >
-              <Ionicons name="mic" size={34} color={COLORS.white} />
-            </Pressable>
-            <Text style={styles.status} accessibilityLiveRegion="polite">
-              {listening ? 'Listening… say a command' : 'Tap the microphone to speak'}
-            </Text>
-          </View>
-        ) : null}
-        {/* typing works everywhere; in Expo Go the keyboard's microphone turns speech into text */}
-        <View style={styles.typeBox}>
-          <View style={styles.hint}>
-            <Ionicons name={SR ? 'create-outline' : 'mic-outline'} size={18} color={COLORS.deepBurgundy} />
-            <Text style={styles.hintText}>{SR ? 'Or type a command.' : 'Tap the microphone on your keyboard and speak, or type.'}</Text>
-          </View>
-          <View style={styles.inputRow}>
-            <TextInput
-              style={styles.input}
-              value={typed}
-              onChangeText={setTyped}
-              placeholder="e.g. Open messages"
-              placeholderTextColor={COLORS.muted}
-              autoFocus={!SR}
-              returnKeyType="go"
-              onSubmitEditing={() => typed.trim() && handle(typed)}
-              accessibilityLabel="Voice command"
-            />
-            <Pressable
-              onPress={() => typed.trim() && handle(typed)}
-              style={({ pressed }) => [styles.go, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Run command"
-            >
-              <Ionicons name="arrow-forward" size={22} color={COLORS.white} />
-            </Pressable>
-          </View>
-        </View>
+              {SR ? (
+                <View style={styles.micWrap}>
+                  <Animated.View style={[styles.ring, ring]} />
+                  <Pressable
+                    onPress={listening ? () => rec.current?.stop() : listen}
+                    style={({ pressed }) => [styles.mic, listening && styles.micOn, pressed && styles.pressed]}
+                    accessibilityRole="button"
+                    accessibilityLabel={listening ? 'Stop listening' : 'Start listening'}
+                  >
+                    <Ionicons name="mic" size={34} color={COLORS.white} />
+                  </Pressable>
+                  <Text style={styles.status} accessibilityLiveRegion="polite">
+                    {listening ? 'Listening… say a command' : 'Tap the microphone to speak'}
+                  </Text>
+                </View>
+              ) : null}
+              {/* typing works everywhere; in Expo Go the keyboard's microphone turns speech into text */}
+              <View style={styles.typeBox}>
+                <View style={styles.hint}>
+                  <Ionicons name={SR ? 'create-outline' : 'mic-outline'} size={18} color={COLORS.deepBurgundy} />
+                  <Text style={styles.hintText}>{SR ? 'Or type a command.' : 'Tap the microphone on your keyboard and speak, or type.'}</Text>
+                </View>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={styles.input}
+                    value={typed}
+                    onChangeText={setTyped}
+                    placeholder="e.g. Open messages"
+                    placeholderTextColor={COLORS.muted}
+                    autoFocus={!SR}
+                    returnKeyType="go"
+                    onSubmitEditing={() => typed.trim() && handle(typed)}
+                    accessibilityLabel="Voice command"
+                  />
+                  <Pressable
+                    onPress={() => typed.trim() && handle(typed)}
+                    style={({ pressed }) => [styles.go, pressed && styles.pressed]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Run command"
+                  >
+                    <Ionicons name="arrow-forward" size={22} color={COLORS.white} />
+                  </Pressable>
+                </View>
+              </View>
 
-        {!!heard && <Text style={styles.heard}>“{heard}”</Text>}
-        {reply && (
-          <View style={[styles.reply, !reply.ok && styles.replyBad]} accessible accessibilityLiveRegion="assertive">
-            <Ionicons name={reply.ok ? 'checkmark-circle' : 'alert-circle'} size={20} color={reply.ok ? COLORS.success : COLORS.vermilion} />
-            <Text style={styles.replyText}>{reply.say}</Text>
-          </View>
-        )}
+              {!!heard && <Text style={styles.heard}>“{heard}”</Text>}
+              {reply && (
+                <View style={[styles.reply, !reply.ok && styles.replyBad]} accessible accessibilityLiveRegion="assertive">
+                  <Ionicons name={reply.ok ? 'checkmark-circle' : 'alert-circle'} size={20} color={reply.ok ? COLORS.success : COLORS.vermilion} />
+                  <Text style={styles.replyText}>{reply.say}</Text>
+                </View>
+              )}
 
-        <Text style={styles.tryLabel}>Try saying</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.examples} keyboardShouldPersistTaps="handled">
-          {EXAMPLES.map((e) => (
-            <Pressable key={e} onPress={() => handle(e)} style={({ pressed }) => [styles.example, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`Run: ${e}`}>
-              <Text style={styles.exampleText}>{e}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </View>
-    </View>
+              <Text style={styles.tryLabel}>Try saying</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.examples} keyboardShouldPersistTaps="handled">
+                {EXAMPLES.map((e) => (
+                  <Pressable key={e} onPress={() => handle(e)} style={({ pressed }) => [styles.example, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`Run: ${e}`}>
+                    <Text style={styles.exampleText}>{e}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Zoom>
+    </Modal>
   );
 }
 
@@ -252,7 +261,8 @@ const styles = StyleSheet.create({
   },
   itemText: { fontSize: 15, fontWeight: '700', color: COLORS.charcoal },
   itemIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.burgundyTint },
-  backdrop: { ...StyleSheet.absoluteFillObject, zIndex: 70, justifyContent: 'flex-start', paddingTop: 70, paddingHorizontal: 16, backgroundColor: 'rgba(41, 41, 41, 0.5)' },
+  flex: { flex: 1 },
+  backdrop: { flex: 1, justifyContent: 'flex-start', paddingTop: 70, paddingHorizontal: 16, backgroundColor: 'rgba(41, 41, 41, 0.5)' },
   sheet: { borderRadius: 22, padding: 18, backgroundColor: COLORS.offWhite },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sheetTitle: { fontSize: 20, fontWeight: '700', color: COLORS.charcoal },
