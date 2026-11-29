@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../constants/colors';
 import DropSegment from '../../components/DropSegment';
 import { FilterSection, FilterSheet, SearchSuggest, Segmented } from '../../components/FilterSheet';
-import { FeaturedCard, InfoChip, TabHeader } from '../roommate/components/Cards';
+import { FeaturedCard, InfoChip, TabHeader, VerifiedChip } from '../roommate/components/Cards';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import FuseButton from './components/FuseButton';
@@ -120,7 +120,7 @@ export default function HomeownerRoomsScreen({ navigation }) {
               }}
               badge={(() => {
                 const look = VERIFICATION_LOOK[r.verification?.status] ?? VERIFICATION_LOOK['Not submitted'];
-                return <InfoChip icon={look.icon} text={look.label} />;
+                return r.verification?.status === 'Verified' ? <VerifiedChip /> : <InfoChip icon={look.icon} text={look.label} />;
               })()}
               corner={
                 <FuseButton
