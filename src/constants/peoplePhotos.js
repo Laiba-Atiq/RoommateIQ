@@ -1,7 +1,7 @@
 // Profile photos for the sample people, looked up by name (both sides).
 // Made from four real photos: each person has their own crop, direction, tone
 // and backdrop (assets/images/people). Anyone not listed shows initials.
-// The logged-in user's own avatar is not here on purpose.
+// 'Laiba Atiq' (sample tenant and reviewer, also the demo login's name) uses the photo Fatima had.
 const P = {
   ayesha: require('../../assets/images/people/ayesha.jpg'),
   fatima: require('../../assets/images/people/fatima.jpg'),
@@ -26,7 +26,7 @@ const P = {
 const BY_NAME = {
   // homeowner side: tenants, people asking about rooms, other hosts
   'Ayesha Khan': P.ayesha,
-  'Fatima Noor': P.fatima,
+  'Laiba Atiq': P.fatima, // the photo this sample tenant already had
   'Zainab Ali': P.zainab,
   'Nadia Hussain': P.nadia,
   'Sara Ahmed': P.sara,

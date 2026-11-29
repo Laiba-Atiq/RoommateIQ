@@ -74,7 +74,7 @@ export const guests = [
   },
   {
     id: 'g4',
-    name: 'Fatima Noor',
+    name: 'Laiba Atiq',
     place: 'UET Lahore',
     occupation: 'Civil Engineering student',
     city: 'Lahore',
@@ -431,6 +431,19 @@ export const initialConversations = [
       { id: 'c5m4', from: 'me', text: 'Thanks for telling me, an electrician is coming on Tuesday.', time: 'Mon' },
     ],
   },
+  {
+    id: 'c6',
+    name: 'Laiba Atiq',
+    guestId: 'g4',
+    kind: 'tenant',
+    roomId: 'r2',
+    unread: 1,
+    messages: [
+      { id: 'c6m1', from: 'me', text: 'Hi Laiba, how are you finding the DHA Shared Room?', time: 'Tue' },
+      { id: 'c6m2', from: 'them', text: 'Really good, thank you! The housemates are friendly and the rota is fair.', time: 'Tue' },
+      { id: 'c6m3', from: 'them', text: 'Could I extend my stay until June?', time: '8:15 am' },
+    ],
+  },
 ];
 
 // Ready-made replies shown in a chat, so common answers take one tap
@@ -489,8 +502,8 @@ export const initialNotifications = [
   {
     id: 'n5',
     icon: 'person-add-outline',
-    title: 'Profile viewed',
-    text: 'Fatima Noor is interested in your listings.',
+    title: 'Stay extension',
+    text: 'Laiba Atiq asked to extend her stay.',
     when: '4 days ago',
     unread: false,
     target: { screen: 'GuestProfile', params: { guestId: 'g4' } },
@@ -522,7 +535,7 @@ export const initialSettings = {
 export const rentLedger = [
   { id: 'p1', roomId: 'r1', tenant: 'Ayesha Khan', amount: 35000, status: 'Paid', when: '1 Nov' },
   { id: 'p2', roomId: 'r2', tenant: 'Ali Raza', amount: 18000, status: 'Paid', when: '3 Nov' },
-  { id: 'p3', roomId: 'r2', tenant: 'Fatima Noor', amount: 18000, status: 'Pending', when: 'Due 30 Nov' },
+  { id: 'p3', roomId: 'r2', tenant: 'Laiba Atiq', amount: 18000, status: 'Pending', when: 'Due 30 Nov' },
   { id: 'p4', roomId: 'r3', tenant: 'Usman Tariq', amount: 28000, status: 'Paid', when: 'Advance · 25 Nov' },
 ];
 export const pastMonths = [

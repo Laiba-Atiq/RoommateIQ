@@ -125,12 +125,12 @@ const PERSON_DETAILS = {
 // Reviews from people who lived there / lived with them (shown next to the owner's own ratings)
 const rv = (id, who, rating, text, when) => ({ id, who, rating, text, when });
 export const ROOM_REVIEWS = {
-  r1: [rv('a', 'Ayesha K.', 5, 'Bright, clean and the owner fixes things quickly.', 'Oct 2026'), rv('b', 'Sana M.', 4, 'Quiet street, good for studying.', 'Aug 2026')],
+  r1: [rv('a', 'Ayesha K.', 5, 'Bright, clean and the owner fixes things quickly.', 'Oct 2026'), rv('b', 'Laiba Atiq', 4, 'Quiet street, good for studying.', 'Aug 2026')],
   r2: [rv('a', 'Mina Q.', 5, 'Very calm home and a lovely family.', 'Nov 2026'), rv('b', 'Bilal A.', 4, 'Comfortable bed and strong Wi-Fi.', 'Sep 2026'), rv('c', 'Hamza R.', 4, 'A bit pricey but worth it.', 'Jul 2026')],
   r3: [rv('a', 'Hamza R.', 3, 'Lively flat. Can be noisy at night.', 'Oct 2026'), rv('b', 'Bilal A.', 4, 'Great value and close to the market.', 'Jun 2026')],
-  r4: [rv('a', 'Sana M.', 5, 'Spotless and the flatmate was friendly.', 'Nov 2026'), rv('b', 'Ayesha K.', 4, 'Good light and a proper desk.', 'Aug 2026')],
+  r4: [rv('a', 'Laiba Atiq', 5, 'Spotless and the flatmate was friendly.', 'Nov 2026'), rv('b', 'Ayesha K.', 4, 'Good light and a proper desk.', 'Aug 2026')],
   r5: [rv('a', 'Mina Q.', 4, 'Big balcony window, very sunny.', 'Oct 2026')],
-  r6: [rv('a', 'Ayesha K.', 5, 'Modern and very clean. Felt safe.', 'Nov 2026'), rv('b', 'Sana M.', 5, 'Best room I have rented.', 'Sep 2026')],
+  r6: [rv('a', 'Ayesha K.', 5, 'Modern and very clean. Felt safe.', 'Nov 2026'), rv('b', 'Laiba Atiq', 5, 'Best room I have rented.', 'Sep 2026')],
   r7: [rv('a', 'Bilal A.', 4, 'Quiet compound, good for exams.', 'Oct 2026'), rv('b', 'Hamza R.', 4, 'Fair rent and helpful owner.', 'Aug 2026')],
   r8: [rv('a', 'Mina Q.', 4, 'Simple but bright, perfect on a budget.', 'Sep 2026'), rv('b', 'Hamza R.', 3, 'Basic, but clean enough.', 'Jun 2026')],
 };
