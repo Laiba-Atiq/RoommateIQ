@@ -8,6 +8,7 @@ import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import FuseButton from './components/FuseButton';
 import RoomPhoto from './components/RoomPhoto';
+import { useExpandTarget } from '../../components/ExpandTransition';
 import { VerificationBadge, verificationMessage } from './components/VerificationParts';
 import {
   EmptyState,
@@ -24,6 +25,8 @@ import { average, formatPKR, guestById, guestRating, roomReviews } from './data/
 export default function RoomDetailScreen({ navigation, route }) {
   const { roomById, deleteRoom, clearLastDeleted } = useHomeownerStore();
   const room = roomById(route.params?.roomId);
+  // the card's photo grows into this photo spot (and shrinks back on leave)
+  const target = useExpandTarget(room ? `room:${room.id}` : null, 18);
 
   if (!room) {
     return (
@@ -52,9 +55,11 @@ export default function RoomDetailScreen({ navigation, route }) {
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenHeader title={room.name} onBack={() => navigation.goBack()} />
 
-        <RoomPhoto room={room} style={styles.image} iconSize={56}>
-          {!room.photo && <Text style={styles.imageNote}>No photo yet</Text>}
-        </RoomPhoto>
+        <View ref={target.ref} onLayout={target.onLayout} collapsable={false} style={target.style}>
+          <RoomPhoto room={room} style={styles.image} iconSize={56}>
+            {!room.photo && <Text style={styles.imageNote}>No photo yet</Text>}
+          </RoomPhoto>
+        </View>
 
         {/* Verification: is this room visible to roommates? */}
         <VerificationCard

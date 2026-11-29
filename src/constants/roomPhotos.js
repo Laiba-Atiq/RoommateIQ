@@ -8,6 +8,7 @@ const ROOM_PHOTOS = {
   room5: require('../../assets/images/rooms/room5.jpg'), // double bed, desk and TV
   room6: require('../../assets/images/rooms/room6.jpg'), // bunk beds
   room7: require('../../assets/images/rooms/room7.jpg'), // twin room with study chairs
+  cozy: require('../../assets/images/rooms/room-cozy.jpg'), // warm single room, lamps and rug
 };
 
 export default ROOM_PHOTOS;

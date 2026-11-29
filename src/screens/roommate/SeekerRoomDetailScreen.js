@@ -7,6 +7,7 @@ import { getSeekerProfile } from '../../services/seekerProfile';
 import FuseButton from '../homeowner/components/FuseButton';
 import PersonPhoto from '../../components/PersonPhoto';
 import LoadingPhoto from '../../components/LoadingPhoto';
+import { useExpandTarget } from '../../components/ExpandTransition';
 import { ROOM_REVIEWS, roomById, withScores } from './data/mock';
 import ReviewList from './components/ReviewList';
 import { useRoommateStore } from './RoommateStore';
@@ -24,6 +25,8 @@ export default function SeekerRoomDetailScreen({ navigation, route }) {
   const { bookingFor, requestBooking, setBooking, moveIn, homeRoomId } = useRoommateStore();
   // While a Fuse button's Undo is on offer: the booking as it was before you pressed.
   const [pending, setPending] = useState(null); // { key, before }
+  // the card's photo grows into this photo spot (and shrinks back on leave)
+  const target = useExpandTarget(base ? `room:${base.id}` : null, 20);
 
   if (!base) {
     return (
@@ -58,7 +61,7 @@ export default function SeekerRoomDetailScreen({ navigation, route }) {
     <SafeAreaView style={styles.safe}>
       <BackBar onBack={() => navigation.goBack()} right={<Heart id={room.id} label={room.title} />} />
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.photoBox}>
+        <View ref={target.ref} onLayout={target.onLayout} collapsable={false} style={[styles.photoBox, target.style]}>
           {room.photo ? (
             <LoadingPhoto source={room.photo} photoKey={room.title} accessibilityLabel={`Photo of ${room.title}`} />
           ) : (
@@ -121,7 +124,7 @@ export default function SeekerRoomDetailScreen({ navigation, route }) {
             <View style={styles.flex}>
               <Text style={styles.ownerName}>{room.owner}</Text>
               <View style={styles.line}>
-                <Ionicons name="shield-checkmark-outline" size={14} color={COLORS.deepBurgundy} />
+                <Ionicons name="shield-checkmark-outline" size={14} color={COLORS.success} />
                 <Text style={styles.sub}>Verified listing</Text>
               </View>
             </View>

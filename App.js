@@ -19,6 +19,7 @@ import RoommateNavigator from './src/navigation/RoommateNavigator';
 import AccessibilityScreen from './src/screens/AccessibilityScreen';
 import Zoom from './src/a11y/Zoom';
 import A11yDock from './src/a11y/A11yDock';
+import { ExpandProvider } from './src/components/ExpandTransition';
 import { useA11y } from './src/a11y/settings';
 import { noteRoute } from './src/a11y/voice';
 
@@ -50,6 +51,7 @@ function AppContent() {
   return (
     <SafeAreaProvider>
       <Zoom>
+        <ExpandProvider>
         <NavigationContainer key={colorMode} ref={navigationRef} initialState={navState.current} onStateChange={onStateChange}>
           <Stack.Navigator
             screenLayout={pageLayout}
@@ -69,6 +71,7 @@ function AppContent() {
             <Stack.Screen name="Accessibility" component={AccessibilityScreen} />
           </Stack.Navigator>
         </NavigationContainer>
+        </ExpandProvider>
         {SIDE_ROUTES.includes(root) && <A11yDock />}
       </Zoom>
     </SafeAreaProvider>

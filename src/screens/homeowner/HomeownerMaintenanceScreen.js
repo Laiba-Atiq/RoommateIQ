@@ -9,7 +9,6 @@ import goTo from './goTo';
 import HomeownerHeader from './components/HomeownerHeader';
 import { EmptyState } from './components/HomeParts';
 import { RequestCard } from './components/MaintenanceParts';
-import NeedsAttention from './components/NeedsAttention';
 import { PRIORITY_ORDER } from './data/mockData';
 
 const FILTERS = ['Active', 'Resolved', 'All'];
@@ -20,7 +19,7 @@ const EMPTY = {
   All: { title: 'No requests yet', text: 'When a tenant reports a problem it will show up here.' },
 };
 
-// Maintenance tab: what needs your attention first, then the requests tenants have reported,
+// Maintenance tab: one list of the requests tenants have reported, with Active / Resolved / All filters,
 // most urgent first.
 export default function HomeownerMaintenanceScreen({ navigation }) {
   const { requests, activeRequestsCount, roomById } = useHomeownerStore();
@@ -57,7 +56,6 @@ export default function HomeownerMaintenanceScreen({ navigation }) {
         ItemSeparatorComponent={() => <View style={styles.sep} />}
         ListHeaderComponent={
           <View style={styles.top}>
-            <NeedsAttention navigation={navigation} />
             <OptionChips
               options={FILTERS.map(label)}
               value={label(filter)}

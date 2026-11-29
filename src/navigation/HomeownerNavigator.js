@@ -84,8 +84,9 @@ export default function HomeownerNavigator() {
         <Stack.Screen name="HomeownerTabs" component={HomeownerTabs} options={{ animation: 'fade' }} />
         <Stack.Screen name="Notifications" component={HomeownerNotificationsScreen} />
         <Stack.Screen name="Reviews" component={HomeownerReviewsScreen} />
-        <Stack.Screen name="GuestProfile" component={GuestProfileScreen} />
-        <Stack.Screen name="RoomDetail" component={RoomDetailScreen} />
+        <Stack.Screen name="GuestProfile" component={GuestProfileScreen} options={{ animation: 'fade' }} />
+        {/* fade, so the card's photo can grow into the page (ExpandTransition) */}
+        <Stack.Screen name="RoomDetail" component={RoomDetailScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="AddRoom" component={AddRoomScreen} />
         <Stack.Screen name="RoomVerification" component={RoomVerificationScreen} />
         <Stack.Screen name="MaintenanceDetail" component={MaintenanceDetailScreen} />

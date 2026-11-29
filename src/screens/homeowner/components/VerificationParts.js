@@ -6,7 +6,7 @@ import COLORS from '../../../constants/colors';
 // outlined word + icon (never colour alone), so it doesn't get mixed up with the
 // cyan availability chip next to it. Vermilion = hidden and waiting on you.
 export const VERIFICATION_LOOK = {
-  Verified: { label: 'Verified', icon: 'shield-checkmark', color: COLORS.deepBurgundy },
+  Verified: { label: 'Verified', icon: 'shield-checkmark', color: COLORS.success }, // success green, with a check icon
   'In review': { label: 'In review', icon: 'time-outline', color: COLORS.charcoal },
   'Needs changes': { label: 'Needs changes', icon: 'alert-circle-outline', color: COLORS.vermilion },
   'Not submitted': { label: 'Not verified', icon: 'shield-outline', color: COLORS.vermilion },

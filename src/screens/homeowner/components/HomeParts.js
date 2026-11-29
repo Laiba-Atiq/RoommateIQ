@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -5,6 +6,8 @@ import COLORS from '../../../constants/colors';
 import { average, formatPKR, guestById, roomReviews, roomStatus } from '../data/mockData';
 import RoomPhoto from './RoomPhoto';
 import PersonPhoto from '../../../components/PersonPhoto';
+import { photoFor } from '../../../constants/peoplePhotos';
+import { useExpand } from '../../../components/ExpandTransition';
 
 // Building blocks shared by the homeowner screens.
 
@@ -159,12 +162,19 @@ export function RoomCard({ room, onPress }) {
 }
 
 export function GuestRow({ guest, rating, subtitle, onPress, last }) {
+  const expand = useExpand();
+  const avatarRef = useRef(null);
+  // the small avatar grows into the guest profile's picture (see ExpandTransition)
+  const press = onPress && (() => expand.open(avatarRef.current, { key: `guest:${guest.id}`, source: photoFor(guest.name), radius: 22 }, onPress));
   return (
     <Pressable
-      onPress={onPress}
+      onPress={press}
       style={({ pressed }) => [styles.guest, !last && styles.divider, pressed && styles.pressed]}
     >
-      <Avatar name={guest.name} />
+      {/* margin sits on the wrapper so the measured spot is exactly the picture */}
+      <View ref={avatarRef} collapsable={false} style={styles.avatarSlot}>
+        <Avatar name={guest.name} style={styles.noMargin} />
+      </View>
       <View style={styles.flex}>
         <Text style={styles.name}>{guest.name}</Text>
         <Text style={styles.meta}>{subtitle ?? guest.place}</Text>
@@ -236,6 +246,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   avatarText: { fontWeight: '700', color: COLORS.charcoal },
+  avatarSlot: { marginRight: 12 },
+  noMargin: { marginRight: 0 },
 
   statCard: { ...cardStyle, flex: 1, padding: 14, gap: 4 },
   statTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

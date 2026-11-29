@@ -28,7 +28,8 @@ const makePaths = () =>
     endScale: rand(0.4, 0.8),
   }));
 
-export default function DropSegment({ options, value, onChange }) {
+// role: 'tab' for switching views (default), 'radio' when it's a choice (e.g. a filter)
+export default function DropSegment({ options, value, onChange, role = 'tab', label }) {
   const reduce = useReduceMotion();
   const [w, setW] = useState(0);
   const count = options.length;
@@ -66,7 +67,7 @@ export default function DropSegment({ options, value, onChange }) {
   }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <View style={styles.wrap} accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+    <View style={styles.wrap} accessibilityRole={role === 'radio' ? 'radiogroup' : 'tablist'} accessibilityLabel={label} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {w > 0 && (
         <>
           {options.map(([k], i) => (
@@ -120,8 +121,8 @@ export default function DropSegment({ options, value, onChange }) {
           <Pressable
             key={k}
             onPress={() => onChange(k)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: value === k }}
+            accessibilityRole={role}
+            accessibilityState={role === 'radio' ? { selected: value === k, checked: value === k } : { selected: value === k }}
             accessibilityLabel={label}
             style={styles.item}
           >

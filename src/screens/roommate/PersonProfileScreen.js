@@ -5,6 +5,7 @@ import COLORS from '../../constants/colors';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import PeekRating from '../homeowner/components/PeekRating';
 import PersonPhoto from '../../components/PersonPhoto';
+import { useExpandTarget } from '../../components/ExpandTransition';
 import { PERSON_REVIEWS, personById, withScores } from './data/mock';
 import ReviewList from './components/ReviewList';
 import { useRoommateStore } from './RoommateStore';
@@ -19,6 +20,8 @@ export default function PersonProfileScreen({ navigation, route }) {
   const mine = getSeekerProfile()?.answers ?? {};
   const base = personById(route.params?.personId);
   const { personRatings, ratePerson } = useRoommateStore();
+  // the card's photo shrinks into this round picture (and grows back on leave)
+  const target = useExpandTarget(base ? `person:${base.id}` : null, 46);
 
   if (!base) {
     return (
@@ -37,7 +40,7 @@ export default function PersonProfileScreen({ navigation, route }) {
       <BackBar onBack={() => navigation.goBack()} right={<Heart id={person.id} label={person.name} />} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.identity}>
-          <View style={styles.avatar}>
+          <View ref={target.ref} onLayout={target.onLayout} collapsable={false} style={[styles.avatar, target.style]}>
             <Text style={styles.initials}>{initialsOf(person.name)}</Text>
             <PersonPhoto name={person.name} />
           </View>

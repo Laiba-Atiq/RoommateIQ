@@ -65,7 +65,7 @@ export default function HomeownerAccountScreen({ navigation }) {
               </View>
               {profile.verified.length > 0 && (
                 <View style={styles.verified}>
-                  <Ionicons name="shield-checkmark" size={13} color={COLORS.deepBurgundy} />
+                  <Ionicons name="shield-checkmark" size={13} color={COLORS.success} />
                   <Text style={styles.verifiedText}>Verified</Text>
                 </View>
               )}
@@ -155,9 +155,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: COLORS.deepBurgundy,
+    borderColor: COLORS.success,
+    backgroundColor: COLORS.successTint,
   },
-  verifiedText: { fontSize: 12, fontWeight: '700', color: COLORS.deepBurgundy },
+  verifiedText: { fontSize: 12, fontWeight: '700', color: COLORS.success },
   edit: { alignItems: 'center', gap: 2, paddingLeft: 8, minWidth: 44 },
   editText: { fontSize: 12, fontWeight: '600', color: COLORS.deepBurgundy },
 

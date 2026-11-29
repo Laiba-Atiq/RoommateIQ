@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
 
   status: { ...cardStyle, padding: 16 },
   statusWarn: { borderColor: COLORS.vermilion, borderWidth: 1.5 },
-  statusOk: { borderColor: COLORS.softCyan, borderWidth: 1.5, backgroundColor: 'rgba(169, 220, 224, 0.15)' },
+  statusOk: { borderColor: COLORS.success, borderWidth: 1.5, backgroundColor: COLORS.successTint },
   statusTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   count: { fontSize: 13, fontWeight: '700', color: COLORS.deepBurgundy },
   statusText: { fontSize: 15, fontWeight: '600', color: COLORS.charcoal, marginTop: 10 },

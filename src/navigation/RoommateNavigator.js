@@ -58,8 +58,9 @@ export default function RoommateNavigator() {
         <Stack.Screen name="RoommateTabs" component={Tabs} options={{ animation: 'fade' }} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="Favourites" component={FavouritesScreen} />
-        <Stack.Screen name="SeekerRoomDetail" component={SeekerRoomDetailScreen} />
-        <Stack.Screen name="PersonProfile" component={PersonProfileScreen} />
+        {/* fade, so the card's photo can grow into the page (ExpandTransition) */}
+        <Stack.Screen name="SeekerRoomDetail" component={SeekerRoomDetailScreen} options={{ animation: 'fade' }} />
+        <Stack.Screen name="PersonProfile" component={PersonProfileScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="SeekerChat" component={SeekerChatScreen} />
         <Stack.Screen name="Help" component={HelpScreen} />
         <Stack.Screen name="Info" component={InfoScreen} />

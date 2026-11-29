@@ -11,6 +11,7 @@ import { Rating } from '../../homeowner/components/HomeParts';
 import LoadingPhoto from '../../../components/LoadingPhoto';
 import haptic from '../../../a11y/haptics';
 import { cardPhotoFor } from '../../../constants/peoplePhotos';
+import { useExpand } from '../../../components/ExpandTransition';
 
 // Shared pieces for the seeker screens.
 //
@@ -50,11 +51,12 @@ export function InfoChip({ icon, text }) {
   );
 }
 
+// Verified = success: green text + check icon on a light green fill (never colour alone)
 export function VerifiedChip() {
   return (
-    <View style={styles.chip} accessible accessibilityLabel="Verified">
-      <Ionicons name="shield-checkmark" size={16} color={COLORS.charcoal} />
-      <Text style={styles.chipText}>Verified</Text>
+    <View style={[styles.chip, styles.verifiedChip]} accessible accessibilityLabel="Verified">
+      <Ionicons name="shield-checkmark" size={16} color={COLORS.success} />
+      <Text style={[styles.chipText, styles.verifiedText]}>Verified</Text>
     </View>
   );
 }
@@ -110,16 +112,20 @@ function Heart({ id, label }) {
 // The photo shows the logo placeholder while it loads, like the other photos.
 // The heart sits outside the card's button (no button inside a button).
 export function FeaturedCard({ room, onPress, hideHeart, badge, corner }) {
+  const expand = useExpand();
+  const photoRef = useRef(null);
+  // the photo grows into the room page (see ExpandTransition)
+  const press = onPress && (() => expand.open(photoRef.current, { key: `room:${room.id}`, source: room.photo, radius: 22 }, onPress));
   return (
     <View style={styles.feat}>
       <Pressable
-        onPress={onPress}
+        onPress={press}
         disabled={!onPress}
         style={({ pressed }) => pressed && styles.pressed}
         accessibilityRole="button"
         accessibilityLabel={`${room.title}, ${room.area}, PKR ${room.rent.toLocaleString()} per month${room.verified ? ', verified' : ''}. Open room`}
       >
-        <View style={styles.featPhoto}>
+        <View ref={photoRef} collapsable={false} style={styles.featPhoto}>
           {room.photo ? (
             <LoadingPhoto source={room.photo} photoKey={room.title} decorative />
           ) : (
@@ -163,10 +169,14 @@ export function FeaturedCard({ room, onPress, hideHeart, badge, corner }) {
 // right fading into the white card (no hard edge), heart on the photo.
 export function FeaturedPersonCard({ person, onPress }) {
   const photo = cardPhotoFor(person.name);
+  const expand = useExpand();
+  const photoRef = useRef(null);
+  // the photo grows into the round profile picture (see ExpandTransition)
+  const press = onPress && (() => expand.open(photoRef.current, { key: `person:${person.id}`, source: photo, radius: 0 }, onPress));
   return (
     <View style={[styles.feat, styles.pCard]}>
       <Pressable
-        onPress={onPress}
+        onPress={press}
         disabled={!onPress}
         style={({ pressed }) => [styles.pTap, pressed && styles.pressed]}
         accessibilityRole="button"
@@ -174,7 +184,7 @@ export function FeaturedPersonCard({ person, onPress }) {
       >
         <View style={styles.pPhoto} pointerEvents="none">
           {photo ? (
-            <View style={styles.pImg}>
+            <View ref={photoRef} collapsable={false} style={styles.pImg}>
               <LoadingPhoto source={photo} photoKey={person.name} decorative />
             </View>
           ) : (
@@ -353,6 +363,8 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 28, fontWeight: '700', color: COLORS.charcoal },
   chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, paddingVertical: 3, paddingHorizontal: 8, borderRadius: 12, backgroundColor: COLORS.softCyan },
   chipText: { fontSize: 13, fontWeight: '700', color: COLORS.charcoal },
+  verifiedChip: { backgroundColor: COLORS.successTint },
+  verifiedText: { color: COLORS.success },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   tile: { width: 56, height: 56, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   avatar: { borderRadius: 28, overflow: 'hidden' },
@@ -360,7 +372,7 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   // big cards (Laiba's design)
-  feat: { borderRadius: 22, backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.ashGrey, overflow: 'hidden', shadowColor: COLORS.charcoal, shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
+  feat: { borderRadius: 22, backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.ashGrey, overflow: 'hidden', shadowColor: COLORS.charcoal, shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }, // no Android elevation: it draws a grey box while the card fades in
   featPhoto: { height: 190, backgroundColor: COLORS.ashGrey, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   verified: { position: 'absolute', top: 6, left: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

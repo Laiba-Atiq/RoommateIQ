@@ -101,7 +101,7 @@ export const guestRating = (guest) =>
 export const initialRooms = [
   {
     id: 'r1',
-    photo: ROOM_PHOTOS.room1,
+    photo: ROOM_PHOTOS.cozy,
     name: 'Gulberg Master Room',
     area: 'Gulberg III, Lahore',
     rent: 35000,

@@ -7,6 +7,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { Avatar, EmptyState, Rating, SectionHeader, Stars, cardStyle } from './components/HomeParts';
 import { guestById, guestRating } from './data/mockData';
 import { useHomeownerStore } from './HomeownerStore';
+import { useExpandTarget } from '../../components/ExpandTransition';
 import PeekRating from './components/PeekRating';
 
 const RATING_WORDS = ['Poor', 'Fair', 'Good', 'Great', 'Superb'];
@@ -15,6 +16,8 @@ const RATING_WORDS = ['Poor', 'Fair', 'Good', 'Great', 'Superb'];
 // left about them, and the rooms they've rented. No private contact details.
 export default function GuestProfileScreen({ navigation, route }) {
   const guest = guestById(route.params?.guestId);
+  // the guest row's avatar grows into this picture (and shrinks back on leave)
+  const target = useExpandTarget(guest ? `guest:${guest.id}` : null, 42);
   const { guestRatings, rateGuest } = useHomeownerStore();
 
   if (!guest) {
@@ -39,7 +42,9 @@ export default function GuestProfileScreen({ navigation, route }) {
 
         {/* Identity */}
         <View style={styles.identity}>
-          <Avatar name={guest.name} size={84} style={styles.bigAvatar} />
+          <View ref={target.ref} onLayout={target.onLayout} collapsable={false} style={[styles.bigAvatarSlot, target.style]}>
+            <Avatar name={guest.name} size={84} style={styles.bigAvatar} />
+          </View>
           <Text style={styles.name}>{guest.name}</Text>
           <Text style={styles.occupation}>
             {guest.occupation} · {guest.place}
@@ -60,7 +65,7 @@ export default function GuestProfileScreen({ navigation, route }) {
         <View style={styles.verified}>
           {guest.verified.map((v) => (
             <View key={v} style={styles.badge}>
-              <Ionicons name="checkmark-circle" size={14} color={COLORS.charcoal} />
+              <Ionicons name="checkmark-circle" size={14} color={COLORS.success} />
               <Text style={styles.badgeText}>{v} verified</Text>
             </View>
           ))}
@@ -159,7 +164,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   divider: { borderBottomWidth: 1, borderBottomColor: COLORS.ashGrey },
   identity: { alignItems: 'center', marginBottom: 20 },
-  bigAvatar: { marginRight: 0, marginBottom: 12 },
+  bigAvatarSlot: { marginBottom: 12 },
+  bigAvatar: { marginRight: 0 },
   name: { fontSize: 22, fontWeight: '700', color: COLORS.charcoal },
   occupation: { fontSize: 14, color: COLORS.charcoal, opacity: 0.75, marginTop: 4, textAlign: 'center' },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
@@ -178,9 +184,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
-    backgroundColor: COLORS.softCyan,
+    backgroundColor: COLORS.successTint,
   },
-  badgeText: { fontSize: 12, fontWeight: '700', color: COLORS.charcoal },
+  badgeText: { fontSize: 12, fontWeight: '700', color: COLORS.success },
   section: { marginTop: 26 },
   about: { fontSize: 15, lineHeight: 22, color: COLORS.charcoal },
   list: { gap: 12 },
