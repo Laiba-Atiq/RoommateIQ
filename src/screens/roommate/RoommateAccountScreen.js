@@ -24,7 +24,7 @@ export default function RoommateAccountScreen({ navigation }) {
   const verified = profile?.verification === 'pending' ? 'Verification pending' : 'Not verified yet';
 
   const rows = [
-    { icon: 'accessibility-outline', label: 'Accessibility', hint: 'Zoom, colours, haptics, voice', onPress: () => navigationRef.navigate('Accessibility') },
+    { icon: 'accessibility-outline', label: 'Accessibility', onPress: () => navigationRef.navigate('Accessibility') },
     { icon: 'heart-outline', label: 'Favourites', hint: ids.length ? String(ids.length) : '', onPress: () => navigation.navigate('Favourites') },
     { icon: 'refresh-outline', label: 'Retake compatibility quiz', onPress: () => { clearSeekerProfile(); navigationRef.navigate('SeekerSetup'); } },
     { icon: 'swap-horizontal-outline', label: 'Switch to List a room', onPress: () => resetTo('HomeownerApp') },

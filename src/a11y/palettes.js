@@ -1,16 +1,20 @@
-// Colour-vision modes. Each mode swaps the app's palette colours for ones that
-// stay easy to tell apart with that kind of colour blindness. Photos are never
-// changed, and greys / white / charcoal stay the same.
+// Colour-vision modes. Every colour drawn on screen (backgrounds, text, icons,
+// borders, gradients) is recoloured for the chosen kind of colour blindness,
+// not just the brand palette. Photos are never changed; greys, white and black
+// stay the same.
 //
-//  Protanopia   (red-weak):    reds look dark and brownish, red vs green is hard.
-//               Brand burgundy -> deep blue, errors -> amber, success -> teal.
-//  Deuteranopia (green-weak):  red vs green is hard.
-//               Brand -> indigo, errors -> orange, success -> blue.
-//  Tritanopia   (blue-yellow): blue vs green and yellow vs pink are hard; reds are fine.
-//               Brand stays burgundy, Soft Cyan accents -> soft pink, warm yellow -> coral.
+// How: each colour is put through a standard colour-blind correction
+// ("daltonize"): we simulate how it looks with that colour blindness (Machado
+// 2009), take the difference that is lost, and move it into colours that
+// person can still see. The main palette colours also get hand-picked
+// replacements (colour-blind-safe Okabe-Ito tones, 4.5:1 text contrast) so the
+// brand, error and success colours stay clearly apart:
 //
-// Colours were picked from colour-blind-safe sets (Okabe-Ito / Wong) and keep
-// text at 4.5:1 or better on white. Colour is still never the only signal.
+//  Protanopia   (red-weak):    burgundy -> deep blue, errors -> amber, success -> teal.
+//  Deuteranopia (green-weak):  burgundy -> indigo, errors -> orange, success -> blue.
+//  Tritanopia   (blue-yellow): burgundy -> deep teal, errors -> red, cyan -> pink, yellow -> coral.
+//
+// Colour is still never the only signal (words + icons everywhere).
 
 const rgb = (hex) => {
   const h = hex.replace('#', '');
@@ -36,6 +40,11 @@ const MAP = {
     '#2E7D4F': '#0072B2',
   },
   tritanopia: {
+    '#591C30': '#0E5E5E', // brand
+    '#43142A': '#094545',
+    '#F4E9ED': '#E3F1F1',
+    '#C8381C': '#D0021B', // errors
+    '#E44728': '#F0444F',
     '#A9DCE0': '#F4BFCF', // Soft Cyan accents
     '#EAF6F7': '#FCEBF1',
     '#E6F4F5': '#FAE3EB',
@@ -73,6 +82,37 @@ function parse(str) {
   return null;
 }
 
+// Machado et al. 2009 simulation matrices (full severity), linear RGB
+const SIM = {
+  protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]],
+};
+// where the lost difference goes: red-green loss -> green/blue, blue-yellow loss -> red/green
+const SHIFT = {
+  protanopia: [[0, 0, 0], [0.7, 1, 0], [0.7, 0, 1]],
+  deuteranopia: [[0, 0, 0], [0.7, 1, 0], [0.7, 0, 1]],
+  tritanopia: [[1, 0, 0.7], [0, 1, 0.7], [0, 0, 0]],
+};
+const toLin = (v) => {
+  const c = v / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+const toSrgb = (l) => {
+  const c = l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055;
+  return Math.round(Math.max(0, Math.min(1, c)) * 255);
+};
+const mul = (m, v) => m.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+
+function daltonize(mode, [r, g, b]) {
+  const lin = [toLin(r), toLin(g), toLin(b)];
+  const sim = mul(SIM[mode], lin);
+  const err = lin.map((c, i) => c - sim[i]);
+  const fix = mul(SHIFT[mode], err);
+  return lin.map((c, i) => toSrgb(c + fix[i]));
+}
+const hex2 = (n) => n.toString(16).padStart(2, '0').toUpperCase();
+
 const cache = {};
 
 // The colour to draw in `mode` instead of `color` (same colour if unchanged).
@@ -82,12 +122,11 @@ export function mapColor(mode, color) {
   if (c.has(color)) return c.get(color);
   const p = parse(color);
   let out = color;
-  const to = p && TABLE[mode][p.key];
-  if (to) {
-    if (p.alpha) {
-      const [r, g, b] = rgb(to).split(',');
-      out = `rgba(${r},${g},${b},${p.a})`;
-    } else out = to;
+  if (p) {
+    const to = TABLE[mode][p.key];
+    const [r, g, b] = to ? rgb(to).split(',').map(Number) : daltonize(mode, p.key.split(',').map(Number));
+    out = p.alpha ? `rgba(${r},${g},${b},${p.a})` : `#${hex2(r)}${hex2(g)}${hex2(b)}`;
+    if (!to && !p.alpha && out.toLowerCase() === `#${p.key.split(',').map((n) => hex2(+n)).join('')}`.toLowerCase()) out = color;
   }
   c.set(color, out);
   return out;
