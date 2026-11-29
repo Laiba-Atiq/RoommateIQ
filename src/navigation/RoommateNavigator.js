@@ -13,6 +13,7 @@ import FavouritesScreen from '../screens/roommate/FavouritesScreen';
 import SeekerRoomDetailScreen from '../screens/roommate/SeekerRoomDetailScreen';
 import PersonProfileScreen from '../screens/roommate/PersonProfileScreen';
 import SeekerChatScreen from '../screens/roommate/SeekerChatScreen';
+import { pageLayout } from '../a11y/pageText';
 import { RoommateStoreProvider, useRoommateStore } from '../screens/roommate/RoommateStore';
 
 // Account shows a short loading moment when opened from its tab button.
@@ -26,7 +27,7 @@ const Stack = createNativeStackNavigator();
 function Tabs() {
   const { unreadChats: unread } = useRoommateStore();
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <GlassTabBar {...props} />}>
+    <Tab.Navigator screenLayout={pageLayout} screenOptions={{ headerShown: false }} tabBar={(props) => <GlassTabBar {...props} />}>
       <Tab.Screen name="Home" component={RoommateHomeScreen} />
       <Tab.Screen name="Search" component={RoommateSearchScreen} />
       <Tab.Screen name="Household" component={RoommateHouseholdScreen} />
@@ -46,7 +47,7 @@ function Tabs() {
 export default function RoommateNavigator() {
   return (
     <RoommateStoreProvider>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+      <Stack.Navigator screenLayout={pageLayout} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         <Stack.Screen name="RoommateTabs" component={Tabs} options={{ animation: 'fade' }} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="Favourites" component={FavouritesScreen} />

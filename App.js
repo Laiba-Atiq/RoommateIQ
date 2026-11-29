@@ -14,6 +14,7 @@ import LegalScreen from './src/screens/LegalScreen';
 import RoleChoiceScreen from './src/screens/RoleChoiceScreen';
 import SeekerSetupScreen from './src/screens/SeekerSetupScreen';
 import HomeownerNavigator from './src/navigation/HomeownerNavigator';
+import { pageLayout } from './src/a11y/pageText';
 import RoommateNavigator from './src/navigation/RoommateNavigator';
 import AccessibilityScreen from './src/screens/AccessibilityScreen';
 import Zoom from './src/a11y/Zoom';
@@ -51,6 +52,7 @@ function AppContent() {
       <Zoom>
         <NavigationContainer key={colorMode} ref={navigationRef} initialState={navState.current} onStateChange={onStateChange}>
           <Stack.Navigator
+            screenLayout={pageLayout}
             initialRouteName="Splash"
             screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
           >

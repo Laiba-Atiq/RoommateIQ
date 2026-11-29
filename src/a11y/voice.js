@@ -1,5 +1,7 @@
 import { navigationRef } from '../navigation/navigationRef';
 import { setA11y, stepZoom, ZOOM_STEPS, zoomLabel } from './settings';
+import { readPage } from './pageText';
+import { stopSpeaking } from './speak';
 
 // Voice commands: turns what the user said into an action on either side of
 // the app. Plain words, several ways to say each thing (users don't have to
@@ -44,10 +46,10 @@ const MODES = [
   { words: ['standard', 'normal colour', 'normal color', 'default colour', 'default color', 'colours off', 'colors off'], id: 'none', say: 'Standard colours' },
 ];
 
-export const EXAMPLES = ['Open messages', 'Zoom in', 'Go back', 'Tritanopia colours', 'Haptics off', 'What can I say?'];
+export const EXAMPLES = ['Read this page', 'Stop reading', 'Open messages', 'Zoom in', 'Go back', 'Tritanopia colours', 'Haptics off', 'What can I say?'];
 
 export const HELP =
-  'You can say: open home, rooms, messages, account or notifications. Go back. Zoom in, zoom out, or normal size. ' +
+  'You can say: read this page, or stop reading. Open home, rooms, messages, account or notifications. Go back. Zoom in, zoom out, or normal size. ' +
   'Protanopia, deuteranopia, tritanopia or standard colours. Haptics on or off. Open accessibility.';
 
 let lastSide = 'RoommateApp';
@@ -84,6 +86,17 @@ export function runCommand(raw) {
     const off = has(text, ['off', 'disable', 'stop', 'no']);
     setA11y({ haptics: !off });
     return { ok: true, say: off ? 'Haptics off' : 'Haptics on' };
+  }
+
+  // reading the open page out loud
+  if (has(text, ['stop', 'quiet', 'silence', 'shush', 'pause'])) {
+    stopSpeaking();
+    return { ok: true, say: 'Stopped reading', quiet: true };
+  }
+  if (has(text, ['read', 'what s on', 'whats on', 'what is on', 'describe'])) {
+    const page = readPage();
+    if (!page) return { ok: false, say: "There's nothing to read on this page." };
+    return { ok: true, say: 'Reading this page. Say stop reading to stop.', read: page };
   }
 
   // colour modes

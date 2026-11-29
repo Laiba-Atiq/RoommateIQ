@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Speech from 'expo-speech';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import COLORS from '../constants/colors';
 import { navigationRef } from '../navigation/navigationRef';
@@ -9,10 +8,12 @@ import useReduceMotion from '../hooks/useReduceMotion';
 import haptic from './haptics';
 import { getA11y, stepZoom, useA11y, ZOOM_STEPS, zoomLabel } from './settings';
 import { EXAMPLES, runCommand } from './voice';
+import { readPage } from './pageText';
+import { speak, stopSpeaking, useReading } from './speak';
 import Zoom from './Zoom';
 
 // Floating accessibility button, on every screen of both sides (above the tab bar).
-// Tap it for: Voice command, Zoom in, Zoom out, Accessibility settings.
+// Tap it for: Read this page, Voice command, Zoom in, Zoom out, Accessibility settings.
 // It can be hidden on the Accessibility page.
 //
 // Voice commands
@@ -22,6 +23,9 @@ import Zoom from './Zoom';
 //    phone turns it into text), or type. The command then runs the same way.
 //  - Every command gets a reply on screen, read out loud (can be turned off),
 //    and a success / error vibration.
+//  - "Read this page" reads the words on the open screen out loud, top to
+//    bottom (pageText.js); "Stop reading" stops it. It keeps reading after the
+//    box closes. With TalkBack / VoiceOver on, the phone's reader says it.
 
 const SR = Platform.OS === 'web' && typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
@@ -30,7 +34,21 @@ export default function A11yDock({ bottomGap = 100 }) {
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [voice, setVoice] = useState(false);
+  const reading = useReading();
   if (!dock && !voice) return null;
+
+  const readAloud = () => {
+    setOpen(false);
+    if (reading) {
+      stopSpeaking();
+      haptic.light();
+      return;
+    }
+    const page = readPage();
+    if (page) haptic.success();
+    else haptic.error();
+    speak(page || "There's nothing to read on this page.", { page: !!page });
+  };
 
   const zoomBy = (dir) => {
     const z = stepZoom(dir);
@@ -44,6 +62,7 @@ export default function A11yDock({ bottomGap = 100 }) {
         <View style={[styles.dock, { bottom: insets.bottom + bottomGap }]} pointerEvents="box-none">
           {open && (
             <View style={styles.menu}>
+              <DockItem icon={reading ? 'stop' : 'volume-high'} label={reading ? 'Stop reading' : 'Read this page'} onPress={readAloud} />
               <DockItem icon="mic" label="Voice command" onPress={() => { setOpen(false); setVoice(true); }} />
               <DockItem icon="add" label={`Zoom in (${zoomLabel(zoom)})`} onPress={() => zoomBy(1)} disabled={zoom === ZOOM_STEPS[ZOOM_STEPS.length - 1]} />
               <DockItem icon="remove" label="Zoom out" onPress={() => zoomBy(-1)} disabled={zoom === ZOOM_STEPS[0]} />
@@ -54,7 +73,7 @@ export default function A11yDock({ bottomGap = 100 }) {
             onPress={() => setOpen((o) => !o)}
             style={({ pressed }) => [styles.fab, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={open ? 'Close accessibility menu' : 'Accessibility menu: voice command and zoom'}
+            accessibilityLabel={open ? 'Close accessibility menu' : 'Accessibility menu: read page, voice command and zoom'}
             accessibilityState={{ expanded: open }}
           >
             <Ionicons name={open ? 'close' : 'accessibility'} size={26} color={COLORS.white} />
@@ -92,6 +111,7 @@ function VoiceSheet({ onClose }) {
   const [reply, setReply] = useState(null);
   const [typed, setTyped] = useState('');
   const rec = useRef(null);
+  const reading = useReading();
   const pulse = useRef(new Animated.Value(0)).current;
 
   const handle = (text) => {
@@ -100,15 +120,14 @@ function VoiceSheet({ onClose }) {
     setReply(r);
     if (r.ok) haptic.success();
     else haptic.error();
-    if (getA11y().spoken) {
-      Speech.stop();
-      Speech.speak(r.say, { language: 'en-US', rate: 1 });
-    }
+    if (r.read) speak(r.read, { page: true }); // the page itself, always out loud
+    else if (!r.quiet && getA11y().spoken) speak(r.say);
     if (r.navigated) setTimeout(onClose, 900);
   };
 
   const listen = () => {
     if (!SR) return;
+    stopSpeaking(); // don't let the mic hear us talking
     try {
       const r = new SR();
       r.lang = 'en-US';
@@ -139,8 +158,7 @@ function VoiceSheet({ onClose }) {
   useEffect(() => {
     listen();
     return () => {
-      rec.current?.abort?.();
-      Speech.stop();
+      rec.current?.abort?.(); // a page being read keeps going after the box closes
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -191,6 +209,15 @@ function VoiceSheet({ onClose }) {
                   </Text>
                 </View>
               ) : null}
+              <Pressable
+                onPress={() => handle(reading ? 'Stop reading' : 'Read this page')}
+                style={({ pressed }) => [styles.readBtn, reading && styles.readBtnOn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel={reading ? 'Stop reading' : 'Read this page out loud'}
+              >
+                <Ionicons name={reading ? 'stop-circle' : 'volume-high'} size={20} color={reading ? COLORS.white : COLORS.deepBurgundy} />
+                <Text style={[styles.readText, reading && styles.readTextOn]}>{reading ? 'Stop reading' : 'Read this page'}</Text>
+              </Pressable>
               {/* typing works everywhere; in Expo Go the keyboard's microphone turns speech into text */}
               <View style={styles.typeBox}>
                 <View style={styles.hint}>
@@ -272,6 +299,13 @@ const styles = StyleSheet.create({
   mic: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.charcoal },
   micOn: { backgroundColor: COLORS.deepBurgundy },
   status: { marginTop: 12, fontSize: 15, fontWeight: '600', color: COLORS.charcoal },
+  readBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: 'center', minHeight: 44, marginTop: 14,
+    paddingHorizontal: 18, borderRadius: 22, borderWidth: 1.5, borderColor: COLORS.deepBurgundy, backgroundColor: COLORS.white,
+  },
+  readBtnOn: { backgroundColor: COLORS.deepBurgundy },
+  readText: { fontSize: 15, fontWeight: '700', color: COLORS.deepBurgundy },
+  readTextOn: { color: COLORS.white },
   typeBox: { marginTop: 12 },
   hint: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   hintText: { flex: 1, fontSize: 14, color: COLORS.muted },

@@ -1,7 +1,8 @@
-import { Pressable, Switch, TouchableHighlight, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
+import { Pressable, Switch, Text, TouchableHighlight, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
 import { getA11y } from './settings';
 import { mapColor } from './palettes';
 import haptic from './haptics';
+import { ReadableText } from './pageText';
 
 // Runs for every element our own screens create (src/a11y/jsx-runtime.js,
 // wired up in metro.config.js), so the accessibility settings reach every
@@ -9,6 +10,10 @@ import haptic from './haptics';
 //  - Colour-vision mode: palette colours in styles and colour props are swapped
 //    for the mode's colours (photos untouched).
 //  - Haptics: every button press gives a light tap.
+//  - Read this page: every Text reports its words to the open screen (pageText.js).
+
+// Text -> ReadableText (same Text, plus it tells "read this page" its words)
+export const swap = (type) => (type === Text ? ReadableText : type);
 
 const PRESSABLES = new Set([Pressable, TouchableOpacity, TouchableHighlight, TouchableWithoutFeedback]);
 const COLOR_PROPS = ['color', 'placeholderTextColor', 'selectionColor', 'tintColor', 'cursorColor', 'thumbColor'];
