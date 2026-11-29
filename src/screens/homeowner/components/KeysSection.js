@@ -79,7 +79,7 @@ export default function KeysSection({ profile, rooms }) {
       idValue: keyNumber(r.id),
       tile: { icon: live ? 'finger-print-outline' : 'lock-closed-outline', label: live ? 'Active key' : 'Key locked until the room is verified' },
       back: [
-        { label: 'Rent', value: `${formatPKR(r.rent)} / month` },
+        { label: 'Rent', value: `${formatPKR(r.rent)}/mo` },
         { label: 'Beds', value: `${r.occupiedBeds} of ${r.beds} taken` },
         { label: live ? 'Verified on' : 'Verification', value: live ? v.verifiedOn ?? '—' : v.status ?? 'Not submitted' },
       ],

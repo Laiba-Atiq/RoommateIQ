@@ -75,7 +75,7 @@ export default function SeekerRoomDetailScreen({ navigation, route }) {
           <Text style={styles.sub}>{room.area}</Text>
         </View>
         <Text style={styles.price}>
-          {room.rent.toLocaleString()} PKR <Text style={styles.per}>/ month</Text>
+          PKR {room.rent.toLocaleString()}<Text style={styles.per}>/mo</Text>
         </Text>
         <View style={styles.chips}>
           {room.score != null && <MatchChip score={room.score} />}

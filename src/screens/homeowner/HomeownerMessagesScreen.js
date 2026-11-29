@@ -4,19 +4,16 @@ import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 
 // Messages tab: chats with tenants and with people asking about rooms.
-// Same list as the room-seeker side (components/ChatList.js): search, Unread / Tenants /
-// Inquiries categories, then plain chat rows.
-const KINDS = [
-  { key: 'tenant', label: 'Tenants' },
-  { key: 'inquiry', label: 'Inquiries' },
-];
+// Same list as the room-seeker side (components/ChatList.js): search, an Unread chip, then
+// plain chat rows. Every chat is with a tenant, so there are no kind chips or tags.
+const KINDS = [];
 
 export default function HomeownerMessagesScreen({ navigation, route }) {
   const { conversations } = useHomeownerStore();
   const [filters, setFilters] = useState([]);
   const [query, setQuery] = useState('');
 
-  // Other screens can open this tab on a filter, e.g. "new room inquiries" in Maintenance
+  // Other screens can open this tab on a filter, e.g. Unread
   useEffect(() => {
     if (route.params?.filter) {
       setFilters([route.params.filter]);
@@ -30,7 +27,6 @@ export default function HomeownerMessagesScreen({ navigation, route }) {
       id: c.id,
       name: c.name,
       kind: c.kind,
-      tag: c.kind === 'inquiry' ? 'Inquiry' : 'Tenant',
       unread: c.unread,
       last: last?.text ?? '',
       mine: last?.from === 'me',

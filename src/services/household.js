@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { showSnackbar } from '../utils/feedback';
 
 // The home you live in: housemates, shared expenses, chores and maintenance requests.
 // In memory until the backend exists. Everything starts empty-looking (locked) until the
@@ -55,12 +56,20 @@ export function useHousehold() {
   return state;
 }
 
-export const joinHousehold = () => set({ joined: true });
-export const leaveHousehold = () => set({ joined: false });
+export const joinHousehold = () => {
+  set({ joined: true });
+  showSnackbar('You joined your household');
+};
+export const leaveHousehold = () => {
+  set({ joined: false });
+  showSnackbar('You left your household');
+};
 
 // ---- expenses
-export const addExpense = ({ title, amount, paidBy, split }) =>
+export const addExpense = ({ title, amount, paidBy, split }) => {
   set({ expenses: [{ id: id(), title, amount, paidBy, split, date: 'Today' }, ...state.expenses] });
+  showSnackbar('Expense added');
+};
 
 // What each housemate owes you (positive) or you owe them (negative), after splitting equally.
 export function balances(expenses = state.expenses) {
@@ -74,23 +83,32 @@ export function balances(expenses = state.expenses) {
   return out;
 }
 // Paying someone back is an expense you paid, split only with them: it cancels the debt.
-export const settleUp = (otherId, amount) =>
+export const settleUp = (otherId, amount) => {
   set({ expenses: [{ id: id(), title: 'Settled up', amount, paidBy: amount > 0 ? otherId : ME, split: [amount > 0 ? ME : otherId], date: 'Today', settle: true }, ...state.expenses] });
+  showSnackbar('Marked as settled');
+};
 
 // ---- chores
 export const toggleChore = (cid) => set({ chores: state.chores.map((c) => (c.id === cid ? { ...c, done: !c.done } : c)) });
-export const addChore = ({ title, assignee, day }) => set({ chores: [...state.chores, { id: id(), title, assignee, day, done: false }] });
-export const rotateChores = () =>
+export const addChore = ({ title, assignee, day }) => {
+  set({ chores: [...state.chores, { id: id(), title, assignee, day, done: false }] });
+  showSnackbar('Chore added');
+};
+export const rotateChores = () => {
   set({
     chores: state.chores.map((c) => {
       const i = MEMBERS.findIndex((m) => m.id === c.assignee);
       return { ...c, assignee: MEMBERS[(i + 1) % MEMBERS.length].id, done: false };
     }),
   });
+  showSnackbar('Chores rotated to the next person');
+};
 
 // ---- maintenance
-export const addRequest = ({ title, category, priority, description }) =>
+export const addRequest = ({ title, category, priority, description }) => {
   set({ requests: [{ id: id(), title, category, priority, description, status: 'Open', reporterName: 'You', history: { Open: 'Just now' } }, ...state.requests] });
+  showSnackbar('Request sent to your homeowner');
+};
 export const setRequestStatus = (rid, status) =>
   set({
     requests: state.requests.map((r) => {

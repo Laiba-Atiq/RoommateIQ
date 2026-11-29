@@ -229,7 +229,7 @@ export function RoomCard({ room, onPress }) {
       disabled={!onPress}
       style={({ pressed }) => [styles.cardTap, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${room.title}, ${room.area}, ${room.rent.toLocaleString()} PKR a month${room.score != null ? `, ${room.score}% match` : ''}. Open room`}
+      accessibilityLabel={`${room.title}, ${room.area}, PKR ${room.rent.toLocaleString()} a month${room.score != null ? `, ${room.score}% match` : ''}. Open room`}
     >
       <View style={styles.tile}>
         {room.photo ? (
@@ -242,7 +242,7 @@ export function RoomCard({ room, onPress }) {
         <Text style={styles.title} numberOfLines={1}>{room.title}</Text>
         <Text style={styles.sub} numberOfLines={1}>{room.area}</Text>
         <Text style={styles.sub}>
-          <Text style={styles.strong}>{room.rent.toLocaleString()} PKR</Text> / month · {room.type}
+          <Text style={styles.strong}>PKR {room.rent.toLocaleString()}/mo</Text> · {room.type}
         </Text>
         {room.score != null && <MatchChip score={room.score} />}
       </View>

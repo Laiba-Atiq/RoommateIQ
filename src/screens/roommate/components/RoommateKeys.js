@@ -48,7 +48,7 @@ export default function RoommateKeys({ name, email, who, place, verification, qu
       tile: { icon: 'home-outline', label: 'You live here' },
       back: [
         { label: 'Owner', value: home.owner },
-        { label: 'Rent', value: `${home.rent.toLocaleString()} PKR / month` },
+        { label: 'Rent', value: `PKR ${home.rent.toLocaleString()}/mo` },
         { label: 'Move-in', value: home.availableFrom },
       ],
     } : {

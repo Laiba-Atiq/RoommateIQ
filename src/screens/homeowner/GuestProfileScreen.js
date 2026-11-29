@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../constants/colors';
-import ScreenHeader from '../../components/ScreenHeader';
+import { BackBar } from '../roommate/components/Cards';
 import { Avatar, EmptyState, Rating, SectionHeader, Stars, cardStyle } from './components/HomeParts';
 import { guestById, guestRating } from './data/mockData';
 import { useHomeownerStore } from './HomeownerStore';
@@ -24,7 +24,7 @@ export default function GuestProfileScreen({ navigation, route }) {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.content}>
-          <ScreenHeader title="Guest" onBack={() => navigation.goBack()} />
+          <BackBar onBack={() => navigation.goBack()} />
           <EmptyState icon="person-outline" title="Profile not found" />
         </View>
       </SafeAreaView>
@@ -38,7 +38,7 @@ export default function GuestProfileScreen({ navigation, route }) {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title="Guest profile" onBack={() => navigation.goBack()} />
+        <BackBar onBack={() => navigation.goBack()} />
 
         {/* Identity */}
         <View style={styles.identity}>

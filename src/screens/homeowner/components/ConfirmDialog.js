@@ -4,21 +4,36 @@ import COLORS from '../../../constants/colors';
 
 // Confirmation pop-up for risky actions (e.g. deleting a room).
 // Cancel is the safe, easy-to-hit option; the destructive one is clearly labelled.
-export default function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm, onCancel, icon = 'trash-outline' }) {
+// tone 'danger' = red confirm button (deleting, logging out); 'neutral' = burgundy.
+// hideCancel gives a single OK button for plain messages.
+export default function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel, icon = 'trash-outline', tone = 'danger', hideCancel = false }) {
+  const danger = tone === 'danger';
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel}>
         <Pressable style={styles.box} onPress={() => {}}>
-          <View style={styles.icon}>
-            <Ionicons name={icon} size={26} color={COLORS.vermilion} />
+          <View style={[styles.icon, !danger && styles.iconNeutral]}>
+            <Ionicons name={icon} size={26} color={danger ? COLORS.vermilion : COLORS.deepBurgundy} />
           </View>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
           <View style={styles.buttons}>
-            <Pressable onPress={onCancel} style={({ pressed }) => [styles.btn, styles.cancel, pressed && styles.pressed]}>
-              <Text style={styles.cancelText}>Cancel</Text>
-            </Pressable>
-            <Pressable onPress={onConfirm} style={({ pressed }) => [styles.btn, styles.danger, pressed && styles.pressed]}>
+            {!hideCancel && (
+              <Pressable
+                onPress={onCancel}
+                accessibilityRole="button"
+                accessibilityLabel={cancelLabel}
+                style={({ pressed }) => [styles.btn, styles.cancel, pressed && styles.pressed]}
+              >
+                <Text style={styles.cancelText}>{cancelLabel}</Text>
+              </Pressable>
+            )}
+            <Pressable
+              onPress={onConfirm}
+              accessibilityRole="button"
+              accessibilityLabel={confirmLabel}
+              style={({ pressed }) => [styles.btn, danger ? styles.danger : styles.neutral, pressed && styles.pressed]}
+            >
               <Text style={styles.dangerText}>{confirmLabel}</Text>
             </Pressable>
           </View>
@@ -53,6 +68,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 12,
   },
+  iconNeutral: { backgroundColor: COLORS.ashGrey },
+  neutral: { backgroundColor: COLORS.deepBurgundy },
   title: { fontSize: 18, fontWeight: '700', color: COLORS.charcoal, textAlign: 'center' },
   message: {
     fontSize: 14,

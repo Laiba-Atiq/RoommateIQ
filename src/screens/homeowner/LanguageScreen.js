@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../constants/colors';
 import ScreenHeader from '../../components/ScreenHeader';
-import { useHomeownerStore } from './HomeownerStore';
+import { useAccount } from '../../services/accountStore';
 import { cardStyle } from './components/HomeParts';
 
 const LANGUAGES = [
@@ -14,7 +14,7 @@ const LANGUAGES = [
 
 // Pick one language. The choice saves straight away.
 export default function LanguageScreen({ navigation }) {
-  const { settings, updateSetting } = useHomeownerStore();
+  const { settings, updateSetting } = useAccount();
 
   return (
     <SafeAreaView style={styles.safe}>

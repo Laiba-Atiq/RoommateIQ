@@ -95,6 +95,8 @@ export default function ChoresScreen({ navigation }) {
               title: 'Rotate the chores?',
               message: 'Everyone moves to the next chore and this week\'s ticks are cleared.',
               confirmText: 'Rotate',
+              tone: 'neutral',
+              icon: 'rotate-right',
               cancelText: 'Keep as is',
               onConfirm: rotateChores,
             })

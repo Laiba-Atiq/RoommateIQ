@@ -7,15 +7,22 @@ import COLORS from '../../constants/colors';
 import ScreenHeader from '../../components/ScreenHeader';
 import TextField from '../../components/TextField';
 import AuthButton from '../../components/AuthButton';
-import { useHomeownerStore } from './HomeownerStore';
+import { useAccount } from '../../services/accountStore';
+import OptionChips from '../../components/OptionChips';
+import { ageError } from '../../utils/validation';
+import { showSnackbar } from '../../utils/feedback';
 import ConfirmDialog from './components/ConfirmDialog';
 import { Avatar } from './components/HomeParts';
 
-const FIELDS = ['name', 'phone', 'city', 'about'];
+const OWNER_FIELDS = ['name', 'phone', 'city', 'about'];
+const SEEKER_FIELDS = ['name', 'phone', 'city', 'about', 'age', 'gender'];
+const GENDERS = ['Female', 'Male', 'Prefer not to say'];
 
-// Edit the public profile tenants see. Leaving with unsaved changes asks first.
+// Edit the public profile others see (tenants see an owner's, owners and roommates see a seeker's).
+// Leaving with unsaved changes asks first.
 export default function EditProfileScreen({ navigation }) {
-  const { profile, updateProfile } = useHomeownerStore();
+  const { profile, updateProfile, isOwner } = useAccount();
+  const FIELDS = isOwner ? OWNER_FIELDS : SEEKER_FIELDS;
   const [form, setForm] = useState(() => Object.fromEntries(FIELDS.map((k) => [k, profile[k] ?? ''])));
   const [errors, setErrors] = useState({});
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -32,9 +39,11 @@ export default function EditProfileScreen({ navigation }) {
     if (form.phone.trim() && !(digits.length === 11 && digits.startsWith('03'))) {
       e.phone = 'Use an 11-digit mobile number, e.g. 0300 1234567';
     }
+    if (!isOwner && ageError(form.age)) e.age = ageError(form.age);
     setErrors(e);
     if (Object.keys(e).length) return;
     updateProfile({ ...form, name: form.name.trim(), city: form.city.trim(), about: form.about.trim() });
+    showSnackbar('Profile saved');
     navigation.goBack();
   };
 
@@ -42,7 +51,7 @@ export default function EditProfileScreen({ navigation }) {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ScreenHeader title="Edit profile" subtitle="Tenants see your name, city and about" onBack={back} />
+          <ScreenHeader title="Edit profile" subtitle={isOwner ? 'Tenants see your name, city and about' : 'Owners and roommates see your name, age and about'} onBack={back} />
 
           <View style={styles.avatarRow}>
             <Avatar name={form.name.trim() || profile.name} size={72} />
@@ -72,7 +81,22 @@ export default function EditProfileScreen({ navigation }) {
               error={errors.phone}
             />
             <TextField label="City" icon="location-outline" placeholder="e.g. Lahore" value={form.city} onChangeText={set('city')} />
-            <TextField label="About you" placeholder="A line tenants will see on your profile" value={form.about} onChangeText={set('about')} />
+            {!isOwner && (
+              <>
+                <TextField
+                  label="Age"
+                  icon="calendar-outline"
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  placeholder="e.g. 24"
+                  value={form.age}
+                  onChangeText={(v) => set('age')(v.replace(/\D/g, ''))}
+                  error={errors.age}
+                />
+                <OptionChips label="Gender" options={GENDERS} value={form.gender} onChange={set('gender')} />
+              </>
+            )}
+            <TextField label="About you" placeholder={isOwner ? 'A line tenants will see on your profile' : 'A line others will see on your profile'} value={form.about} onChangeText={set('about')} />
           </View>
 
           <AuthButton title="Save changes" variant="primary" onPress={onSave} />

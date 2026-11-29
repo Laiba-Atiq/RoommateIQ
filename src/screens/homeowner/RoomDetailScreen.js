@@ -1,9 +1,9 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../constants/colors';
-import ScreenHeader from '../../components/ScreenHeader';
+import { BackBar } from '../roommate/components/Cards';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import FuseButton from './components/FuseButton';
@@ -32,7 +32,7 @@ export default function RoomDetailScreen({ navigation, route }) {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.content}>
-          <ScreenHeader title="Room" onBack={() => navigation.goBack()} />
+          <BackBar onBack={() => navigation.goBack()} />
           <EmptyState icon="bed-outline" title="This room is no longer listed" />
         </View>
       </SafeAreaView>
@@ -53,13 +53,21 @@ export default function RoomDetailScreen({ navigation, route }) {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title={room.name} onBack={() => navigation.goBack()} />
+        <BackBar onBack={() => navigation.goBack()} />
 
         <View ref={target.ref} onLayout={target.onLayout} collapsable={false} style={target.style}>
           <RoomPhoto room={room} style={styles.image} iconSize={56}>
             {!room.photo && <Text style={styles.imageNote}>No photo yet</Text>}
           </RoomPhoto>
         </View>
+        {room.photos?.length > 1 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.gallery} style={styles.galleryScroll}>
+            {room.photos.map((uri, i) => (
+              <Image key={`${uri}-${i}`} source={{ uri }} style={styles.galleryImg} accessibilityLabel={`Room photo ${i + 1} of ${room.photos.length}`} />
+            ))}
+          </ScrollView>
+        )}
+        <Text style={styles.pageTitle} accessibilityRole="header">{room.name}</Text>
 
         {/* Verification: is this room visible to roommates? */}
         <VerificationCard
@@ -72,7 +80,7 @@ export default function RoomDetailScreen({ navigation, route }) {
           <View style={styles.factsTop}>
             <Text style={styles.rent}>
               {formatPKR(room.rent)}
-              <Text style={styles.perMonth}> / month</Text>
+              <Text style={styles.perMonth}>/mo</Text>
             </Text>
             {/* Availability only matters once roommates can see the room */}
             {room.verification?.status === 'Verified' && <StatusChip room={room} />}
@@ -247,6 +255,10 @@ const styles = StyleSheet.create({
   facts: { marginTop: 16 },
   factsTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rent: { fontSize: 24, fontWeight: '700', color: COLORS.deepBurgundy },
+  galleryScroll: { marginTop: 10 },
+  gallery: { gap: 8 },
+  galleryImg: { width: 72, height: 72, borderRadius: 12, backgroundColor: COLORS.ashGrey },
+  pageTitle: { fontSize: 26, lineHeight: 32, fontWeight: '700', color: COLORS.charcoal, marginTop: 14 },
   perMonth: { fontSize: 14, fontWeight: '400', color: COLORS.charcoal },
   meta: { fontSize: 14, color: COLORS.charcoal, opacity: 0.75 },
   link: { fontSize: 14, fontWeight: '600', color: COLORS.deepBurgundy, marginLeft: 6 },

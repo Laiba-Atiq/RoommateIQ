@@ -8,6 +8,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import TextField from '../../components/TextField';
 import OptionChips from '../../components/OptionChips';
 import AuthButton from '../../components/AuthButton';
+import PhotoPicker from '../../components/PhotoPicker';
 import { useHomeownerStore } from './HomeownerStore';
 import MultiChips from './components/MultiChips';
 import AvailabilityField, { formatAvailability, todayKey } from './components/AvailabilityField';
@@ -27,6 +28,7 @@ export default function AddRoomScreen({ navigation }) {
     amenities: ['Wi-Fi'],
     description: '',
     rules: '',
+    photos: [],
   });
   const [errors, setErrors] = useState({});
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
@@ -37,6 +39,7 @@ export default function AddRoomScreen({ navigation }) {
     if (!form.area.trim()) e.area = 'Enter the area and city';
     const rent = Number(form.rent.replace(/,/g, ''));
     if (!rent || rent <= 0) e.rent = 'Enter the monthly rent in PKR, e.g. 25000';
+    if (!form.photos.length) e.photos = 'Add at least one photo of the room so roommates can see it';
     return e;
   };
 
@@ -45,10 +48,12 @@ export default function AddRoomScreen({ navigation }) {
     setErrors(e);
     if (Object.keys(e).length) return;
 
-    const { availability, ...fields } = form;
+    const { availability, photos, ...fields } = form;
     const room = addRoom({
       ...fields,
       availability,
+      photos: photos.map((p) => p.uri),
+      photo: { uri: photos[0].uri }, // the first photo is the cover
       availableFrom: formatAvailability(availability),
       name: form.name.trim(),
       area: form.area.trim(),
@@ -123,6 +128,19 @@ export default function AddRoomScreen({ navigation }) {
               label="Available from"
               value={form.availability}
               onChange={set('availability')}
+            />
+          </View>
+
+          <Text style={styles.section}>Photos</Text>
+          <View style={styles.group}>
+            <PhotoPicker
+              label="Room photos *"
+              hint="Roommates see these. The first one is the cover, so make it your best."
+              photos={form.photos}
+              onChange={set('photos')}
+              max={6}
+              coverNote
+              error={errors.photos}
             />
           </View>
 

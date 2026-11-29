@@ -11,7 +11,7 @@ import { TabHeader } from '../screens/roommate/components/Cards';
 // The Messages tab, the same for room seekers and homeowners (consistency).
 //
 // Categories: Unread narrows the list; the kind chips (e.g. Owners, Roommates or
-// Tenants, Inquiries) add up. Nothing selected = every chat.
+// Tenants) add up. Nothing selected = every chat.
 //
 // Search: a magnifying glass in the header. Tap it and it grows into a search bar
 // across the header (the title fades out), with the keyboard up; the X clears the
@@ -125,7 +125,7 @@ export default function ChatList({ items, kinds, filters, onFiltersChange, query
             <Pressable
               onPress={c.onPress}
               accessibilityRole="button"
-              accessibilityLabel={`${c.name}, ${c.tag}${unread ? `, ${c.unread} unread` : ''}. ${c.last}. ${c.time}`}
+              accessibilityLabel={`${c.name}${c.tag ? `, ${c.tag}` : ''}${unread ? `, ${c.unread} unread` : ''}. ${c.last}. ${c.time}`}
               style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             >
               <View style={styles.avatar}>
@@ -135,9 +135,11 @@ export default function ChatList({ items, kinds, filters, onFiltersChange, query
               <View style={styles.flex}>
                 <View style={styles.nameRow}>
                   <Text style={[styles.name, unread && styles.bold]} numberOfLines={1}>{c.name}</Text>
-                  <View style={styles.tag}>
-                    <Text style={styles.tagText}>{c.tag}</Text>
-                  </View>
+                  {c.tag ? (
+                    <View style={styles.tag}>
+                      <Text style={styles.tagText}>{c.tag}</Text>
+                    </View>
+                  ) : null}
                 </View>
                 <Text style={[styles.last, unread && styles.bold]} numberOfLines={1}>
                   {c.mine ? 'You: ' : ''}{c.last}

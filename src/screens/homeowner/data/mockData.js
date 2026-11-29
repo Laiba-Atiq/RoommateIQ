@@ -293,6 +293,13 @@ export const VERIFICATION_DOCS = [
     hint: 'Electricity, gas or water bill from the last 3 months showing this address.',
     icon: 'receipt-outline',
   },
+  {
+    key: 'property',
+    title: 'Property photos',
+    hint: 'At least 2 photos: the building from outside and the room from inside. Only our team sees these.',
+    icon: 'camera-outline',
+    photos: true,
+  },
 ];
 
 export const isListed = (room) => room.verification?.status === 'Verified';
@@ -393,21 +400,10 @@ export const initialRequests = [
 ];
 
 // ---------- Conversations (initial state for the store) ----------
-// kind: 'inquiry' = someone interested in a room, 'tenant' = current/past tenant.
+// Chats are with current or past tenants.
 // guestId links to a public profile when the person has one.
 // from: 'me' (homeowner) or 'them'.
 export const initialConversations = [
-  {
-    id: 'c1',
-    name: 'Usman Tariq',
-    kind: 'inquiry',
-    roomId: 'r3',
-    unread: 2,
-    messages: [
-      { id: 'c1m1', from: 'them', text: 'Assalam o Alaikum! Is the Faisal Town Studio still available?', time: '10:02 am' },
-      { id: 'c1m2', from: 'them', text: 'Also, is electricity included in the rent?', time: '10:03 am' },
-    ],
-  },
   {
     id: 'c2',
     name: 'Ayesha Khan',
@@ -419,26 +415,6 @@ export const initialConversations = [
       { id: 'c2m1', from: 'me', text: 'Hi Ayesha, just checking everything is fine with the room.', time: 'Yesterday' },
       { id: 'c2m2', from: 'them', text: 'All good, thank you! Only the kitchen tap is leaking again.', time: 'Yesterday' },
       { id: 'c2m3', from: 'them', text: "I've added a maintenance request for it.", time: '9:41 am' },
-    ],
-  },
-  {
-    id: 'c3',
-    name: 'Bilal Ahmed',
-    kind: 'inquiry',
-    roomId: 'r3',
-    unread: 1,
-    messages: [
-      { id: 'c3m1', from: 'them', text: 'Hi, can I visit the studio this weekend?', time: 'Yesterday' },
-    ],
-  },
-  {
-    id: 'c4',
-    name: 'Zainab Ali',
-    kind: 'inquiry',
-    roomId: 'r3',
-    unread: 1,
-    messages: [
-      { id: 'c4m1', from: 'them', text: 'Hello! Is the studio suitable for a female student? How far is it from FAST?', time: 'Mon' },
     ],
   },
   {
@@ -459,7 +435,6 @@ export const initialConversations = [
 
 // Ready-made replies shown in a chat, so common answers take one tap
 export const QUICK_REPLIES = {
-  inquiry: ['Yes, it is still available.', 'Would you like to visit this week?', 'Rent includes Wi-Fi and utilities.'],
   tenant: ['Thanks for letting me know!', "I'll get it fixed soon.", 'Received, thank you!'],
 };
 
@@ -488,10 +463,10 @@ export const initialNotifications = [
     id: 'n2',
     icon: 'chatbubble-outline',
     title: 'New message',
-    text: 'Usman asked about the Faisal Town Studio.',
+    text: 'Ayesha sent you a message about the kitchen.',
     when: '1 hour ago',
     unread: true,
-    target: { screen: 'Chat', params: { conversationId: 'c1' } },
+    target: { screen: 'Chat', params: { conversationId: 'c2' } },
   },
   {
     id: 'n3',

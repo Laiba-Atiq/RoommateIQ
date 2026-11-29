@@ -16,7 +16,7 @@ export default function Snackbar({ visible, message, actionLabel, onAction, onHi
     <View style={[styles.bar, { bottom }]} accessibilityLiveRegion="polite">
       <Text style={styles.text}>{message}</Text>
       {actionLabel && (
-        <Pressable onPress={onAction} hitSlop={10}>
+        <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button" accessibilityLabel={actionLabel} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={styles.action}>{actionLabel}</Text>
         </Pressable>
       )}

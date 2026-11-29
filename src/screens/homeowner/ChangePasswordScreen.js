@@ -7,13 +7,12 @@ import COLORS from '../../constants/colors';
 import ScreenHeader from '../../components/ScreenHeader';
 import TextField from '../../components/TextField';
 import AuthButton from '../../components/AuthButton';
-import Snackbar from './components/Snackbar';
+import { showSnackbar } from '../../utils/feedback';
 
 // Mock only: checks the form and confirms, nothing is sent anywhere yet.
 export default function ChangePasswordScreen({ navigation }) {
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [errors, setErrors] = useState({});
-  const [done, setDone] = useState(false);
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
 
   const longEnough = form.next.length >= 8;
@@ -28,7 +27,8 @@ export default function ChangePasswordScreen({ navigation }) {
     setErrors(e);
     if (Object.keys(e).length) return;
     setForm({ current: '', next: '', confirm: '' });
-    setDone(true);
+    showSnackbar('Password updated');
+    navigation.goBack();
   };
 
   return (
@@ -54,7 +54,6 @@ export default function ChangePasswordScreen({ navigation }) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Snackbar visible={done} message="Password updated" onHide={() => setDone(false)} duration={3000} />
     </SafeAreaView>
   );
 }

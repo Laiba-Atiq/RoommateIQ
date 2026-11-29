@@ -11,6 +11,10 @@ import RoommateAccountScreen from '../screens/roommate/RoommateAccountScreen';
 import { profileTabListeners, withProfileLoading } from '../components/ProfileLoading';
 import NotificationsScreen from '../screens/roommate/NotificationsScreen';
 import FavouritesScreen from '../screens/roommate/FavouritesScreen';
+import SettingsScreen from '../screens/homeowner/SettingsScreen';
+import LanguageScreen from '../screens/homeowner/LanguageScreen';
+import EditProfileScreen from '../screens/homeowner/EditProfileScreen';
+import ChangePasswordScreen from '../screens/homeowner/ChangePasswordScreen';
 import HelpScreen from '../screens/homeowner/HelpScreen';
 import InfoScreen from '../screens/homeowner/InfoScreen';
 import ExpensesScreen from '../screens/roommate/ExpensesScreen';
@@ -62,6 +66,10 @@ export default function RoommateNavigator() {
         <Stack.Screen name="SeekerRoomDetail" component={SeekerRoomDetailScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="PersonProfile" component={PersonProfileScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="SeekerChat" component={SeekerChatScreen} />
+        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="Language" component={LanguageScreen} />
+        <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
         <Stack.Screen name="Help" component={HelpScreen} />
         <Stack.Screen name="Info" component={InfoScreen} />
         <Stack.Screen name="Expenses" component={ExpensesScreen} />

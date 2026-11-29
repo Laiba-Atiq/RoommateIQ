@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -8,12 +8,12 @@ import { logout } from '../../services/auth';
 import { navigationRef, resetTo } from '../../navigation/navigationRef';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
-import HomeownerHeader from './components/HomeownerHeader';
 import ConfirmDialog from './components/ConfirmDialog';
 import { MenuRow, MenuSection } from './components/AccountParts';
 import KeysSection from './components/KeysSection';
 import BasicInfo from '../../components/BasicInfo';
 import { Avatar, StatCard, cardStyle } from './components/HomeParts';
+import { TabHeader, VerifiedChip } from '../roommate/components/Cards';
 import { average, reviews, summary } from './data/mockData';
 
 // Account tab: your profile, hosting tools, settings, help, and log out.
@@ -41,7 +41,7 @@ export default function HomeownerAccountScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <HomeownerHeader title="Account" />
+      <TabHeader title="Account" />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Profile card */}
@@ -63,12 +63,7 @@ export default function HomeownerAccountScreen({ navigation }) {
               <View style={styles.role}>
                 <Text style={styles.roleText}>Homeowner</Text>
               </View>
-              {profile.verified.length > 0 && (
-                <View style={styles.verified}>
-                  <Ionicons name="shield-checkmark" size={13} color={COLORS.success} />
-                  <Text style={styles.verifiedText}>Verified</Text>
-                </View>
-              )}
+              {profile.verified.length > 0 && <VerifiedChip />}
             </View>
           </View>
           <View style={styles.edit}>
@@ -108,6 +103,7 @@ export default function HomeownerAccountScreen({ navigation }) {
 
         <MenuSection title="Support">
           <MenuRow icon="help-circle-outline" label="Help centre" onPress={() => go('Help')} />
+          <MenuRow icon="mail-outline" label="Contact us" onPress={() => Linking.openURL('mailto:support@roommateiq.app')} />
           <MenuRow icon="document-text-outline" label="Terms & privacy" onPress={() => go('Info', { page: 'terms' })} last />
         </MenuSection>
 

@@ -7,6 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import COLORS from '../../constants/colors';
 import ScreenHeader from '../../components/ScreenHeader';
 import AuthButton from '../../components/AuthButton';
+import PhotoPicker from '../../components/PhotoPicker';
 import { useHomeownerStore } from './HomeownerStore';
 import Snackbar from './components/Snackbar';
 import { EmptyState, cardStyle } from './components/HomeParts';
@@ -38,7 +39,9 @@ export default function RoomVerificationScreen({ navigation, route }) {
 
   const v = room.verification ?? { status: 'Not submitted', docs: {}, rejected: {} };
   const locked = v.status === 'In review' || v.status === 'Verified';
-  const missing = VERIFICATION_DOCS.filter((d) => !v.docs[d.key] || v.rejected?.[d.key]);
+  // property photos need at least 2; every other item is one uploaded file
+  const isDone = (d) => (d.photos ? (v.docs[d.key]?.photos?.length ?? 0) >= 2 : !!v.docs[d.key]);
+  const missing = VERIFICATION_DOCS.filter((d) => !isDone(d) || v.rejected?.[d.key]);
   const uploaded = VERIFICATION_DOCS.length - missing.length;
 
   const pick = async (useCamera) => {
@@ -87,7 +90,7 @@ export default function RoomVerificationScreen({ navigation, route }) {
             <VerificationBadge status={v.status} />
             {!locked && (
               <Text style={styles.count}>
-                {uploaded} of {VERIFICATION_DOCS.length} documents
+                {uploaded} of {VERIFICATION_DOCS.length} items
               </Text>
             )}
           </View>
@@ -99,9 +102,34 @@ export default function RoomVerificationScreen({ navigation, route }) {
         </View>
 
         {/* Documents */}
-        <Text style={styles.section}>Original documents</Text>
+        <Text style={styles.section}>Documents and photos</Text>
         <View style={styles.docs}>
-          {VERIFICATION_DOCS.map((d) => (
+          {VERIFICATION_DOCS.map((d) =>
+            d.photos ? (
+              (!locked || (v.docs[d.key]?.photos?.length ?? 0) > 0) && (
+                <View key={d.key} style={styles.doc}>
+                  <View style={styles.docTop}>
+                    <View style={[styles.docIcon, isDone(d) && styles.docIconDone]}>
+                      <Ionicons name={isDone(d) ? 'checkmark' : d.icon} size={20} color={COLORS.deepBurgundy} />
+                    </View>
+                    <View style={styles.flex}>
+                      <Text style={styles.docTitle}>{d.title}</Text>
+                      <Text style={styles.docHint}>{d.hint}</Text>
+                    </View>
+                  </View>
+                  <PhotoPicker
+                    photos={v.docs[d.key]?.photos ?? []}
+                    max={8}
+                    readOnly={locked}
+                    onChange={(list) =>
+                      list.length
+                        ? uploadDocument(room.id, d.key, { name: `${list.length} photos`, photos: list })
+                        : removeDocument(room.id, d.key)
+                    }
+                  />
+                </View>
+              )
+            ) : (
             <DocCard
               key={d.key}
               doc={d}
@@ -112,14 +140,15 @@ export default function RoomVerificationScreen({ navigation, route }) {
               onUpload={() => setPicking(d.key)}
               onRemove={() => removeDocument(room.id, d.key)}
             />
-          ))}
+            )
+          )}
         </View>
 
         <View style={styles.privacy}>
           <Ionicons name="lock-closed-outline" size={18} color={COLORS.deepBurgundy} />
           <Text style={styles.privacyText}>
-            Only the RoommateIQ verification team sees these documents. Tenants never do. They are used only to check
-            that the room is really yours to rent.
+            Only the RoommateIQ verification team sees these documents and property photos. Roommates never do. They are
+            used only to check that the room is really yours to rent.
           </Text>
         </View>
 

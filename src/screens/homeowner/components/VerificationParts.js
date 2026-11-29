@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../../constants/colors';
+import { InfoChip, VerifiedChip } from '../../roommate/components/Cards';
 
 // How each verification status looks. Like other statuses in the app it is an
 // outlined word + icon (never colour alone), so it doesn't get mixed up with the
@@ -12,17 +13,11 @@ export const VERIFICATION_LOOK = {
   'Not submitted': { label: 'Not verified', icon: 'shield-outline', color: COLORS.vermilion },
 };
 
-export function VerificationBadge({ status = 'Not submitted', style }) {
+// The same chips as every card in the app: green Verified chip, cyan chip (icon + words) for the rest.
+export function VerificationBadge({ status = 'Not submitted' }) {
+  if (status === 'Verified') return <VerifiedChip />;
   const look = VERIFICATION_LOOK[status] ?? VERIFICATION_LOOK['Not submitted'];
-  return (
-    <View
-      style={[styles.badge, { borderColor: look.color }, style]}
-      accessibilityLabel={`Verification: ${look.label}`}
-    >
-      <Ionicons name={look.icon} size={12} color={look.color} />
-      <Text style={[styles.text, { color: look.color }]}>{look.label}</Text>
-    </View>
-  );
+  return <InfoChip icon={look.icon} text={look.label} />;
 }
 
 // One-line explanation of what each status means for the listing

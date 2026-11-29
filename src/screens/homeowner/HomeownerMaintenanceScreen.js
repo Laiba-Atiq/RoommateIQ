@@ -6,7 +6,7 @@ import COLORS from '../../constants/colors';
 import OptionChips from '../../components/OptionChips';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
-import HomeownerHeader from './components/HomeownerHeader';
+import { TabHeader } from '../roommate/components/Cards';
 import { EmptyState } from './components/HomeParts';
 import { RequestCard } from './components/MaintenanceParts';
 import { PRIORITY_ORDER } from './data/mockData';
@@ -22,7 +22,7 @@ const EMPTY = {
 // Maintenance tab: one list of the requests tenants have reported, with Active / Resolved / All filters,
 // most urgent first.
 export default function HomeownerMaintenanceScreen({ navigation }) {
-  const { requests, activeRequestsCount, roomById } = useHomeownerStore();
+  const { requests, roomById } = useHomeownerStore();
   const [filter, setFilter] = useState('Active');
 
   const active = requests.filter((r) => r.status !== 'Resolved');
@@ -44,10 +44,7 @@ export default function HomeownerMaintenanceScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <HomeownerHeader
-        title="Maintenance"
-        subtitle={activeRequestsCount ? `${activeRequestsCount} active request${activeRequestsCount > 1 ? 's' : ''}` : 'All caught up'}
-      />
+      <TabHeader title="Maintenance" />
 
       <FlatList
         data={shown}

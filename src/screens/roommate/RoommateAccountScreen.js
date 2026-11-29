@@ -9,11 +9,12 @@ import { clearSeekerProfile, getSeekerProfile } from '../../services/seekerProfi
 import { useFavorites } from '../../services/favorites';
 import { useRoommateStore } from './RoommateStore';
 import { MY_REVIEWS, averageRating, roomById } from './data/mock';
-import { TabHeader } from './components/Cards';
+import { InfoChip, TabHeader } from './components/Cards';
 import RoommateKeys from './components/RoommateKeys';
 import BasicInfo from '../../components/BasicInfo';
 import ConfirmDialog from '../homeowner/components/ConfirmDialog';
 import { MenuRow, MenuSection } from '../homeowner/components/AccountParts';
+import { useAccount } from '../../services/accountStore';
 import { Avatar, StatCard, cardStyle } from '../homeowner/components/HomeParts';
 
 // Account: laid out exactly like the homeowner Account (consistency): profile card,
@@ -25,13 +26,14 @@ import { Avatar, StatCard, cardStyle } from '../homeowner/components/HomeParts';
 //  - Rows are 56 pt tall with an icon and words; counts sit on the right.
 export default function RoommateAccountScreen({ navigation }) {
   const user = getCurrentUser();
+  const { profile: me, settings } = useAccount();
   const { homeRoomId, bookings, conversations } = useRoommateStore();
   const homeRoom = homeRoomId ? roomById(homeRoomId) : null;
   const profile = getSeekerProfile();
   const { ids } = useFavorites();
   const [confirmLogout, setConfirmLogout] = useState(false);
 
-  const name = user?.name ?? 'You';
+  const name = me.name || user?.name || 'You';
   const who = { student: 'Student', working: 'Working professional' }[profile?.category] ?? profile?.otherText ?? 'Room seeker';
   const pending = profile?.verification === 'pending';
   const bookingCount = Object.keys(bookings).length;
@@ -57,27 +59,33 @@ export default function RoommateAccountScreen({ navigation }) {
       <TabHeader title="Account" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Profile card */}
-        <View style={styles.profile} accessible accessibilityLabel={`${name}, ${user?.email ?? ''}, ${who}`}>
+        <Pressable
+          onPress={() => go('EditProfile')}
+          style={({ pressed }) => [styles.profile, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel={`${name}, ${me.email}, ${who}. Edit profile`}
+        >
           <Avatar name={name} size={60} />
           <View style={styles.flex}>
             <Text style={styles.name} numberOfLines={1}>{name}</Text>
-            <Text style={styles.email} numberOfLines={1}>{user?.email}</Text>
+            <Text style={styles.email} numberOfLines={1}>{me.email}</Text>
             <View style={styles.badges}>
               <View style={styles.role}>
                 <Text style={styles.roleText}>{who}</Text>
               </View>
-              <View style={styles.verified}>
-                <Ionicons name={pending ? 'time-outline' : 'shield-outline'} size={13} color={COLORS.deepBurgundy} />
-                <Text style={styles.verifiedText}>{pending ? 'Pending' : 'Not verified'}</Text>
-              </View>
+              <InfoChip icon={pending ? 'time-outline' : 'shield-outline'} text={pending ? 'Pending' : 'Not verified'} />
             </View>
           </View>
-        </View>
+          <View style={styles.edit}>
+            <Ionicons name="create-outline" size={18} color={COLORS.deepBurgundy} />
+            <Text style={styles.editText}>Edit</Text>
+          </View>
+        </Pressable>
 
         <BasicInfo
-          age={user?.age}
-          gender={user?.gender}
-          city={user?.city ?? profile?.place}
+          age={me.age}
+          gender={me.gender}
+          city={me.city || profile?.place}
           rating={averageRating(MY_REVIEWS)}
           reviewCount={MY_REVIEWS.length}
         />
@@ -85,7 +93,7 @@ export default function RoommateAccountScreen({ navigation }) {
         {/* Roommate ID + room key (tilts with the phone) */}
         <RoommateKeys
           name={name}
-          email={user?.email}
+          email={me.email}
           who={who}
           place={profile?.place}
           verification={profile?.verification}
@@ -114,13 +122,10 @@ export default function RoommateAccountScreen({ navigation }) {
         </MenuSection>
 
         <MenuSection title="Preferences">
+          <MenuRow icon="swap-horizontal-outline" label="Switch to List a room" onPress={() => resetTo('HomeownerApp')} />
           <MenuRow icon="accessibility-outline" label="Accessibility" onPress={() => navigationRef.navigate('Accessibility')} />
-          <MenuRow
-            icon="swap-horizontal-outline"
-            label="Switch to List a room"
-            onPress={() => resetTo('HomeownerApp')}
-            last
-          />
+          <MenuRow icon="settings-outline" label="Settings" onPress={() => go('Settings')} />
+          <MenuRow icon="language-outline" label="Language" value={settings.language} onPress={() => go('Language')} last />
         </MenuSection>
 
         <MenuSection title="Support">
@@ -166,6 +171,8 @@ const styles = StyleSheet.create({
   badges: { flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' },
   role: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: COLORS.softCyan },
   roleText: { fontSize: 12, fontWeight: '700', color: COLORS.charcoal },
+  edit: { alignItems: 'center', gap: 2, paddingLeft: 8, minWidth: 44 },
+  editText: { fontSize: 12, fontWeight: '600', color: COLORS.deepBurgundy },
   verified: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1.5, borderColor: COLORS.deepBurgundy },
   verifiedText: { fontSize: 12, fontWeight: '700', color: COLORS.deepBurgundy },
 

@@ -16,7 +16,6 @@ import COLORS from '../../constants/colors';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import { Avatar } from './components/HomeParts';
-import { KindTag } from './components/ChatParts';
 import { QUICK_REPLIES, formatPKR, guestById } from './data/mockData';
 import SlingButton from './components/SlingButton';
 
@@ -78,10 +77,9 @@ export default function ChatScreen({ navigation, route }) {
               <Text style={styles.name} numberOfLines={1}>
                 {person.name}
               </Text>
-              <KindTag kind={person.kind} />
             </View>
             <Text style={styles.sub} numberOfLines={1}>
-              {person.guestId ? 'Tap to view profile' : 'Interested in your room'}
+              {person.guestId ? 'Tap to view profile' : 'Tenant'}
             </Text>
           </View>
           {person.guestId && <Ionicons name="chevron-forward" size={18} color={COLORS.charcoal} style={styles.faint} />}
