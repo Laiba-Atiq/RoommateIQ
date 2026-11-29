@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../constants/colors';
 import { logout } from '../../services/auth';
-import { resetTo } from '../../navigation/navigationRef';
+import { navigationRef, resetTo } from '../../navigation/navigationRef';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
 import HomeownerHeader from './components/HomeownerHeader';
@@ -101,6 +101,7 @@ export default function HomeownerAccountScreen({ navigation }) {
             label="Switch to Find a room"
             onPress={() => resetTo('RoommateApp')}
           />
+          <MenuRow icon="accessibility-outline" label="Accessibility" onPress={() => navigationRef.navigate('Accessibility')} />
           <MenuRow icon="settings-outline" label="Settings" onPress={() => go('Settings')} />
           <MenuRow icon="language-outline" label="Language" value={settings.language} onPress={() => go('Language')} last />
         </MenuSection>

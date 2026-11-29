@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View 
 import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../../constants/colors';
 import useReduceMotion from '../../../hooks/useReduceMotion';
+import haptic from '../../../a11y/haptics';
 
 // FuseButton (after React Bits' FuseButton, rebuilt for React Native).
 // Press it and the action happens; the button turns into "Undo" while a fuse
@@ -89,6 +90,7 @@ export default function FuseButton({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const arm = () => {
+    haptic.warning(); // it will happen unless you tap Undo
     committed.current = false;
     go('armed');
     if (commitOn === 'press') {
@@ -104,6 +106,7 @@ export default function FuseButton({
       if (!finished || phaseRef.current !== 'armed') return;
       if (cb.current.commitOn === 'fuseEnd' && !committed.current) {
         committed.current = true;
+        haptic.medium(); // done
         cb.current.onCommit?.('fuseEnd');
       }
       cb.current.onFuseEnd?.();
@@ -117,6 +120,7 @@ export default function FuseButton({
   };
 
   const undo = () => {
+    haptic.light();
     burn.stopAnimation();
     go('idle');
     showFace(0);

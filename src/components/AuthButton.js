@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../a11y/haptics';
 import COLORS from '../constants/colors';
 import useReduceMotion from '../hooks/useReduceMotion';
 import { DoorIcon, LockIcon } from './ButtonAnimations';
@@ -84,7 +84,6 @@ export default function AuthButton({
   const onPressIn = () => {
     setPressed(true);
     animateTo(1);
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   };
   const onPressOut = () => {
     setPressed(false);
@@ -112,7 +111,7 @@ export default function AuthButton({
       }, 600);
     });
     setTimeout(() => {
-      if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      haptic.medium();
       onPress?.();
     }, STORY_MS * GO_AT);
   };

@@ -114,6 +114,7 @@ export default function RoommateAccountScreen({ navigation }) {
         </MenuSection>
 
         <MenuSection title="Preferences">
+          <MenuRow icon="accessibility-outline" label="Accessibility" onPress={() => navigationRef.navigate('Accessibility')} />
           <MenuRow
             icon="swap-horizontal-outline"
             label="Switch to List a room"

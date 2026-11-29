@@ -23,6 +23,7 @@ import ChangePasswordScreen from '../screens/homeowner/ChangePasswordScreen';
 import EarningsScreen from '../screens/homeowner/EarningsScreen';
 import HelpScreen from '../screens/homeowner/HelpScreen';
 import InfoScreen from '../screens/homeowner/InfoScreen';
+import { pageLayout } from '../a11y/pageText';
 
 // Account shows a short loading moment when opened from its tab button.
 const AccountTab = withProfileLoading(HomeownerAccountScreen);
@@ -49,6 +50,7 @@ function HomeownerTabs() {
   const { activeRequestsCount, unreadChats } = useHomeownerStore();
   return (
     <Tab.Navigator
+      screenLayout={pageLayout}
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <GlassTabBar {...props} icons={TAB_ICONS} />}
     >
@@ -78,7 +80,7 @@ function HomeownerTabs() {
 export default function HomeownerNavigator() {
   return (
     <HomeownerStoreProvider>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+      <Stack.Navigator screenLayout={pageLayout} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         <Stack.Screen name="HomeownerTabs" component={HomeownerTabs} options={{ animation: 'fade' }} />
         <Stack.Screen name="Notifications" component={HomeownerNotificationsScreen} />
         <Stack.Screen name="Reviews" component={HomeownerReviewsScreen} />

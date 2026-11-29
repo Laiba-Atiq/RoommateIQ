@@ -14,7 +14,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../a11y/haptics';
 
 import COLORS from '../constants/colors';
 import AuthButton from '../components/AuthButton';
@@ -69,7 +69,7 @@ export default function WelcomeScreen({ navigation }) {
 
   const settle = (toValue) => {
     const next = toValue === 1;
-    if (next !== collapsed && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+    if (next !== collapsed) haptic.tap();
     setCollapsed(next);
     if (reduceMotion) {
       collapse.setValue(toValue);

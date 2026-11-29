@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import useReduceMotion from '../../../hooks/useReduceMotion';
 import COLORS from '../../../constants/colors';
 import { useFavorites } from '../../../services/favorites';
@@ -10,6 +9,7 @@ import { QUIZ } from '../../../constants/quiz';
 import PersonPhoto from '../../../components/PersonPhoto';
 import { Rating } from '../../homeowner/components/HomeParts';
 import LoadingPhoto from '../../../components/LoadingPhoto';
+import haptic from '../../../a11y/haptics';
 import { cardPhotoFor } from '../../../constants/peoplePhotos';
 
 // Shared pieces for the seeker screens.
@@ -78,7 +78,7 @@ export function HeartButton({ id, label, style, size = 24 }) {
   const on = has(id);
   const press = () => {
     if (!on) {
-      Haptics.selectionAsync?.().catch?.(() => {});
+      haptic.success(); // saved
       if (!reduce) {
         scale.setValue(0.7);
         Animated.spring(scale, { toValue: 1, friction: 3, tension: 160, useNativeDriver: true }).start();

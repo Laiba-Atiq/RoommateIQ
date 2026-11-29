@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Easing, PanResponder, StyleSheet, Text, Vi
 import { Ionicons } from '@expo/vector-icons';
 import COLORS from '../../../constants/colors';
 import useReduceMotion from '../../../hooks/useReduceMotion';
+import haptic from '../../../a11y/haptics';
 
 // PeekRating (after React Bits' PeekRating, rebuilt for React Native).
 // Touch the stars and slide: every star up to your finger lifts and lights,
@@ -88,6 +89,7 @@ export default function PeekRating({
     const next = clear && n === cur ? 0 : n;
     if (!ctl) setInner(next);
     change?.(next);
+    if (next > 0) haptic.success();
     if (next > 0 && !reduce && popScale > 1) {
       const g = grow[next - 1];
       g.setValue(1);

@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, useRef, useState } from 'react';
 import { Platform, View, useWindowDimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -14,7 +14,13 @@ import LegalScreen from './src/screens/LegalScreen';
 import RoleChoiceScreen from './src/screens/RoleChoiceScreen';
 import SeekerSetupScreen from './src/screens/SeekerSetupScreen';
 import HomeownerNavigator from './src/navigation/HomeownerNavigator';
+import { pageLayout } from './src/a11y/pageText';
 import RoommateNavigator from './src/navigation/RoommateNavigator';
+import AccessibilityScreen from './src/screens/AccessibilityScreen';
+import Zoom from './src/a11y/Zoom';
+import A11yDock from './src/a11y/A11yDock';
+import { useA11y } from './src/a11y/settings';
+import { noteRoute } from './src/a11y/voice';
 
 const Stack = createNativeStackNavigator();
 
@@ -24,26 +30,47 @@ const Stack = createNativeStackNavigator();
 //   Log in / Sign up -> RoleChoice: Find a room (RoommateApp) / List a room (HomeownerApp)
 //   homeowner@gmail.com -> HomeownerApp  (src/navigation/HomeownerNavigator.js, Saood branch)
 //   roommate@gmail.com  -> RoommateApp   (src/navigation/RoommateNavigator.js,  Laiba branch)
+//
+// Accessibility (both sides): the whole app sits inside <Zoom>, the floating
+// accessibility button (voice commands, zoom) shows once you're in either side,
+// and changing the colour-vision mode redraws every screen in the new colours
+// (the app is re-created at the same screen, so you stay where you were).
+const SIDE_ROUTES = ['HomeownerApp', 'RoommateApp'];
+
 function AppContent() {
+  const { colorMode } = useA11y();
+  const navState = useRef(undefined);
+  const [root, setRoot] = useState('Splash');
+  const onStateChange = (state) => {
+    navState.current = state;
+    const name = state?.routes?.[state.index]?.name;
+    noteRoute(name);
+    setRoot(name);
+  };
   return (
     <SafeAreaProvider>
-      <NavigationContainer ref={navigationRef}>
-        <Stack.Navigator
-          initialRouteName="Splash"
-          screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
-        >
-          <Stack.Screen name="Splash" component={SplashScreen} options={{ animation: 'fade' }} />
-          <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ animation: 'fade' }} />
-          <Stack.Screen name="EmailLogin" component={EmailLoginScreen} />
-          <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-          <Stack.Screen name="SignUp" component={SignUpScreen} />
-          <Stack.Screen name="Legal" component={LegalScreen} options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="RoleChoice" component={RoleChoiceScreen} options={{ animation: 'fade' }} />
-          <Stack.Screen name="SeekerSetup" component={SeekerSetupScreen} />
-          <Stack.Screen name="HomeownerApp" component={HomeownerNavigator} options={{ animation: 'fade' }} />
-          <Stack.Screen name="RoommateApp" component={RoommateNavigator} options={{ animation: 'fade' }} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <Zoom>
+        <NavigationContainer key={colorMode} ref={navigationRef} initialState={navState.current} onStateChange={onStateChange}>
+          <Stack.Navigator
+            screenLayout={pageLayout}
+            initialRouteName="Splash"
+            screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
+          >
+            <Stack.Screen name="Splash" component={SplashScreen} options={{ animation: 'fade' }} />
+            <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ animation: 'fade' }} />
+            <Stack.Screen name="EmailLogin" component={EmailLoginScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+            <Stack.Screen name="SignUp" component={SignUpScreen} />
+            <Stack.Screen name="Legal" component={LegalScreen} options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="RoleChoice" component={RoleChoiceScreen} options={{ animation: 'fade' }} />
+            <Stack.Screen name="SeekerSetup" component={SeekerSetupScreen} />
+            <Stack.Screen name="HomeownerApp" component={HomeownerNavigator} options={{ animation: 'fade' }} />
+            <Stack.Screen name="RoommateApp" component={RoommateNavigator} options={{ animation: 'fade' }} />
+            <Stack.Screen name="Accessibility" component={AccessibilityScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+        {SIDE_ROUTES.includes(root) && <A11yDock />}
+      </Zoom>
     </SafeAreaProvider>
   );
 }

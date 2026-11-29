@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import haptic from '../../../a11y/haptics';
 import COLORS from '../../../constants/colors';
 import useReduceMotion from '../../../hooks/useReduceMotion';
 
@@ -91,7 +91,7 @@ export default function SlingButton({
         if (isArmed !== grip.current.armed) {
           grip.current.armed = isArmed;
           setArmed(isArmed);
-          if (isArmed) Haptics.selectionAsync().catch(() => {});
+          if (isArmed) haptic.tap();
         }
       },
       onPanResponderRelease: () => {
@@ -112,11 +112,13 @@ export default function SlingButton({
             ]).start();
             fire(0, -1);
           }
+          haptic.success(); // sent
           live.current.onSend?.();
           return;
         }
         if (still) {
           // reduce motion: a pull counts as a press
+          haptic.success(); // sent
           live.current.onSend?.();
           return;
         }
@@ -131,6 +133,7 @@ export default function SlingButton({
         }).start();
         if (loaded) {
           fire(-x / len, -y / len); // particles fly the opposite way to the pull
+          haptic.success(); // sent
           live.current.onSend?.();
         }
       },
