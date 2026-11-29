@@ -4,8 +4,11 @@ import { BlurView } from 'expo-blur';
 import LottieView from 'lottie-react-native';
 import COLORS from '../constants/colors';
 import useReduceMotion from '../hooks/useReduceMotion';
+import { useA11y } from '../a11y/settings';
+import { mapColor } from '../a11y/palettes';
 
 const HOUSE = require('../../assets/animations/profile-home.json');
+const HOUSE_LAYERS = ['home/home-icon Outlines', 'home top/home-icon Outlines'];
 const SHOW_MS = 1500;
 const FADE_MS = 220;
 
@@ -36,6 +39,7 @@ function takeRequest() {
 
 export function ProfileLoadingOverlay() {
   const reduce = useReduceMotion();
+  const { colorMode } = useA11y();
   const [visible, setVisible] = useState(false);
   const [run, setRun] = useState(0);
   const progress = useRef(new Animated.Value(0)).current;
@@ -71,7 +75,14 @@ export function ProfileLoadingOverlay() {
       <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, styles.wash]} />
       <View style={styles.center} accessible accessibilityRole="progressbar" accessibilityLabel="Loading your profile" accessibilityLiveRegion="polite">
-        <LottieView source={HOUSE} autoPlay={!reduce} loop style={styles.house} />
+        <LottieView
+          source={HOUSE}
+          autoPlay={!reduce}
+          loop
+          style={styles.house}
+          // the house is drawn in brand burgundy inside the file: follow the colour-vision mode
+          colorFilters={colorMode === 'none' ? undefined : HOUSE_LAYERS.map((keypath) => ({ keypath, color: mapColor(colorMode, COLORS.deepBurgundy) }))}
+        />
         <View style={styles.track}>
           <Animated.View style={[styles.fill, { width }]} />
         </View>

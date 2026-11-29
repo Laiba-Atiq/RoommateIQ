@@ -46,6 +46,11 @@ export default function GlassTabBar({ state, descriptors, navigation, icons = IC
   const [barW, setBarW] = useState(0);
   const count = state.routes.length;
   const itemW = (barW - 12) / count; // 12 = the row's side padding
+  // When zoomed in the bar has less room: shrink the labels so the longest one
+  // still fits its slot (web ignores adjustsFontSizeToFit).
+  const longest = Math.max(...state.routes.map((r) => r.name.length));
+  const fitSize = barW > 0 ? Math.min(12, (itemW + 10) / (longest * 0.56)) : 12;
+  const labelFit = fitSize < 12 ? { fontSize: Math.max(8, fitSize) } : null;
 
   // fills[i]: how full tab i's circle is (0 empty, 1 full)
   const fills = useRef(state.routes.map((_, i) => new Animated.Value(i === state.index ? 1 : 0))).current;
@@ -183,7 +188,7 @@ export default function GlassTabBar({ state, descriptors, navigation, icons = IC
                 {/* one line always: long names ("Maintenance") may use a few px of the
                     neighbours' space and shrink a little rather than wrap */}
                 <View style={[styles.labelBox, barW > 0 && { width: itemW + 12 }]}>
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, focused && styles.labelOn]}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, focused && styles.labelOn, labelFit]}>
                     {route.name}
                   </Text>
                 </View>
