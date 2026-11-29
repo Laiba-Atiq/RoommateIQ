@@ -85,6 +85,7 @@ export function RequestCard({ request, roomName, onPress, onSelectStep }) {
     ? { style: styles.card }
     : {
         onPress,
+        disabled: !onPress,
         style: ({ pressed }) => [styles.card, pressed && styles.pressed],
         accessibilityRole: 'button',
         accessibilityLabel: `${request.title}, ${request.status}. ${roomName}, reported by ${reporter}`,
@@ -101,7 +102,7 @@ export function RequestCard({ request, roomName, onPress, onSelectStep }) {
             {roomName} · {reporter}
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={COLORS.charcoal} style={styles.chevron} />
+        {onPress && <Ionicons name="chevron-forward" size={18} color={COLORS.charcoal} style={styles.chevron} />}
       </View>
 
       <Text style={styles.when}>{resolved ? `Resolved ${request.history.Resolved}` : `Reported ${reported}`}</Text>

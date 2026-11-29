@@ -3,9 +3,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import TextField from '../../components/TextField';
 import OptionChips from '../../components/OptionChips';
 import AuthButton from '../../components/AuthButton';
-import { CATEGORIES, URGENCY, addRequest, setRequestStatus, useHousehold } from '../../services/household';
+import { CATEGORIES, URGENCY, addRequest, useHousehold } from '../../services/household';
 import { RequestCard } from '../homeowner/components/MaintenanceParts';
-import { AddButton, Card, SmallButton, ToolScreen, toolStyles } from './components/HouseholdParts';
+import { AddButton, Card, ToolScreen, toolStyles } from './components/HouseholdParts';
 
 // Maintenance: laid out like the homeowner Maintenance tab (consistency): Active /
 // Resolved / All filters with counts, then request cards, each showing its progress
@@ -15,8 +15,9 @@ import { AddButton, Card, SmallButton, ToolScreen, toolStyles } from './componen
 //  - Filter chips show their counts, e.g. "Active (2)", so you know what is behind each.
 //  - Progress is steps with ticks and words, never colour alone.
 //  - Reporting is a title plus two quick taps (what kind, how urgent); details are optional.
-//  - Tap any step in the bar to move a request there, or use the next-step button below it.
-//  - A resolved request can be undone with "Reopen" (user control and freedom).
+//  - You can report problems and follow them, but only the homeowner moves a request along
+//    (Open, In progress, Resolved), so the steps here are display only.
+//  - A one-line note says who updates progress, so the steps don't look broken.
 const FILTERS = ['Active', 'Resolved', 'All'];
 const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
 const EMPTY = {
@@ -68,16 +69,12 @@ export default function MaintenanceScreen({ navigation }) {
           </Card>
         )}
 
+        <Text style={styles.note}>Your homeowner updates the progress of each request.</Text>
         <OptionChips options={FILTERS.map(label)} value={label(filter)} onChange={(l) => setFilter(l.split(' (')[0])} />
 
         {shown.map((r) => (
           <View key={r.id} style={styles.item}>
-            <RequestCard request={r} roomName="Your home" onSelectStep={(step) => setRequestStatus(r.id, step)} />
-            <View style={styles.actions}>
-              {r.status === 'Open' && <SmallButton title="Start work" onPress={() => setRequestStatus(r.id, 'In progress')} />}
-              {r.status === 'In progress' && <SmallButton title="Mark as resolved" onPress={() => setRequestStatus(r.id, 'Resolved')} />}
-              {r.status === 'Resolved' && <SmallButton title="Reopen" onPress={() => setRequestStatus(r.id, 'Open')} />}
-            </View>
+            <RequestCard request={r} roomName="Your home" />
           </View>
         ))}
         {shown.length === 0 && <Text style={styles.empty}>{EMPTY[filter]}</Text>}
@@ -88,6 +85,6 @@ export default function MaintenanceScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   item: { gap: 8 },
-  actions: { flexDirection: 'row' },
+  note: { fontSize: 14, color: '#5E5E5E' },
   empty: { fontSize: 15, color: '#5E5E5E', textAlign: 'center', marginTop: 24 },
 });
