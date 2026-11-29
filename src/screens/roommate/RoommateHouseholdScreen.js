@@ -138,7 +138,7 @@ function RoomRow({ room, status, onPress }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 24, paddingBottom: 130 },
+  content: { paddingHorizontal: 24, paddingBottom: 100 },
   pressed: { opacity: 0.75 },
   label: { fontSize: 13, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: COLORS.deepBurgundy, marginTop: 20, marginBottom: 10 },
   list: { gap: 12 },

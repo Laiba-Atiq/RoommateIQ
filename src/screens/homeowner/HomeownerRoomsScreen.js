@@ -1,40 +1,50 @@
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import COLORS from '../../constants/colors';
+import DropSegment from '../../components/DropSegment';
 import OptionChips from '../../components/OptionChips';
+import PlaceField from '../../components/PlaceField';
+import { FeaturedCard, InfoChip, TabHeader } from '../roommate/components/Cards';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
-import HomeownerHeader from './components/HomeownerHeader';
 import FuseButton from './components/FuseButton';
-import { EmptyState, Rating, StatusChip, cardStyle } from './components/HomeParts';
-import { VerificationBadge } from './components/VerificationParts';
-import RoomPhoto from './components/RoomPhoto';
-import { average, formatPKR, isListed, roomReviews, roomStatus } from './data/mockData';
+import { VERIFICATION_LOOK } from './components/VerificationParts';
+import { average, isListed, roomReviews, roomStatus } from './data/mockData';
 
-const FILTERS = ['All', 'Available', 'Occupied'];
+// Rooms tab: all your listings, laid out like the room-seeker Search tab (consistency):
+// a drop switch at the top (All | Available | Occupied), collapsible Filters, a count,
+// then the same big photo cards.
+//
+// HCI notes
+//  - Filters are tucked away until needed (progressive disclosure) and show how many are on.
+//  - Each card shows its verification status as icon + word on the photo, and "Not listed"
+//    rooms say so in the line under the title, since roommates can't see them.
+//  - Delete is a Fuse button: it turns into Undo for 4 s and the room is only removed when
+//    the fuse runs out (no confirmation pop-up needed).
+const TYPES = ['Any', 'Private room', 'Shared room'];
+const LISTING = ['Any', 'Listed', 'Not listed'];
 
-// Rooms tab: all your listings — view, delete, or list a new one.
-// Delete is a Fuse button: it turns into Undo for 4 s and the room is only
-// removed when the fuse runs out (no confirmation pop-up needed).
-// Rooms that aren't verified yet are flagged, because roommates can't see them.
 export default function HomeownerRoomsScreen({ navigation }) {
   const { rooms, deleteRoom, clearLastDeleted } = useHomeownerStore();
-  const [filter, setFilter] = useState('All');
-
-  // Rooms hidden from roommates. Ones that need fixing come first.
-  const unlisted = rooms
-    .filter((r) => !isListed(r))
-    .sort((a, b) => (b.verification?.status === 'Needs changes') - (a.verification?.status === 'Needs changes'));
-  const needsAction = unlisted.filter((r) => r.verification?.status !== 'In review');
+  const [tab, setTab] = useState('all');
+  const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState('');
+  const [type, setType] = useState('Any');
+  const [listing, setListing] = useState('Any');
 
   const shown = rooms.filter((r) => {
-    if (filter === 'All') return true;
     const occupied = roomStatus(r) === 'Occupied';
-    return filter === 'Occupied' ? occupied : !occupied;
+    return (
+      (tab === 'all' || (tab === 'occupied' ? occupied : !occupied)) &&
+      (!place.trim() || r.area.toLowerCase().includes(place.trim().toLowerCase())) &&
+      (type === 'Any' || r.type === type) &&
+      (listing === 'Any' || (listing === 'Listed') === isListed(r))
+    );
   });
+  const active = [place.trim(), type !== 'Any', listing !== 'Any'].filter(Boolean).length;
 
   const remove = (id) => {
     deleteRoom(id);
@@ -43,167 +53,89 @@ export default function HomeownerRoomsScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <HomeownerHeader
-        title="Rooms"
-        subtitle={`${rooms.length - unlisted.length} listed${unlisted.length ? ` · ${unlisted.length} not listed yet` : ''}`}
-      />
+      <TabHeader title="Rooms" />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <DropSegment options={[['all', 'All'], ['available', 'Available'], ['occupied', 'Occupied']]} value={tab} onChange={setTab} />
 
-      <FlatList
-        data={shown}
-        keyExtractor={(r) => r.id}
-        contentContainerStyle={styles.content}
-        ItemSeparatorComponent={() => <View style={styles.sep} />}
-        ListHeaderComponent={
-          <View style={styles.top}>
-            <Pressable
-              onPress={() => goTo(navigation, 'AddRoom')}
-              style={({ pressed }) => [styles.add, pressed && styles.pressed]}
-            >
-              <Ionicons name="add-circle-outline" size={22} color={COLORS.offWhite} />
-              <Text style={styles.addText}>List a new room</Text>
-            </Pressable>
-            {needsAction.length > 0 && (
-              <Pressable
-                onPress={() => goTo(navigation, 'RoomVerification', { roomId: needsAction[0].id })}
-                style={({ pressed }) => [styles.banner, pressed && styles.pressed]}
-                accessibilityRole="button"
-              >
-                <Ionicons name="shield-outline" size={22} color={COLORS.vermilion} />
-                <View style={styles.flex}>
-                  <Text style={styles.bannerTitle}>
-                    {needsAction.length} room{needsAction.length > 1 ? 's' : ''} hidden from roommates
-                  </Text>
-                  <Text style={styles.bannerText}>
-                    {needsAction[0].verification?.status === 'Needs changes'
-                      ? `${needsAction[0].name}: a document needs replacing`
-                      : `Upload documents for ${needsAction[0].name} to get it listed`}
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={COLORS.charcoal} />
-              </Pressable>
-            )}
-            <OptionChips options={FILTERS} value={filter} onChange={setFilter} />
+        <Pressable
+          onPress={() => setOpen(!open)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          style={styles.filterBtn}
+        >
+          <Ionicons name="options-outline" size={20} color={COLORS.deepBurgundy} />
+          <Text style={styles.filterText}>Filters{active ? ` (${active})` : ''}</Text>
+          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={COLORS.muted} />
+        </Pressable>
+
+        {open && (
+          <View style={styles.panel}>
+            <PlaceField label="Location" value={place} onChange={setPlace} />
+            <OptionChips label="Room type" options={TYPES} value={type} onChange={setType} />
+            <OptionChips label="Visible to roommates" options={LISTING} value={listing} onChange={setListing} />
           </View>
-        }
-        renderItem={({ item }) => {
-          const list = roomReviews(item.id);
-          return (
-            <Pressable
-              onPress={() => goTo(navigation, 'RoomDetail', { roomId: item.id })}
-              style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-            >
-              <RoomPhoto room={item} style={styles.thumb} />
-              <View style={styles.flex}>
-                <Text style={styles.name} numberOfLines={1}>
-                  {item.name}
-                </Text>
-                <Text style={styles.meta} numberOfLines={1}>
-                  {item.type} · {item.area}
-                </Text>
-                <View style={styles.row}>
-                  <Text style={styles.rent}>
-                    {formatPKR(item.rent)}
-                    <Text style={styles.perMonth}>/mo</Text>
-                  </Text>
-                  <Rating value={average(list)} count={list.length} />
-                </View>
-                <View style={styles.badges}>
-                  {isListed(item) ? (
-                    <StatusChip room={item} />
-                  ) : (
-                    <View style={styles.hidden}>
-                      <Ionicons name="eye-off-outline" size={12} color={COLORS.charcoal} />
-                      <Text style={styles.hiddenText}>Not listed</Text>
-                    </View>
-                  )}
-                  <VerificationBadge status={item.verification?.status} />
-                </View>
-              </View>
-              <FuseButton
-                label={`Delete ${item.name}`}
-                iconOnly
-                icon="trash-outline"
-                doneLabel={`Deleting ${item.name}`}
-                size="sm"
-                radius={18}
-                commitOn="fuseEnd"
-                background={COLORS.offWhite}
-                borderColor={COLORS.vermilion}
-                color={COLORS.vermilion}
-                accessibilityHint="Deletes this listing after 4 seconds unless you tap Undo"
-                onCommit={() => remove(item.id)}
-                style={styles.trash}
-              />
-            </Pressable>
-          );
-        }}
-        ListEmptyComponent={
-          <EmptyState
-            icon="bed-outline"
-            title={rooms.length ? `No ${filter.toLowerCase()} rooms` : 'No rooms listed yet'}
-            text={rooms.length ? 'Try another filter.' : 'Tap "List a new room" to add your first listing.'}
-          />
-        }
-      />
+        )}
 
+        <Text style={styles.count}>
+          {shown.length} {shown.length === 1 ? 'room' : 'rooms'}
+        </Text>
+        <View style={styles.list}>
+          {shown.map((r) => (
+            <FeaturedCard
+              key={r.id}
+              room={{
+                id: r.id,
+                title: r.name,
+                area: r.area,
+                rent: r.rent,
+                photo: r.photo,
+                rating: average(roomReviews(r.id)),
+                reviewCount: roomReviews(r.id).length,
+                tag: `${isListed(r) ? '' : 'Not listed · '}${r.occupiedBeds}/${r.beds} bed${r.beds > 1 ? 's' : ''} taken`,
+              }}
+              badge={(() => {
+                const look = VERIFICATION_LOOK[r.verification?.status] ?? VERIFICATION_LOOK['Not submitted'];
+                return <InfoChip icon={look.icon} text={look.label} />;
+              })()}
+              corner={
+                <FuseButton
+                  label={`Delete ${r.name}`}
+                  iconOnly
+                  icon="trash-outline"
+                  doneLabel={`Deleting ${r.name}`}
+                  size="sm"
+                  radius={22}
+                  commitOn="fuseEnd"
+                  background={COLORS.white}
+                  borderColor={COLORS.vermilion}
+                  color={COLORS.vermilion}
+                  accessibilityHint="Deletes this listing after 4 seconds unless you tap Undo"
+                  onCommit={() => remove(r.id)}
+                  style={styles.trash}
+                />
+              }
+              onPress={() => goTo(navigation, 'RoomDetail', { roomId: r.id })}
+            />
+          ))}
+          {shown.length === 0 && (
+            <Text style={styles.empty}>
+              {rooms.length ? 'Nothing matches these filters. Try removing one.' : 'No rooms listed yet. Use "List a new room" on Home.'}
+            </Text>
+          )}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 20, paddingBottom: 130 }, // room for the floating tab bar
-  flex: { flex: 1 },
-  pressed: { opacity: 0.7 },
-  sep: { height: 12 },
-  top: { gap: 14, marginBottom: 16 },
-  add: {
-    height: 54,
-    borderRadius: 14,
-    backgroundColor: COLORS.deepBurgundy,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  addText: { fontSize: 16, fontWeight: '600', color: COLORS.offWhite },
-  card: { ...cardStyle, flexDirection: 'row', padding: 12, alignItems: 'flex-start' },
-  thumb: {
-    width: 72,
-    height: 72,
-    borderRadius: 12,
-    backgroundColor: COLORS.softCyan,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  name: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal },
-  meta: { fontSize: 13, color: COLORS.charcoal, opacity: 0.7, marginTop: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
-  rent: { fontSize: 15, fontWeight: '700', color: COLORS.deepBurgundy },
-  perMonth: { fontSize: 12, fontWeight: '400', color: COLORS.charcoal },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: COLORS.vermilion,
-    backgroundColor: 'rgba(228, 71, 40, 0.06)',
-  },
-  hidden: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: COLORS.ashGrey,
-  },
-  hiddenText: { fontSize: 11, fontWeight: '700', color: COLORS.charcoal },
-  bannerTitle: { fontSize: 15, fontWeight: '700', color: COLORS.charcoal },
-  bannerText: { fontSize: 13, color: COLORS.charcoal, opacity: 0.75, marginTop: 2 },
-  trash: { marginLeft: 6, minHeight: 44, minWidth: 44, paddingHorizontal: 10 },
+  content: { paddingHorizontal: 24, paddingBottom: 100 }, // room for the floating tab bar
+  filterBtn: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  filterText: { fontSize: 15, fontWeight: '600', color: COLORS.deepBurgundy },
+  panel: { gap: 16, padding: 16, marginBottom: 8, borderRadius: 16, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
+  count: { fontSize: 14, color: COLORS.muted, marginVertical: 8 },
+  list: { gap: 14 },
+  empty: { fontSize: 15, color: COLORS.muted, textAlign: 'center', marginTop: 24 },
+  trash: { minHeight: 44, minWidth: 44, paddingHorizontal: 10 },
 });

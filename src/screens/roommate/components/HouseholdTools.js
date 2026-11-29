@@ -55,7 +55,7 @@ export default function HouseholdTools({ navigation }) {
   const net = Object.values(balances(house.expenses)).reduce((a, b) => a + b, 0);
   const done = house.chores.filter((c) => c.done).length;
   const myNext = house.chores.find((c) => c.assignee === ME && !c.done);
-  const open = house.requests.filter((r) => r.status !== 'fixed').length;
+  const open = house.requests.filter((r) => r.status !== 'Resolved').length;
   const summary = {
     Expenses: Math.abs(net) < 1 ? 'All settled' : net > 0 ? `You are owed ${formatPKR(net)}` : `You owe ${formatPKR(-net)}`,
     Chores: myNext ? `Your turn: ${myNext.title} (${myNext.day})` : `${done} of ${house.chores.length} done this week`,

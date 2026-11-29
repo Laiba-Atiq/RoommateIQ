@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import COLORS from '../constants/colors';
@@ -82,21 +80,12 @@ export default function GlassTabBar({ state, descriptors, navigation, icons = IC
     });
   }, [state.index]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const bottom = Math.max(insets.bottom, 10) + 6;
+  const bottom = Math.max(insets.bottom - 12, 4); // sits low, just above the phone's gesture bar
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       <View style={styles.glass}>
-        {/* see-through glass: light blur, almost no tint, a glossy rim */}
-        <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'android' ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.07)' }]} />
-        <LinearGradient
-          pointerEvents="none"
-          colors={['rgba(255,255,255,0.55)', 'rgba(255,255,255,0)', 'rgba(255,255,255,0.14)']}
-          locations={[0, 0.5, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-
+        {/* solid bar: nothing behind it shows through, so labels never mix with the page */}
         <View style={styles.row} onLayout={(e) => setBarW(e.nativeEvent.layout.width)}>
           {barW > 0 && (
             <>
@@ -201,15 +190,16 @@ const styles = StyleSheet.create({
   glass: {
     borderRadius: 30,
     overflow: 'hidden',
+    backgroundColor: COLORS.white,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.9)',
-    shadowColor: COLORS.deepBurgundy,
-    shadowOpacity: 0.22,
+    borderColor: COLORS.ashGrey,
+    shadowColor: COLORS.charcoal,
+    shadowOpacity: 0.16,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 10 },
     elevation: 12,
   },
-  row: { flexDirection: 'row', paddingHorizontal: 6, paddingTop: 8, paddingBottom: 8 },
+  row: { flexDirection: 'row', paddingHorizontal: 6, paddingTop: 6, paddingBottom: 6 },
   item: { flex: 1, minHeight: 64, alignItems: 'center' },
   iconBox: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   iconLayer: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
@@ -218,6 +208,6 @@ const styles = StyleSheet.create({
   labelOn: { fontWeight: '700', color: COLORS.deepBurgundy },
   blob: { position: 'absolute', top: 7, width: BLOB, height: BLOB, borderRadius: BLOB / 2, backgroundColor: COLORS.deepBurgundy },
   droplet: { position: 'absolute', left: 6, backgroundColor: COLORS.deepBurgundy },
-  badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.charcoal, borderWidth: 2, borderColor: COLORS.white },
+  badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.vermilion, borderWidth: 2, borderColor: COLORS.white },
   badgeText: { fontSize: 10, fontWeight: '700', color: COLORS.white },
 });

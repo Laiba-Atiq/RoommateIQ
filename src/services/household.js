@@ -12,8 +12,9 @@ export const MEMBERS = [
 ];
 export const nameOf = (id) => MEMBERS.find((m) => m.id === id)?.name ?? 'Someone';
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-export const PLACES = ['Kitchen', 'Bathroom', 'Bedroom', 'Living room', 'Other'];
-export const URGENCY = ['Low', 'Medium', 'Urgent'];
+export const CATEGORIES = ['Plumbing', 'Electrical', 'Appliance', 'Furniture', 'Internet'];
+export const URGENCY = ['Low', 'Medium', 'High'];
+export const STEPS = ['Open', 'In progress', 'Resolved'];
 export const formatPKR = (n) => `PKR ${Math.round(n).toLocaleString()}`;
 
 let uid = 100;
@@ -33,8 +34,9 @@ let state = {
     { id: 'c4', title: 'Vacuum the living room', assignee: 'p3', day: 'Sat', done: false },
   ],
   requests: [
-    { id: 'r1', title: 'Kitchen tap is leaking', place: 'Kitchen', urgency: 'Medium', note: 'Drips all day, water pools in the sink.', status: 'progress', by: 'p1', date: '5 Nov' },
-    { id: 'r2', title: 'Bedroom light flickers', place: 'Bedroom', urgency: 'Low', note: '', status: 'open', by: 'me', date: '9 Nov' },
+    { id: 'r1', title: 'Kitchen tap is leaking', category: 'Plumbing', priority: 'High', description: 'Drips all day, water pools in the sink.', status: 'In progress', reporterName: 'Ayesha K.', history: { Open: 'Mon, 6:15 pm', 'In progress': 'Tue, 11:00 am' } },
+    { id: 'r2', title: 'Bedroom light flickers', category: 'Electrical', priority: 'Low', description: '', status: 'Open', reporterName: 'You', history: { Open: 'Today, 9:40 am' } },
+    { id: 'r3', title: 'Wi-Fi keeps dropping', category: 'Internet', priority: 'Medium', description: 'Disconnects every evening.', status: 'Resolved', reporterName: 'Hamza R.', history: { Open: 'Sat, 3:10 pm', 'In progress': 'Sun, 10:00 am', Resolved: 'Sun, 4:30 pm' } },
   ],
 };
 const listeners = new Set();
@@ -87,6 +89,19 @@ export const rotateChores = () =>
   });
 
 // ---- maintenance
-export const addRequest = ({ title, place, urgency, note }) =>
-  set({ requests: [{ id: id(), title, place, urgency, note, status: 'open', by: ME, date: 'Today' }, ...state.requests] });
-export const setRequestStatus = (rid, status) => set({ requests: state.requests.map((r) => (r.id === rid ? { ...r, status } : r)) });
+export const addRequest = ({ title, category, priority, description }) =>
+  set({ requests: [{ id: id(), title, category, priority, description, status: 'Open', reporterName: 'You', history: { Open: 'Just now' } }, ...state.requests] });
+export const setRequestStatus = (rid, status) =>
+  set({
+    requests: state.requests.map((r) => {
+      if (r.id !== rid) return r;
+      const history = { ...r.history };
+      if (status === 'Open') {
+        delete history['In progress'];
+        delete history.Resolved;
+      } else {
+        history[status] = 'Just now';
+      }
+      return { ...r, status, history };
+    }),
+  });

@@ -5,7 +5,7 @@ import { getSeekerProfile, saveSeekerProfile } from './seekerProfile';
 
 const MOCK_USERS = [
   { email: 'homeowner@gmail.com', password: '12345678', role: 'homeowner', name: 'Saood Khan' },
-  { email: 'roommate@gmail.com', password: '12345678', role: 'roommate', name: 'Laiba Atiq' },
+  { email: 'roommate@gmail.com', password: '12345678', role: 'roommate', name: 'Laiba Atiq', age: 22, gender: 'Female', city: 'Lahore' },
 ];
 
 // Route name for each role's part of the app (registered in App.js)
@@ -21,7 +21,7 @@ export function login(email, password) {
   const user = MOCK_USERS.find(
     (u) => u.email === email.trim().toLowerCase() && u.password === password
   );
-  currentUser = user ? { email: user.email, role: user.role, name: user.name } : null;
+  currentUser = user ? { email: user.email, role: user.role, name: user.name, age: user.age ?? null, gender: user.gender ?? null, city: user.city ?? null } : null;
   // the demo seeker is a returning user who already took the quiz
   if (user?.role === 'roommate' && !getSeekerProfile()) {
     saveSeekerProfile({ category: 'student', place: 'Lahore', verification: 'pending', answers: { sleep: 'mid', clean: 'tidy', noise: 'some', guests: 'sometimes', smoking: 'none', chores: 'rota', budget: '15_25' } });

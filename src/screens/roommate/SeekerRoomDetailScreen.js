@@ -7,7 +7,8 @@ import { getSeekerProfile } from '../../services/seekerProfile';
 import FuseButton from '../homeowner/components/FuseButton';
 import PersonPhoto from '../../components/PersonPhoto';
 import LoadingPhoto from '../../components/LoadingPhoto';
-import { roomById, withScores } from './data/mock';
+import { ROOM_REVIEWS, roomById, withScores } from './data/mock';
+import ReviewList from './components/ReviewList';
 import { useRoommateStore } from './RoommateStore';
 import { BackBar, BookingStatus, Heart, MatchBreakdown, MatchChip, initialsOf } from './components/Cards';
 
@@ -105,6 +106,10 @@ export default function SeekerRoomDetailScreen({ navigation, route }) {
 
         <Section title="How this home fits you">
           <MatchBreakdown theirs={room.answers} mine={mine} />
+        </Section>
+
+        <Section title="Reviews">
+          <ReviewList reviews={ROOM_REVIEWS[room.id]} subject="this room" />
         </Section>
 
         <Section title="Owner">

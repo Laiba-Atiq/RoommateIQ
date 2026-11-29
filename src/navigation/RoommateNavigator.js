@@ -11,6 +11,8 @@ import RoommateAccountScreen from '../screens/roommate/RoommateAccountScreen';
 import { profileTabListeners, withProfileLoading } from '../components/ProfileLoading';
 import NotificationsScreen from '../screens/roommate/NotificationsScreen';
 import FavouritesScreen from '../screens/roommate/FavouritesScreen';
+import HelpScreen from '../screens/homeowner/HelpScreen';
+import InfoScreen from '../screens/homeowner/InfoScreen';
 import ExpensesScreen from '../screens/roommate/ExpensesScreen';
 import ChoresScreen from '../screens/roommate/ChoresScreen';
 import MaintenanceScreen from '../screens/roommate/MaintenanceScreen';
@@ -58,6 +60,8 @@ export default function RoommateNavigator() {
         <Stack.Screen name="SeekerRoomDetail" component={SeekerRoomDetailScreen} />
         <Stack.Screen name="PersonProfile" component={PersonProfileScreen} />
         <Stack.Screen name="SeekerChat" component={SeekerChatScreen} />
+        <Stack.Screen name="Help" component={HelpScreen} />
+        <Stack.Screen name="Info" component={InfoScreen} />
         <Stack.Screen name="Expenses" component={ExpensesScreen} />
         <Stack.Screen name="Chores" component={ChoresScreen} />
         <Stack.Screen name="Maintenance" component={MaintenanceScreen} />

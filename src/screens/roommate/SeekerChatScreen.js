@@ -73,16 +73,6 @@ export default function SeekerChatScreen({ navigation, route }) {
       </View>
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
-        {room && (
-          <Pressable onPress={openWho} style={({ pressed }) => [styles.roomBar, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`About ${room.title}. Open room`}>
-            <Ionicons name="bed-outline" size={18} color={COLORS.deepBurgundy} />
-            <Text style={styles.roomText} numberOfLines={1}>
-              <Text style={styles.roomName}>{room.title}</Text> · {room.rent.toLocaleString()} PKR/mo
-            </Text>
-            <Ionicons name="chevron-forward" size={16} color={COLORS.muted} />
-          </Pressable>
-        )}
-
         <ScrollView
           ref={scrollRef}
           style={styles.flex}
@@ -146,16 +136,13 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: COLORS.ashGrey },
   back: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  avatar: { width: 40, height: 40, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.softCyan },
+  avatar: { width: 40, height: 40, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   initials: { fontSize: 15, fontWeight: '700', color: COLORS.deepBurgundy },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal, flexShrink: 1 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderColor: COLORS.charcoal, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 },
   tagText: { fontSize: 11, fontWeight: '700', color: COLORS.charcoal },
   sub: { fontSize: 12, color: COLORS.muted, marginTop: 1 },
-  roomBar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 10, minHeight: 44, paddingHorizontal: 14, borderRadius: 12, backgroundColor: '#E6F4F5' },
-  roomText: { flex: 1, fontSize: 14, color: COLORS.charcoal },
-  roomName: { fontWeight: '700' },
   messages: { padding: 16, paddingBottom: 8 },
   emptyChat: { alignItems: 'center', gap: 8, marginTop: 40 },
   emptyText: { fontSize: 15, color: COLORS.muted },
@@ -172,7 +159,7 @@ const styles = StyleSheet.create({
   right: { textAlign: 'right' },
   quickBar: { flexGrow: 0 }, // keep the starters one row tall
   quick: { gap: 8, paddingHorizontal: 16, paddingVertical: 8, alignItems: 'center' },
-  quickChip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, backgroundColor: '#E6F4F5', borderWidth: 1, borderColor: COLORS.softCyan },
+  quickChip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, backgroundColor: COLORS.white, borderWidth: 1.5, borderColor: COLORS.ashGrey },
   quickText: { fontSize: 14, fontWeight: '600', color: COLORS.charcoal },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, borderTopWidth: 1, borderTopColor: COLORS.ashGrey },
   input: { flex: 1, minHeight: 48, maxHeight: 120, paddingHorizontal: 16, paddingTop: 13, paddingBottom: 13, borderRadius: 24, borderWidth: 1.5, borderColor: COLORS.ashGrey, fontSize: 15, color: COLORS.charcoal, backgroundColor: COLORS.white },

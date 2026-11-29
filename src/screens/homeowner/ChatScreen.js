@@ -93,21 +93,6 @@ export default function ChatScreen({ navigation, route }) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}
       >
-        {/* Which room this chat is about */}
-        {room && (
-          <Pressable
-            onPress={() => goTo(navigation, 'RoomDetail', { roomId: room.id })}
-            style={({ pressed }) => [styles.roomBar, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel={`About ${room.name}. Open room`}
-          >
-            <Ionicons name="bed-outline" size={18} color={COLORS.deepBurgundy} />
-            <Text style={styles.roomText} numberOfLines={1}>
-              <Text style={styles.roomName}>{room.name}</Text> · {formatPKR(room.rent)}/mo
-            </Text>
-            <Ionicons name="chevron-forward" size={16} color={COLORS.charcoal} style={styles.faint} />
-          </Pressable>
-        )}
 
         <ScrollView
           ref={scrollRef}
@@ -208,19 +193,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '700', color: COLORS.charcoal, flexShrink: 1 },
   sub: { fontSize: 12, color: COLORS.charcoal, opacity: 0.6, marginTop: 1 },
 
-  roomBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginHorizontal: 16,
-    marginTop: 10,
-    paddingHorizontal: 12,
-    minHeight: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(169, 220, 224, 0.3)',
-  },
-  roomText: { flex: 1, fontSize: 13, color: COLORS.charcoal },
-  roomName: { fontWeight: '700' },
 
   messages: { padding: 16, paddingBottom: 8 },
   emptyChat: { alignItems: 'center', gap: 8, paddingVertical: 40 },
@@ -244,8 +216,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: COLORS.softCyan,
-    backgroundColor: 'rgba(169, 220, 224, 0.2)',
+    borderColor: COLORS.ashGrey,
+    backgroundColor: COLORS.white,
   },
   quickText: { fontSize: 13, fontWeight: '600', color: COLORS.charcoal },
 

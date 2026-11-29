@@ -31,7 +31,7 @@ export const guests = [
       { id: 'gr2', host: 'Nadia Hussain', rating: 5, text: 'Respectful and easy to communicate with. Highly recommended.', when: 'Dec 2024' },
     ],
     roomsRented: [
-      { id: 'rr1', room: 'Sunny Master Bedroom', area: 'Gulberg III, Lahore', period: 'Jan 2025 – Present' },
+      { id: 'rr1', room: 'Gulberg Master Room', area: 'Gulberg III, Lahore', period: 'Jan 2025 – Present' },
       { id: 'rr2', room: 'Girls Hostel Room 4', area: 'Model Town, Lahore', period: 'Feb 2024 – Dec 2024' },
     ],
   },
@@ -50,7 +50,7 @@ export const guests = [
       { id: 'gr4', host: 'Imran Malik', rating: 4, text: 'Reliable with rent. Sometimes had guests late, but always informed us.', when: 'Jul 2025' },
     ],
     roomsRented: [
-      { id: 'rr3', room: 'Cozy Shared Room', area: 'DHA Phase 5, Lahore', period: 'Aug 2025 – Present' },
+      { id: 'rr3', room: 'DHA Shared Room', area: 'DHA Phase 5, Lahore', period: 'Aug 2025 – Present' },
     ],
   },
   {
@@ -68,7 +68,7 @@ export const guests = [
       { id: 'gr6', host: 'Sara Ahmed', rating: 4, text: 'Quiet and tidy. Would rent to him again.', when: 'Feb 2025' },
     ],
     roomsRented: [
-      { id: 'rr4', room: 'Studio near FAST', area: 'Faisal Town, Lahore', period: 'Mar 2025 – Sep 2025' },
+      { id: 'rr4', room: 'Faisal Town Studio', area: 'Faisal Town, Lahore', period: 'Mar 2025 – Sep 2025' },
       { id: 'rr5', room: 'Shared Flat, Johar Town', area: 'Johar Town, Lahore', period: 'Mar 2024 – Feb 2025' },
     ],
   },
@@ -86,7 +86,7 @@ export const guests = [
       { id: 'gr7', host: 'Saood Khan', rating: 4, text: 'Kind and tidy. Communicates well.', when: 'Nov 2025' },
     ],
     roomsRented: [
-      { id: 'rr6', room: 'Cozy Shared Room', area: 'DHA Phase 5, Lahore', period: 'Sep 2025 – Present' },
+      { id: 'rr6', room: 'DHA Shared Room', area: 'DHA Phase 5, Lahore', period: 'Sep 2025 – Present' },
     ],
   },
 ];
@@ -102,7 +102,7 @@ export const initialRooms = [
   {
     id: 'r1',
     photo: ROOM_PHOTOS.room1,
-    name: 'Sunny Master Bedroom',
+    name: 'Gulberg Master Room',
     area: 'Gulberg III, Lahore',
     rent: 35000,
     type: 'Private room',
@@ -127,7 +127,7 @@ export const initialRooms = [
   {
     id: 'r2',
     photo: ROOM_PHOTOS.room3,
-    name: 'Cozy Shared Room',
+    name: 'DHA Shared Room',
     area: 'DHA Phase 5, Lahore',
     rent: 18000,
     type: 'Shared room',
@@ -152,7 +152,7 @@ export const initialRooms = [
   {
     id: 'r3',
     photo: ROOM_PHOTOS.room5,
-    name: 'Studio near FAST',
+    name: 'Faisal Town Studio',
     area: 'Faisal Town, Lahore',
     rent: 28000,
     type: 'Studio',
@@ -177,7 +177,7 @@ export const initialRooms = [
   {
     id: 'r4',
     photo: ROOM_PHOTOS.room2,
-    name: 'Rooftop Room, Johar Town',
+    name: 'Johar Town Rooftop',
     area: 'Johar Town, Lahore',
     rent: 15000,
     type: 'Shared room',
@@ -202,7 +202,7 @@ export const initialRooms = [
   {
     id: 'r5',
     photo: ROOM_PHOTOS.room4,
-    name: 'Twin Study Room, Model Town',
+    name: 'Model Town Twin Room',
     area: 'Model Town, Lahore',
     rent: 22000,
     type: 'Shared room',
@@ -227,7 +227,7 @@ export const initialRooms = [
   {
     id: 'r6',
     photo: ROOM_PHOTOS.room6,
-    name: 'Budget Bunk Room near UET',
+    name: 'UET Bunk Room',
     area: 'GT Road, Lahore',
     rent: 12000,
     type: 'Shared room',
@@ -252,7 +252,7 @@ export const initialRooms = [
   {
     id: 'r7',
     photo: ROOM_PHOTOS.room7,
-    name: 'Bright Twin Room, Township',
+    name: 'Township Twin Room',
     area: 'Township, Lahore',
     rent: 16000,
     type: 'Shared room',
@@ -404,7 +404,7 @@ export const initialConversations = [
     roomId: 'r3',
     unread: 2,
     messages: [
-      { id: 'c1m1', from: 'them', text: 'Assalam o Alaikum! Is the Studio near FAST still available?', time: '10:02 am' },
+      { id: 'c1m1', from: 'them', text: 'Assalam o Alaikum! Is the Faisal Town Studio still available?', time: '10:02 am' },
       { id: 'c1m2', from: 'them', text: 'Also, is electricity included in the rent?', time: '10:03 am' },
     ],
   },
@@ -470,7 +470,7 @@ export const initialNotifications = [
     id: 'n0',
     icon: 'shield-outline',
     title: 'Verification needs changes',
-    text: 'Rooftop Room, Johar Town: the utility bill was unclear. Upload a new one to get listed.',
+    text: 'Johar Town Rooftop: the utility bill was unclear. Upload a new one to get listed.',
     when: '1 hour ago',
     unread: true,
     target: { screen: 'RoomVerification', params: { roomId: 'r4' } },
@@ -488,7 +488,7 @@ export const initialNotifications = [
     id: 'n2',
     icon: 'chatbubble-outline',
     title: 'New message',
-    text: 'Usman asked about the Studio near FAST.',
+    text: 'Usman asked about the Faisal Town Studio.',
     when: '1 hour ago',
     unread: true,
     target: { screen: 'Chat', params: { conversationId: 'c1' } },
@@ -497,7 +497,7 @@ export const initialNotifications = [
     id: 'n3',
     icon: 'star-outline',
     title: 'New 5-star review',
-    text: 'Ayesha reviewed Sunny Master Bedroom.',
+    text: 'Ayesha reviewed Gulberg Master Room.',
     when: '2 days ago',
     unread: true,
     target: { screen: 'Reviews' },
@@ -506,7 +506,7 @@ export const initialNotifications = [
     id: 'n4',
     icon: 'cash-outline',
     title: 'Rent received',
-    text: 'Ali Raza paid PKR 18,000 for Cozy Shared Room.',
+    text: 'Ali Raza paid PKR 18,000 for DHA Shared Room.',
     when: '3 days ago',
     unread: true,
     target: { screen: 'RoomDetail', params: { roomId: 'r2' } },
@@ -528,6 +528,8 @@ export const ownerProfile = {
   email: '',
   phone: '0300 1234567',
   city: 'Lahore',
+  age: 45,
+  gender: 'Male',
   about: 'I rent out rooms near Lahore universities and reply within a few hours.',
   memberSince: 'March 2024',
   verified: ['Email', 'Phone'],

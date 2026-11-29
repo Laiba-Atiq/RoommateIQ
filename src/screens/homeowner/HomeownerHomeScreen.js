@@ -1,257 +1,229 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-
 import COLORS from '../../constants/colors';
+import TextLink from '../../components/TextLink';
+import Reveal, { RevealContext } from '../../components/Reveal';
+import useReduceMotion from '../../hooks/useReduceMotion';
+import { FeaturedCard } from '../roommate/components/Cards';
 import { useHomeownerStore } from './HomeownerStore';
 import goTo from './goTo';
-import HomeownerHeader from './components/HomeownerHeader';
-import {
-  AttentionRow,
-  GuestRow,
-  ReviewCard,
-  RoomCard,
-  SectionHeader,
-  StatCard,
-  cardStyle,
-} from './components/HomeParts';
-import {
-  average,
-  formatPKR,
-  guestRating,
-  guests,
-  CATEGORY_ICONS,
-  PRIORITY_ORDER,
-  reviews,
-  roomReviews,
-  summary,
-} from './data/mockData';
+import { GuestRow } from './components/HomeParts';
+import { average, guestRating, guests, roomReviews } from './data/mockData';
 
-const greeting = () => {
-  const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-};
+// Homeowner Home: the same landing page as the room-seeker Home (consistency): hero photo
+// and headline, a pill, one burgundy action tile, big room cards, then a soft list of
+// your top guests. "Needs your attention" lives at the top of the Maintenance tab.
+//
+// Moved out of Home so it stays calm: rent collected and the stat tiles live in Account and
+// Earnings (and the Rooms, Reviews and Maintenance tabs); reviews are in Account > Reviews.
+//
+// HCI notes
+//  - One clear headline and one obvious next step (list a room), photos do the work.
+//  - The bell has a count badge (number + icon, not colour alone).
+//  - Pill and tile are 60+ pt tall, full width (Fitts' law).
+const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' });
+const HERO = require('../../../assets/images/rooms/room-hero.jpg');
+const LOGO = require('../../../assets/images/roommateiq-logo-brand.png');
 
-// Homeowner Home: at-a-glance status first, then what needs action,
-// then best-performing rooms and guests, then latest reviews.
 export default function HomeownerHomeScreen({ navigation }) {
-  const { rooms, roomById, requests, activeRequestsCount, conversations, profile } = useHomeownerStore();
+  const insets = useSafeAreaInsets();
+  const { rooms, profile, unreadCount: unread } = useHomeownerStore();
   const firstName = profile.name.split(' ')[0];
-  const collectedPct = Math.round((summary.rentCollected / summary.rentExpected) * 100);
-
-  const totalBeds = rooms.reduce((s, r) => s + r.beds, 0);
-  const occupiedBeds = rooms.reduce((s, r) => s + r.occupiedBeds, 0);
-
-  const topRooms = [...rooms]
-    .sort((a, b) => average(roomReviews(b.id)) - average(roomReviews(a.id)))
-    .slice(0, 3);
+  const topRooms = [...rooms].sort((a, b) => average(roomReviews(b.id)) - average(roomReviews(a.id))).slice(0, 3);
   const topGuests = [...guests].sort((a, b) => guestRating(b) - guestRating(a)).slice(0, 3);
-  const recent = reviews.slice(0, 2);
 
-  // Most urgent unresolved maintenance (High/Medium) first, then other to-dos
-  const urgentRequests = requests
-    .filter((r) => r.status !== 'Resolved' && r.priority !== 'Low')
-    .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority])
-    .slice(0, 2)
-    .map((r) => ({
-      id: r.id,
-      icon: CATEGORY_ICONS[r.category],
-      title: r.title,
-      detail: `${roomById(r.roomId)?.name ?? 'Removed listing'} · ${r.status === 'Open' ? `reported ${r.history.Open.toLowerCase()}` : 'in progress'}`,
-      priority: r.priority,
-      target: { screen: 'MaintenanceDetail', params: { requestId: r.id } },
-    }));
-  // Unanswered room inquiries
-  const newInquiries = conversations.filter((c) => c.kind === 'inquiry' && c.unread > 0);
-  const inquiryRooms = [...new Set(newInquiries.map((c) => roomById(c.roomId)?.name).filter(Boolean))];
-  const inquiryRow = newInquiries.length
-    ? {
-        id: 'inquiries',
-        icon: 'chatbubble-ellipses-outline',
-        title: `${newInquiries.length} new room inquir${newInquiries.length > 1 ? 'ies' : 'y'}`,
-        detail: `${inquiryRooms.join(', ')} · reply to keep them interested`,
-        target: { screen: 'Messages', params: { filter: 'Inquiries' } },
-      }
-    : null;
-  // Rooms hidden from roommates that are waiting on the owner (not ones in review)
-  const toVerify = rooms.filter((r) => ['Not submitted', 'Needs changes'].includes(r.verification?.status));
-  const verifyRow = toVerify.length
-    ? {
-        id: 'verify',
-        icon: 'shield-outline',
-        title:
-          toVerify[0].verification.status === 'Needs changes'
-            ? 'Verification needs changes'
-            : `${toVerify.length} room${toVerify.length > 1 ? 's' : ''} not listed yet`,
-        detail: `${toVerify.map((r) => r.name).join(', ')} · hidden until verified`,
-        target: { screen: 'RoomVerification', params: { roomId: toVerify[0].id } },
-      }
-    : null;
-  const needsAttention = [urgentRequests[0], verifyRow, inquiryRow, ...urgentRequests.slice(1)].filter(Boolean);
-
-  const stats = [
-    { key: 'listings', icon: 'bed-outline', value: String(rooms.length), label: 'Listings', to: 'Rooms' },
-    { key: 'rating', icon: 'star-outline', value: average(reviews).toFixed(1), label: 'Avg rating', to: 'Reviews' },
-    { key: 'requests', icon: 'construct-outline', value: String(activeRequestsCount), label: 'Open requests', to: 'Maintenance' },
-  ];
-
-  const openGuest = (guestId) => goTo(navigation, 'GuestProfile', { guestId });
+  const reduce = useReduceMotion();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const contentRef = useRef(null);
+  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true });
+  // hero parallax: photo drifts slower than the page, stretches when pulled down; headline fades out
+  const imgY = reduce ? 0 : scrollY.interpolate({ inputRange: [-200, 0, 330], outputRange: [-60, 0, 130], extrapolate: 'clamp' });
+  const imgScale = reduce ? 1 : scrollY.interpolate({ inputRange: [-200, 0], outputRange: [1.25, 1], extrapolate: 'clamp' });
+  const headStyle = reduce ? null : {
+    opacity: scrollY.interpolate({ inputRange: [0, 160], outputRange: [1, 0], extrapolate: 'clamp' }),
+    transform: [{ translateY: scrollY.interpolate({ inputRange: [0, 160], outputRange: [0, -24], extrapolate: 'clamp' }) }],
+  };
+  const goRooms = () => goTo(navigation, 'Rooms');
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <View style={styles.safe}>
       <StatusBar style="dark" />
-      <HomeownerHeader subtitle={`${greeting()},`} title={firstName} />
+      <RevealContext.Provider value={{ scrollY, contentRef }}>
+      <Animated.ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
+       <View ref={contentRef} collapsable={false}>
+        {/* hero */}
+        <View style={[styles.hero, { height: 330 + insets.top }]}>
+          <Animated.View style={[styles.heroImg, { transform: [{ translateY: imgY }, { scale: imgScale }] }]}>
+            <Image source={HERO} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="A shared student room" />
+          </Animated.View>
+          <LinearGradient
+            pointerEvents="none"
+            colors={[COLORS.offWhite, 'rgba(250,250,250,0.85)', 'rgba(250,250,250,0)']}
+            locations={[0.2, 0.55, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(250,250,250,0)', COLORS.offWhite]}
+            style={styles.heroFade}
+          />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Monthly summary */}
-        <View style={styles.hero}>
-          <Text style={styles.heroLabel}>Rent collected · {summary.month}</Text>
-          <Text style={styles.heroValue}>{formatPKR(summary.rentCollected)}</Text>
-          <Text style={styles.heroSub}>
-            of {formatPKR(summary.rentExpected)} expected ({collectedPct}%)
-          </Text>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${collectedPct}%` }]} />
+          <View style={[styles.top, { paddingTop: insets.top + 10 }]}>
+            <View style={styles.brand}>
+              <Image source={LOGO} style={styles.logo} contentFit="contain" accessibilityLabel="RoommateIQ logo" />
+              <Text style={styles.brandText}>RoommateIQ</Text>
+            </View>
+            <Pressable
+              onPress={() => navigation.navigate('Notifications')}
+              accessibilityRole="button"
+              accessibilityLabel={`Notifications, ${unread} new`}
+              style={styles.bell}
+            >
+              <Ionicons name="notifications-outline" size={26} color={COLORS.charcoal} />
+              {unread > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{unread}</Text>
+                </View>
+              )}
+            </Pressable>
           </View>
-          <View style={styles.heroFooter}>
-            <Ionicons name="people-outline" size={16} color={COLORS.softCyan} />
-            <Text style={styles.heroFooterText}>
-              {occupiedBeds} of {totalBeds} beds occupied
+
+          <Animated.View style={[styles.headline, headStyle]}>
+            <Text style={styles.h1} accessibilityRole="header">
+              Share your{'\n'}
+              <Text style={styles.h1i}>perfect</Text> space
             </Text>
+            <Text style={styles.lead}>Welcome back, {firstName}. Manage your rooms and guests.</Text>
+          </Animated.View>
+        </View>
+
+        {/* pill */}
+        <View style={styles.pad}>
+          <Pressable
+            onPress={goRooms}
+            accessibilityRole="button"
+            accessibilityLabel="Open your rooms"
+            style={styles.search}
+          >
+            <Ionicons name="bed-outline" size={22} color={COLORS.muted} />
+            <Text style={styles.searchText} numberOfLines={1}>Your rooms and guests</Text>
+            <View style={styles.filterBtn}>
+              <Ionicons name="chevron-forward" size={22} color={COLORS.white} />
+            </View>
+          </Pressable>
+
+          {/* main action */}
+          <View style={styles.shortcuts}>
+            <Pressable
+              onPress={() => goTo(navigation, 'AddRoom')}
+              accessibilityRole="button"
+              accessibilityLabel="List a new room"
+              style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
+            >
+              <Ionicons name="add-circle-outline" size={26} color={COLORS.white} />
+              <Text style={styles.shortcutText}>List a new room</Text>
+            </Pressable>
           </View>
-        </View>
 
-        {/* Quick stats — each opens its page */}
-        <View style={styles.statsRow}>
-          {stats.map((s) => (
-            <StatCard
-              key={s.key}
-              icon={s.icon}
-              value={s.value}
-              label={s.label}
-              onPress={() => goTo(navigation, s.to)}
-            />
-          ))}
-        </View>
-
-        {/* Primary action */}
-        <Pressable
-          onPress={() => goTo(navigation, 'AddRoom')}
-          style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-        >
-          <Ionicons name="add-circle-outline" size={22} color={COLORS.offWhite} />
-          <Text style={styles.ctaText}>List a new room</Text>
-        </Pressable>
-
-        {/* Needs attention */}
-        <View style={styles.section}>
-          <SectionHeader title="Needs your attention" />
-          <View style={styles.listCard}>
-            {needsAttention.map((item, i) => (
-              <View key={item.id} style={i < needsAttention.length - 1 && styles.divider}>
-                <AttentionRow
-                  item={item}
-                  onPress={() => goTo(navigation, item.target.screen, item.target.params)}
+          {/* your rooms */}
+          <View style={[styles.sectionRow, styles.gap]}>
+            <Text style={styles.section}>Your rooms</Text>
+            <TextLink title="See all" onPress={goRooms} />
+          </View>
+          <View style={styles.list}>
+            {topRooms.map((r) => (
+              <Reveal key={r.id}>
+                <FeaturedCard
+                  hideHeart
+                  room={{
+                    id: r.id,
+                    title: r.name,
+                    area: r.area,
+                    rent: r.rent,
+                    photo: r.photo,
+                    rating: average(roomReviews(r.id)),
+                    reviewCount: roomReviews(r.id).length,
+                    verified: r.verification?.status === 'Verified',
+                    tag: `${r.occupiedBeds} of ${r.beds} bed${r.beds > 1 ? 's' : ''} taken`,
+                  }}
+                  onPress={() => goTo(navigation, 'RoomDetail', { roomId: r.id })}
                 />
-              </View>
+              </Reveal>
             ))}
           </View>
-        </View>
 
-        {/* Top rated rooms */}
-        {topRooms.length > 0 && (
-          <View style={styles.section}>
-            <SectionHeader title="Top rated rooms" onSeeAll={() => goTo(navigation, 'Rooms')} />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.hList}
-              style={styles.hScroll}
-            >
-              {topRooms.map((room) => (
-                <RoomCard
-                  key={room.id}
-                  room={room}
-                  onPress={() => goTo(navigation, 'RoomDetail', { roomId: room.id })}
+          {/* guests */}
+          <View style={styles.band}>
+            <View style={[styles.sectionRow, styles.gap]}>
+              <Text style={styles.section}>Top rated guests</Text>
+            </View>
+            <Reveal style={styles.activity}>
+              {topGuests.map((g, i) => (
+                <GuestRow
+                  key={g.id}
+                  guest={g}
+                  rating={guestRating(g)}
+                  subtitle={`${g.place} · ${g.roomsRented.length} room${g.roomsRented.length > 1 ? 's' : ''} rented`}
+                  last={i === topGuests.length - 1}
+                  onPress={() => goTo(navigation, 'GuestProfile', { guestId: g.id })}
                 />
               ))}
-            </ScrollView>
-          </View>
-        )}
-
-        {/* Top rated guests */}
-        <View style={styles.section}>
-          <SectionHeader title="Top rated guests" />
-          <View style={styles.listCard}>
-            {topGuests.map((g, i) => (
-              <GuestRow
-                key={g.id}
-                guest={g}
-                rating={guestRating(g)}
-                subtitle={`${g.place} · ${g.roomsRented.length} room${g.roomsRented.length > 1 ? 's' : ''} rented`}
-                last={i === topGuests.length - 1}
-                onPress={() => openGuest(g.id)}
-              />
-            ))}
+            </Reveal>
           </View>
         </View>
-
-        {/* Recent reviews */}
-        <View style={styles.section}>
-          <SectionHeader title="Recent reviews" onSeeAll={() => goTo(navigation, 'Reviews')} />
-          <View style={styles.reviews}>
-            {recent.map((r) => (
-              <ReviewCard
-                key={r.id}
-                review={r}
-                roomName={roomById(r.roomId)?.name}
-                onAuthorPress={() => openGuest(r.guestId)}
-              />
-            ))}
-          </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+       </View>
+      </Animated.ScrollView>
+      </RevealContext.Provider>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { paddingHorizontal: 20, paddingBottom: 130 }, // room for the floating tab bar
-  pressed: { opacity: 0.8 },
-  hero: { backgroundColor: COLORS.deepBurgundy, borderRadius: 20, padding: 20 },
-  heroLabel: { fontSize: 14, color: COLORS.offWhite, opacity: 0.85 },
-  heroValue: { fontSize: 30, fontWeight: '700', color: COLORS.offWhite, marginTop: 6 },
-  heroSub: { fontSize: 14, color: COLORS.offWhite, opacity: 0.85, marginTop: 2 },
-  progressTrack: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: 'rgba(250, 250, 250, 0.25)',
-    marginTop: 14,
-    overflow: 'hidden',
-  },
-  progressFill: { height: '100%', borderRadius: 4, backgroundColor: COLORS.softCyan },
-  heroFooter: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
-  heroFooterText: { fontSize: 14, color: COLORS.offWhite },
-  statsRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  cta: {
-    height: 54,
-    borderRadius: 14,
-    backgroundColor: COLORS.deepBurgundy,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: 14,
-  },
-  ctaText: { fontSize: 16, fontWeight: '600', color: COLORS.offWhite },
-  section: { marginTop: 28 },
-  listCard: { ...cardStyle, overflow: 'hidden' },
-  divider: { borderBottomWidth: 1, borderBottomColor: COLORS.ashGrey },
-  hScroll: { marginHorizontal: -20 },
-  hList: { paddingHorizontal: 20, gap: 12 },
-  reviews: { gap: 12 },
+  content: { paddingBottom: 100 },
+  pad: { paddingHorizontal: 24 },
+  hero: { backgroundColor: COLORS.offWhite, overflow: 'hidden' },
+  heroImg: { position: 'absolute', right: 0, top: 0, width: '72%', height: '100%' },
+  heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  logo: { width: 60, height: 51 },
+  brandText: { fontSize: 22, fontWeight: '700', color: COLORS.deepBurgundy },
+  bell: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.85)' },
+  badge: { position: 'absolute', top: 2, right: 0, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.vermilion, borderWidth: 2, borderColor: COLORS.white },
+  badgeText: { fontSize: 10, fontWeight: '700', color: COLORS.white },
+  headline: { position: 'absolute', left: 24, bottom: 56, width: '70%' },
+  h1: { fontSize: 38, lineHeight: 44, fontWeight: '700', color: COLORS.charcoal },
+  h1i: { fontFamily: SERIF, fontStyle: 'italic', color: COLORS.deepBurgundy },
+  lead: { marginTop: 8, fontSize: 15, lineHeight: 21, color: COLORS.muted },
+  search: { marginTop: -26, minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 18, paddingRight: 8, borderRadius: 30, backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.ashGrey, shadowColor: COLORS.charcoal, shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  searchText: { flex: 1, fontSize: 15, color: COLORS.muted },
+  filterBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.deepBurgundy },
+  gap: { marginTop: 24 },
+  band: { marginTop: 28, marginHorizontal: -24, paddingHorizontal: 24, paddingTop: 4, paddingBottom: 28 },
+  section: { fontSize: 20, fontWeight: '700', color: COLORS.charcoal },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  shortcuts: { flexDirection: 'row', gap: 10, marginTop: 20 },
+  shortcut: { flex: 1, minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 18, backgroundColor: COLORS.deepBurgundy },
+  shortcutText: { fontSize: 16, fontWeight: '700', color: COLORS.white },
+  shortcutCount: { minWidth: 22, paddingHorizontal: 6, borderRadius: 11, textAlign: 'center', overflow: 'hidden', fontSize: 12, fontWeight: '700', lineHeight: 22, color: COLORS.charcoal, backgroundColor: COLORS.softCyan },
+  activity: { marginTop: 12, borderRadius: 18, backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.ashGrey },
+  actRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
+  actDivider: { borderTopWidth: 1, borderTopColor: COLORS.ashGrey },
+  actText: { flex: 1, fontSize: 15, color: COLORS.charcoal },
+  actTime: { fontSize: 13, color: COLORS.muted },
+  pressed: { backgroundColor: COLORS.burgundyPressed },
+  list: { gap: 14, marginTop: 12 },
 });

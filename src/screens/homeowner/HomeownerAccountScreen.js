@@ -12,12 +12,13 @@ import HomeownerHeader from './components/HomeownerHeader';
 import ConfirmDialog from './components/ConfirmDialog';
 import { MenuRow, MenuSection } from './components/AccountParts';
 import KeysSection from './components/KeysSection';
+import BasicInfo from '../../components/BasicInfo';
 import { Avatar, StatCard, cardStyle } from './components/HomeParts';
 import { average, reviews, summary } from './data/mockData';
 
 // Account tab: your profile, hosting tools, settings, help, and log out.
 export default function HomeownerAccountScreen({ navigation }) {
-  const { profile, rooms, settings } = useHomeownerStore();
+  const { profile, rooms, settings, activeRequestsCount } = useHomeownerStore();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const go = (screen, params) => goTo(navigation, screen, params);
 
@@ -34,7 +35,7 @@ export default function HomeownerAccountScreen({ navigation }) {
 
   const stats = [
     { key: 'listings', icon: 'bed-outline', value: String(rooms.length), label: 'Listings', to: 'Rooms' },
-    { key: 'rating', icon: 'star-outline', value: average(reviews).toFixed(1), label: 'Your rating', to: 'Reviews' },
+    { key: 'requests', icon: 'construct-outline', value: String(activeRequestsCount), label: 'Requests', to: 'Maintenance' },
     { key: 'earned', icon: 'wallet-outline', value: `${Math.round(summary.rentCollected / 1000)}k`, label: `${summary.month.slice(0, 3)} rent`, to: 'Earnings' },
   ];
 
@@ -76,6 +77,8 @@ export default function HomeownerAccountScreen({ navigation }) {
           </View>
         </Pressable>
 
+        <BasicInfo age={profile.age} gender={profile.gender} city={profile.city} rating={average(reviews)} reviewCount={reviews.length} />
+
         {/* Master key + one key per room (tilts with the phone) */}
         <KeysSection profile={profile} rooms={rooms} />
 
@@ -86,27 +89,25 @@ export default function HomeownerAccountScreen({ navigation }) {
         </View>
 
         <MenuSection title="Hosting">
-          <MenuRow icon="wallet-outline" label="Earnings & payouts" hint="Rent received and what's due" onPress={() => go('Earnings')} />
-          <MenuRow icon="bed-outline" label="My listings" hint={`${rooms.length} room${rooms.length === 1 ? '' : 's'} listed`} onPress={() => go('Rooms')} />
+          <MenuRow icon="wallet-outline" label="Earnings & payouts" onPress={() => go('Earnings')} />
+          <MenuRow icon="bed-outline" label="My listings" value={String(rooms.length)} onPress={() => go('Rooms')} />
           <MenuRow icon="star-outline" label="Reviews of my rooms" onPress={() => go('Reviews')} />
-          <MenuRow icon="gift-outline" label="Invite a homeowner" hint="Share RoommateIQ with a friend" onPress={invite} last />
+          <MenuRow icon="gift-outline" label="Invite a homeowner" onPress={invite} last />
         </MenuSection>
 
         <MenuSection title="Preferences">
           <MenuRow
             icon="swap-horizontal-outline"
             label="Switch to Find a room"
-            hint="Look for a room or roommates yourself"
             onPress={() => resetTo('RoommateApp')}
           />
-          <MenuRow icon="settings-outline" label="Settings" hint="Notifications, privacy, password" onPress={() => go('Settings')} />
+          <MenuRow icon="settings-outline" label="Settings" onPress={() => go('Settings')} />
           <MenuRow icon="language-outline" label="Language" value={settings.language} onPress={() => go('Language')} last />
         </MenuSection>
 
         <MenuSection title="Support">
-          <MenuRow icon="help-circle-outline" label="Help centre" hint="Answers to common questions" onPress={() => go('Help')} />
-          <MenuRow icon="document-text-outline" label="Terms of service" onPress={() => go('Info', { page: 'terms' })} />
-          <MenuRow icon="lock-closed-outline" label="Privacy policy" onPress={() => go('Info', { page: 'privacy' })} last />
+          <MenuRow icon="help-circle-outline" label="Help centre" onPress={() => go('Help')} />
+          <MenuRow icon="document-text-outline" label="Terms & privacy" onPress={() => go('Info', { page: 'terms' })} last />
         </MenuSection>
 
         <Pressable
@@ -118,7 +119,6 @@ export default function HomeownerAccountScreen({ navigation }) {
           <Text style={styles.logoutText}>Log out</Text>
         </Pressable>
 
-        <Text style={styles.version}>RoommateIQ · version 1.0.0</Text>
       </ScrollView>
 
       <ConfirmDialog
@@ -136,7 +136,7 @@ export default function HomeownerAccountScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.offWhite },
-  content: { padding: 20, paddingTop: 4, paddingBottom: 130 }, // room for the floating tab bar
+  content: { padding: 20, paddingTop: 4, paddingBottom: 100 }, // room for the floating tab bar
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
 
@@ -174,5 +174,4 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   logoutText: { fontSize: 16, fontWeight: '600', color: COLORS.vermilion },
-  version: { textAlign: 'center', fontSize: 12, color: COLORS.charcoal, opacity: 0.5, marginTop: 16 },
 });

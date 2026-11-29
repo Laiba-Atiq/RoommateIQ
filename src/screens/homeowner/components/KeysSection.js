@@ -90,9 +90,6 @@ export default function KeysSection({ profile, rooms }) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.title}>Your keys</Text>
-      <Text style={styles.intro}>
-        Your master key covers every room. Each room gets its own key, which turns on once the room is verified.
-      </Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityRole="radiogroup">
         {options.map((o) => {
@@ -121,8 +118,7 @@ export default function KeysSection({ profile, rooms }) {
       </View>
 
       <View style={styles.controls}>
-        <Ionicons name="phone-portrait-outline" size={16} color={COLORS.charcoal} style={styles.faint} />
-        <Text style={styles.hint}>Tilt your phone or drag to spin. Tap to flip.</Text>
+        <View style={styles.spacer} />
         <Pressable
           onPress={() => flipRef.current?.()}
           style={({ pressed }) => [styles.flip, pressed && styles.pressed]}
@@ -166,7 +162,7 @@ const styles = StyleSheet.create({
   chipTextOn: { fontWeight: '700' },
   stage: { alignItems: 'center', paddingVertical: 6 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
-  hint: { flex: 1, fontSize: 13, color: COLORS.charcoal, opacity: 0.7 },
+  spacer: { flex: 1 },
   flip: {
     flexDirection: 'row',
     alignItems: 'center',

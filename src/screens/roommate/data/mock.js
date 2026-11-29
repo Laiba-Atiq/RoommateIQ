@@ -15,21 +15,21 @@ const PHOTO = {
 };
 
 export const ROOMS = [
-  room('r6', 'Modern studio room in Clifton', 'Clifton, Karachi', 38000, 'Private room', { sleep: 'mid', noise: 'quiet', smoking: 'none', guests: 'rarely' },
+  room('r6', 'Clifton Studio', 'Clifton, Karachi', 38000, 'Private room', { sleep: 'mid', noise: 'quiet', smoking: 'none', guests: 'rarely' },
     { photo: PHOTO.whiteStudio, verified: true, distance: 2.2, tag: 'Professionals' }),
-  room('r7', 'Twin study room in Bahria Town', 'Bahria Town, Rawalpindi', 20000, 'Shared room', { sleep: 'early', noise: 'quiet', smoking: 'none', guests: 'sometimes' },
+  room('r7', 'Bahria Twin Room', 'Bahria Town, Rawalpindi', 20000, 'Shared room', { sleep: 'early', noise: 'quiet', smoking: 'none', guests: 'sometimes' },
     { photo: PHOTO.whiteTwin, verified: true, distance: 3.0, tag: 'Students' }),
-  room('r8', 'Bright bunk room in Model Town', 'Model Town, Lahore', 12000, 'Shared room', { sleep: 'mid', noise: 'some', smoking: 'outside', guests: 'sometimes' },
+  room('r8', 'Model Town Bunk Room', 'Model Town, Lahore', 12000, 'Shared room', { sleep: 'mid', noise: 'some', smoking: 'outside', guests: 'sometimes' },
     { photo: PHOTO.whiteBunk, verified: false, distance: 1.4, tag: 'Budget friendly' }),
-  room('r1', 'Sunny room near FAST', 'Gulberg, Lahore', 22000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' },
+  room('r1', 'Gulberg Room', 'Gulberg, Lahore', 22000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' },
     { photo: PHOTO.cozy, verified: true, distance: 2.5, tag: 'Students' }),
-  room('r2', 'Quiet room in DHA', 'DHA Phase 5, Lahore', 32000, 'Private room', { sleep: 'early', noise: 'quiet', smoking: 'none', guests: 'rarely' },
+  room('r2', 'DHA Room', 'DHA Phase 5, Lahore', 32000, 'Private room', { sleep: 'early', noise: 'quiet', smoking: 'none', guests: 'rarely' },
     { photo: PHOTO.desk, verified: true, distance: 4.1, tag: 'Quiet home' }),
-  room('r3', 'Shared room in F-10', 'F-10, Islamabad', 14000, 'Shared room', { sleep: 'late', noise: 'lively', smoking: 'outside', guests: 'often' },
+  room('r3', 'F-10 Shared Room', 'F-10, Islamabad', 14000, 'Shared room', { sleep: 'late', noise: 'lively', smoking: 'outside', guests: 'often' },
     { photo: PHOTO.bunk, verified: false, distance: 1.8, tag: 'Bunk beds' }),
-  room('r4', 'Cosy room in Gulshan', 'Gulshan-e-Iqbal, Karachi', 18000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' },
+  room('r4', 'Gulshan Room', 'Gulshan-e-Iqbal, Karachi', 18000, 'Private room', { sleep: 'mid', noise: 'some', smoking: 'none', guests: 'sometimes' },
     { photo: PHOTO.blue, verified: true, distance: 3.2, tag: 'Professionals' }),
-  room('r5', 'Room with a balcony', 'Johar Town, Lahore', 26000, 'Private room', { sleep: 'early', noise: 'some', smoking: 'outside', guests: 'sometimes' },
+  room('r5', 'Johar Town Room', 'Johar Town, Lahore', 26000, 'Private room', { sleep: 'early', noise: 'some', smoking: 'outside', guests: 'sometimes' },
     { photo: PHOTO.artsy, verified: false, distance: 5.6, tag: 'Creative home' }),
 ];
 
@@ -122,8 +122,38 @@ const PERSON_DETAILS = {
   p5: { bio: 'Engineering student on a tight budget. Organised and friendly.', languages: ['Urdu', 'English', 'Pashto'], moveIn: 'February' },
 };
 
+// Reviews from people who lived there / lived with them (shown next to the owner's own ratings)
+const rv = (id, who, rating, text, when) => ({ id, who, rating, text, when });
+export const ROOM_REVIEWS = {
+  r1: [rv('a', 'Ayesha K.', 5, 'Bright, clean and the owner fixes things quickly.', 'Oct 2026'), rv('b', 'Sana M.', 4, 'Quiet street, good for studying.', 'Aug 2026')],
+  r2: [rv('a', 'Mina Q.', 5, 'Very calm home and a lovely family.', 'Nov 2026'), rv('b', 'Bilal A.', 4, 'Comfortable bed and strong Wi-Fi.', 'Sep 2026'), rv('c', 'Hamza R.', 4, 'A bit pricey but worth it.', 'Jul 2026')],
+  r3: [rv('a', 'Hamza R.', 3, 'Lively flat. Can be noisy at night.', 'Oct 2026'), rv('b', 'Bilal A.', 4, 'Great value and close to the market.', 'Jun 2026')],
+  r4: [rv('a', 'Sana M.', 5, 'Spotless and the flatmate was friendly.', 'Nov 2026'), rv('b', 'Ayesha K.', 4, 'Good light and a proper desk.', 'Aug 2026')],
+  r5: [rv('a', 'Mina Q.', 4, 'Big balcony window, very sunny.', 'Oct 2026')],
+  r6: [rv('a', 'Ayesha K.', 5, 'Modern and very clean. Felt safe.', 'Nov 2026'), rv('b', 'Sana M.', 5, 'Best room I have rented.', 'Sep 2026')],
+  r7: [rv('a', 'Bilal A.', 4, 'Quiet compound, good for exams.', 'Oct 2026'), rv('b', 'Hamza R.', 4, 'Fair rent and helpful owner.', 'Aug 2026')],
+  r8: [rv('a', 'Mina Q.', 4, 'Simple but bright, perfect on a budget.', 'Sep 2026'), rv('b', 'Hamza R.', 3, 'Basic, but clean enough.', 'Jun 2026')],
+};
+export const PERSON_REVIEWS = {
+  p1: [rv('a', 'Sana M.', 5, 'Tidy, kind and always pays on time.', 'Oct 2026'), rv('b', 'Mina Q.', 5, 'Great to live with. Cooks for everyone.', 'Jul 2026')],
+  p2: [rv('a', 'Bilal A.', 4, 'Easy-going, a little loud on weekends.', 'Sep 2026'), rv('b', 'Ayesha K.', 4, 'Fun flatmate and respectful.', 'Jun 2026')],
+  p3: [rv('a', 'Ayesha K.', 5, 'Super quiet and very organised.', 'Nov 2026')],
+  p4: [rv('a', 'Hamza R.', 4, 'Reliable and clean. Often travelling.', 'Aug 2026'), rv('b', 'Sana M.', 5, 'Respectful of shared spaces.', 'May 2026')],
+  p5: [rv('a', 'Sana M.', 5, 'Friendly and very tidy.', 'Oct 2026'), rv('b', 'Ayesha K.', 4, 'Great at keeping the chore rota.', 'Jul 2026')],
+};
+export const MY_REVIEWS = [rv('a', 'Sana M.', 5, 'Tidy and kind.', 'Oct 2026'), rv('b', 'Imran Butt', 5, 'Paid rent on time.', 'Aug 2026'), rv('c', 'Ayesha K.', 4, 'Great flatmate.', 'Jun 2026')];
+export const averageRating = (list = []) => (list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0);
+ROOMS.forEach((r) => {
+  r.rating = averageRating(ROOM_REVIEWS[r.id]);
+  r.reviewCount = (ROOM_REVIEWS[r.id] ?? []).length;
+});
+
 ROOMS.forEach((r) => Object.assign(r, ROOM_DETAILS[r.id]));
 PEOPLE.forEach((p) => Object.assign(p, PERSON_DETAILS[p.id]));
+PEOPLE.forEach((p) => {
+  p.rating = averageRating(PERSON_REVIEWS[p.id]);
+  p.reviewCount = (PERSON_REVIEWS[p.id] ?? []).length;
+});
 export const roomById = (id) => ROOMS.find((r) => r.id === id);
 export const personById = (id) => PEOPLE.find((p) => p.id === id);
 
@@ -144,7 +174,7 @@ export const CONVERSATIONS = [
     with: { kind: 'owner', roomId: 'r1' },
     unread: 1,
     messages: [
-      msg('c1m1', 'me', 'Hi! Is the Sunny room near FAST still free from December?', 'Mon'),
+      msg('c1m1', 'me', 'Hi! Is the Gulberg Room still free from December?', 'Mon'),
       msg('c1m2', 'them', 'Yes, it is. Would you like to come and see it this weekend?', '2m'),
     ],
   },
@@ -182,6 +212,6 @@ export const SEEKER_QUICK_REPLIES = {
 export const NOTIFICATIONS = [
   { id: 'n1', icon: 'heart-outline', text: 'Sana M. saved your profile', time: '5m', unread: true, target: { screen: 'PersonProfile', params: { personId: 'p3' } } },
   { id: 'n2', icon: 'sparkles-outline', text: 'New verified room in DHA Phase 5', time: '1h', unread: true, target: { screen: 'SeekerRoomDetail', params: { roomId: 'r2' } } },
-  { id: 'n3', icon: 'chatbubble-outline', text: 'Imran Butt replied about Sunny room near FAST', time: '2h', unread: true, target: { screen: 'SeekerChat', params: { target: { kind: 'owner', roomId: 'r1' } } } },
+  { id: 'n3', icon: 'chatbubble-outline', text: 'Imran Butt replied about Gulberg Room', time: '2h', unread: true, target: { screen: 'SeekerChat', params: { target: { kind: 'owner', roomId: 'r1' } } } },
   { id: 'n4', icon: 'shield-checkmark-outline', text: 'Complete verification to earn your badge', time: 'Yesterday', unread: false, target: { screen: 'RoommateTabs', params: { screen: 'Account' } } },
 ];

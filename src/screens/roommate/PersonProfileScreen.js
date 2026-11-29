@@ -5,7 +5,8 @@ import COLORS from '../../constants/colors';
 import { getSeekerProfile } from '../../services/seekerProfile';
 import PeekRating from '../homeowner/components/PeekRating';
 import PersonPhoto from '../../components/PersonPhoto';
-import { personById, withScores } from './data/mock';
+import { PERSON_REVIEWS, personById, withScores } from './data/mock';
+import ReviewList from './components/ReviewList';
 import { useRoommateStore } from './RoommateStore';
 import { BackBar, Heart, MatchBreakdown, MatchChip, initialsOf } from './components/Cards';
 
@@ -65,6 +66,10 @@ export default function PersonProfileScreen({ navigation, route }) {
 
         <Section title="Lifestyle">
           <MatchBreakdown theirs={person.answers} mine={mine} />
+        </Section>
+
+        <Section title={`Reviews of ${first}`}>
+          <ReviewList reviews={PERSON_REVIEWS[person.id]} subject={first} />
         </Section>
 
         <Section title={`Rate ${first}`}>

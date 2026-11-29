@@ -8,6 +8,7 @@ import COLORS from '../../../constants/colors';
 import { useFavorites } from '../../../services/favorites';
 import { QUIZ } from '../../../constants/quiz';
 import PersonPhoto from '../../../components/PersonPhoto';
+import { Rating } from '../../homeowner/components/HomeParts';
 import LoadingPhoto from '../../../components/LoadingPhoto';
 import { cardPhotoFor } from '../../../constants/peoplePhotos';
 
@@ -33,8 +34,18 @@ export function TabHeader({ title, right }) {
 export function MatchChip({ score }) {
   return (
     <View style={styles.chip} accessible accessibilityLabel={`${score} percent match`}>
-      <Ionicons name="heart-circle-outline" size={16} color={COLORS.deepBurgundy} />
+      <Ionicons name="heart-circle-outline" size={16} color={COLORS.charcoal} />
       <Text style={styles.chipText}>{score}% match</Text>
+    </View>
+  );
+}
+
+// Any status as the same cyan chip: icon + words (never colour alone).
+export function InfoChip({ icon, text }) {
+  return (
+    <View style={styles.chip} accessible accessibilityLabel={text}>
+      <Ionicons name={icon} size={16} color={COLORS.charcoal} />
+      <Text style={styles.chipText}>{text}</Text>
     </View>
   );
 }
@@ -42,7 +53,7 @@ export function MatchChip({ score }) {
 export function VerifiedChip() {
   return (
     <View style={styles.chip} accessible accessibilityLabel="Verified">
-      <Ionicons name="shield-checkmark" size={16} color={COLORS.deepBurgundy} />
+      <Ionicons name="shield-checkmark" size={16} color={COLORS.charcoal} />
       <Text style={styles.chipText}>Verified</Text>
     </View>
   );
@@ -98,7 +109,7 @@ function Heart({ id, label }) {
 // then title, distance + tag and the price. Tap opens the room's page.
 // The photo shows the logo placeholder while it loads, like the other photos.
 // The heart sits outside the card's button (no button inside a button).
-export function FeaturedCard({ room, onPress }) {
+export function FeaturedCard({ room, onPress, hideHeart, badge, corner }) {
   return (
     <View style={styles.feat}>
       <Pressable
@@ -114,14 +125,21 @@ export function FeaturedCard({ room, onPress }) {
           ) : (
             <MaterialCommunityIcons name="bed-outline" size={48} color={COLORS.deepBurgundy} />
           )}
-          {room.verified && (
-            <View style={styles.verified}>
-              <VerifiedChip />
-            </View>
+          {badge ? (
+            <View style={styles.verified}>{badge}</View>
+          ) : (
+            room.verified && (
+              <View style={styles.verified}>
+                <VerifiedChip />
+              </View>
+            )
           )}
         </View>
         <View style={styles.featBody}>
-          <Text style={styles.featTitle} numberOfLines={1}>{room.title}</Text>
+          <View style={styles.titleRow}>
+            <Text style={[styles.featTitle, styles.flex1]} numberOfLines={1}>{room.title}</Text>
+            {room.reviewCount > 0 && <Rating value={room.rating} count={room.reviewCount} />}
+          </View>
           <View style={styles.featRow}>
             <View style={styles.featMeta}>
               <Ionicons name="location" size={14} color={COLORS.deepBurgundy} />
@@ -136,7 +154,7 @@ export function FeaturedCard({ room, onPress }) {
           </View>
         </View>
       </Pressable>
-      <HeartButton id={room.id} label={room.title} style={styles.featHeart} />
+      {corner ? <View style={styles.featCorner}>{corner}</View> : !hideHeart && <HeartButton id={room.id} label={room.title} style={styles.featHeart} />}
     </View>
   );
 }
@@ -172,6 +190,7 @@ export function FeaturedPersonCard({ person, onPress }) {
             {person.verified && <VerifiedChip />}
             <Text style={styles.pName} numberOfLines={2}>{person.name}</Text>
             <Text style={styles.pAge}>{person.age} years old</Text>
+            {person.reviewCount > 0 && <View style={styles.pRating}><Rating value={person.rating} count={person.reviewCount} /></View>}
           </View>
           <View>
             <View style={styles.featMeta}>
@@ -332,8 +351,8 @@ export function MatchBreakdown({ theirs = {}, mine = {}, onTakeQuiz }) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 8, paddingBottom: 12 },
   headerTitle: { fontSize: 28, fontWeight: '700', color: COLORS.charcoal },
-  chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, paddingVertical: 3, paddingHorizontal: 8, borderRadius: 12, backgroundColor: COLORS.ashGrey },
-  chipText: { fontSize: 13, fontWeight: '700', color: COLORS.deepBurgundy },
+  chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, paddingVertical: 3, paddingHorizontal: 8, borderRadius: 12, backgroundColor: COLORS.softCyan },
+  chipText: { fontSize: 13, fontWeight: '700', color: COLORS.charcoal },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: COLORS.ashGrey, backgroundColor: COLORS.white },
   tile: { width: 56, height: 56, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.ashGrey },
   avatar: { borderRadius: 28, overflow: 'hidden' },
@@ -344,6 +363,10 @@ const styles = StyleSheet.create({
   feat: { borderRadius: 22, backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.ashGrey, overflow: 'hidden', shadowColor: COLORS.charcoal, shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
   featPhoto: { height: 190, backgroundColor: COLORS.ashGrey, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   verified: { position: 'absolute', top: 6, left: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  flex1: { flex: 1 },
+  pRating: { marginTop: 6 },
+  featCorner: { position: 'absolute', top: 8, right: 8 },
   featHeart: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.92)' },
   featBody: { padding: 14 },
   featRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8 },

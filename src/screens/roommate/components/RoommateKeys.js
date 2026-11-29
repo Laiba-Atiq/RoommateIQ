@@ -58,7 +58,7 @@ export default function RoommateKeys({ name, email, who, place, verification, qu
       status: 'Not moved in',
       statusDot: COLORS.vermilion,
       title: 'No room yet',
-      subtitle: 'Your key appears when you move in',
+      subtitle: 'Move in to unlock',
       idLabel: 'Room key number',
       idValue: '•••• ••••',
       tile: { icon: 'lock-closed-outline', label: 'Locked until you move in' },
@@ -79,7 +79,6 @@ export default function RoommateKeys({ name, email, who, place, verification, qu
       <Text style={styles.title} accessibilityRole="header">
         Your keys
       </Text>
-      <Text style={styles.intro}>Your Roommate ID shows owners who you are. Your room key turns on once you move in.</Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityRole="radiogroup">
         {options.map((o) => {
@@ -105,8 +104,7 @@ export default function RoommateKeys({ name, email, who, place, verification, qu
       </View>
 
       <View style={styles.controls}>
-        <Ionicons name="phone-portrait-outline" size={16} color={COLORS.muted} />
-        <Text style={styles.hint}>Tilt your phone or drag to spin. Tap to flip.</Text>
+        <View style={styles.spacer} />
         <Pressable
           onPress={() => flipRef.current?.()}
           style={({ pressed }) => [styles.flip, pressed && styles.pressed]}
@@ -142,7 +140,7 @@ const styles = StyleSheet.create({
   chipTextOn: { fontWeight: '700' },
   stage: { alignItems: 'center', paddingVertical: 6 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
-  hint: { flex: 1, fontSize: 13, color: COLORS.muted },
+  spacer: { flex: 1 },
   flip: {
     flexDirection: 'row',
     alignItems: 'center',

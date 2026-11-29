@@ -32,7 +32,7 @@ export function SectionHeader({ title, onSeeAll }) {
 export function Rating({ value, count }) {
   return (
     <View style={styles.rating}>
-      <Ionicons name="star" size={14} color={COLORS.vermilion} />
+      <Ionicons name="star" size={14} color={COLORS.deepBurgundy} />
       <Text style={styles.ratingText}>{value ? value.toFixed(1) : 'New'}</Text>
       {count != null && <Text style={styles.ratingCount}>({count})</Text>}
     </View>
@@ -47,7 +47,7 @@ export function Stars({ value, size = 14 }) {
           key={i}
           name={i <= Math.round(value) ? 'star' : 'star-outline'}
           size={size}
-          color={i <= Math.round(value) ? COLORS.vermilion : COLORS.ashGrey}
+          color={i <= Math.round(value) ? COLORS.deepBurgundy : COLORS.ashGrey}
         />
       ))}
     </View>
@@ -89,15 +89,15 @@ export function StatCard({ icon, value, label, onPress }) {
 
 // Rounded label whose strength matches the priority (text always shown)
 const PRIORITY = {
-  High: { bg: COLORS.vermilion, fg: COLORS.offWhite, icon: 'alert-circle' },
-  Medium: { bg: 'rgba(228, 71, 40, 0.16)', fg: COLORS.charcoal, icon: 'remove-circle' },
-  Low: { bg: COLORS.softCyan, fg: COLORS.charcoal, icon: 'checkmark-circle' },
+  High: { bg: COLORS.deepBurgundy, fg: COLORS.offWhite, icon: 'alert-circle' },
+  Medium: { bg: COLORS.ashGrey, fg: COLORS.charcoal, icon: 'remove-circle' },
+  Low: { bg: COLORS.white, fg: COLORS.charcoal, icon: 'arrow-down-circle', border: COLORS.muted },
 };
 
 export function PriorityPill({ priority, style }) {
   const p = PRIORITY[priority] ?? PRIORITY.Low;
   return (
-    <View style={[styles.pill, { backgroundColor: p.bg }, style]} accessibilityLabel={`${priority} priority`}>
+    <View style={[styles.pill, { backgroundColor: p.bg, borderWidth: 1, borderColor: p.border ?? p.bg }, style]} accessibilityLabel={`${priority} priority`}>
       <Ionicons name={p.icon} size={12} color={p.fg} />
       <Text style={[styles.pillText, { color: p.fg }]}>{priority}</Text>
     </View>
@@ -105,17 +105,15 @@ export function PriorityPill({ priority, style }) {
 }
 
 export function AttentionRow({ item, onPress }) {
-  const high = item.priority === 'High';
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.attention, pressed && styles.pressed]}>
-      <View style={[styles.iconBox, high && styles.iconBoxHigh]}>
-        <Ionicons name={item.icon} size={20} color={high ? COLORS.vermilion : COLORS.deepBurgundy} />
+      <View style={styles.iconBox}>
+        <Ionicons name={item.icon} size={20} color={COLORS.charcoal} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.attentionTitle}>{item.title}</Text>
         <Text style={styles.meta}>{item.detail}</Text>
       </View>
-      {item.priority && <PriorityPill priority={item.priority} />}
       <Ionicons name="chevron-forward" size={18} color={COLORS.charcoal} style={styles.chevron} />
     </Pressable>
   );
@@ -266,12 +264,11 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: COLORS.ashGrey,
+    backgroundColor: COLORS.softCyan,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
-  iconBoxHigh: { backgroundColor: 'rgba(228, 71, 40, 0.12)' },
   attentionTitle: { fontSize: 15, fontWeight: '600', color: COLORS.charcoal },
   chevron: { marginLeft: 6, opacity: 0.5 },
 

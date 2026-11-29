@@ -14,9 +14,9 @@ const seen = new Set();
 // mixed across rooms and people on both sides).
 const SLOW = new Set([
   // homeowner rooms
-  'Cozy Shared Room', 'Rooftop Room, Johar Town', 'Budget Bunk Room near UET',
+  'DHA Shared Room', 'Johar Town Rooftop', 'UET Bunk Room',
   // rooms to rent
-  'Quiet room in DHA', 'Cosy room in Gulshan', 'Room with a balcony',
+  'DHA Room', 'Gulshan Room', 'Johar Town Room',
   // people
   'Usman Tariq', 'Zainab Ali', 'Sara Ahmed', 'Imran Malik',
   'Hamza R.', 'Mina Q.', 'Imran Butt', 'Faisal Mehmood', 'Rabia Siddiqui',
