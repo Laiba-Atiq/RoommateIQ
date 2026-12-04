@@ -4,7 +4,7 @@
     "slug": "roommateiq",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/roommateiq-logo-v2.png",
+    "icon": "./assets/images/brand/roommateiq-logo-v2.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#591C30",
     "ios": {
@@ -13,11 +13,11 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#591C30",
-        "foregroundImage": "./assets/images/roommateiq-logo-v2.png"
+        "foregroundImage": "./assets/images/brand/roommateiq-logo-v2.png"
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/images/brand/favicon.png"
     },
     "plugins": [
       "expo-web-browser",

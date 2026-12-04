@@ -121,12 +121,12 @@ export default function RoomScene({ width, answers = {}, full = false }) {
       accessibilityRole="image"
       accessibilityLabel="Your room, changing as you answer"
     >
-      <Image source={require('../../assets/images/quiz/room.webp')} style={{ position: 'absolute', left: 0, top: 0, width, height }} contentFit="cover" />
+      <Image source={require('../../assets/images/scenes/quiz/room.webp')} style={{ position: 'absolute', left: 0, top: 0, width, height }} contentFit="cover" />
       {full && (
         // the picture's last rows stretched downward = more floor
         <View style={{ position: 'absolute', left: 0, top: height - 1, width, height: ext + 1, overflow: 'hidden' }}>
           <Image
-            source={require('../../assets/images/quiz/room.webp')}
+            source={require('../../assets/images/scenes/quiz/room.webp')}
             style={{ position: 'absolute', left: 0, width, height: (ext + 1) * (H / 20), top: -((ext + 1) * (H / 20) - (ext + 1)) }}
             contentFit="fill"
           />

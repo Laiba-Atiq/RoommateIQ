@@ -28,7 +28,7 @@ import { pageLayout } from '../a11y/pageText';
 // Account shows a short loading moment when opened from its tab button.
 const AccountTab = withProfileLoading(HomeownerAccountScreen);
 
-// HOMEOWNER section (Saood branch).
+// HOMEOWNER section.
 //   Stack: Tabs (bottom bar) + pages opened on top of them
 //   Tabs:  Home · Rooms · Maintenance · Messages · Account
 const Stack = createNativeStackNavigator();

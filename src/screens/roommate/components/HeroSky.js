@@ -10,9 +10,9 @@ import useReduceMotion from '../../../hooks/useReduceMotion';
 
 // three different clouds cut out of one sky photo, tinted soft cyan (360 px wide each)
 const CLOUDS = [
-  { src: require('../../../../assets/images/clouds/cloud-b.png'), ratio: 104 / 360, start: 0.1, duration: 48000, top: 54, width: 170 },
-  { src: require('../../../../assets/images/clouds/cloud-a.png'), ratio: 136 / 360, start: 0.55, duration: 62000, top: 96, width: 120 },
-  { src: require('../../../../assets/images/clouds/cloud-c.png'), ratio: 164 / 360, start: 0.85, duration: 40000, top: 120, width: 140 },
+  { src: require('../../../../assets/images/scenes/clouds/cloud-b.png'), ratio: 104 / 360, start: 0.1, duration: 48000, top: 54, width: 170 },
+  { src: require('../../../../assets/images/scenes/clouds/cloud-a.png'), ratio: 136 / 360, start: 0.55, duration: 62000, top: 96, width: 120 },
+  { src: require('../../../../assets/images/scenes/clouds/cloud-c.png'), ratio: 164 / 360, start: 0.85, duration: 40000, top: 120, width: 140 },
 ];
 
 function Cloud({ x, top, width, ratio, src }) {

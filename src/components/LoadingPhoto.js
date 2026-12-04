@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Image, StyleSheet, View } from 'react-native';
 import COLORS from '../constants/colors';
 
-const LOGO = require('../../assets/images/placeholder-logo.png');
+const LOGO = require('../../assets/images/brand/placeholder-logo.png');
 const HOLD_MS = 1500;
 const FADE_MS = 250;
 

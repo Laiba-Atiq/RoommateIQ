@@ -30,7 +30,7 @@ const HOUSE_H = Math.round(HOUSE_W * (400 / 650));
 //  - Search bar is 50 pt tall, header icons 44 pt (the minimum), full width bar (Fitts' law).
 //  - Cards show Verified, price and match as icon + words.
 const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' });
-const LOGO = require('../../../assets/images/roommateiq-logo-brand.png');
+const LOGO = require('../../../assets/images/brand/roommateiq-logo-brand.png');
 
 export default function RoommateHomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();

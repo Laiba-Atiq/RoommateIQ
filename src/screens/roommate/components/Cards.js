@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   initials: { fontSize: 18, fontWeight: '700', color: COLORS.deepBurgundy },
   body: { flex: 1 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  // big cards (Laiba's design)
+  // big photo cards
   feat: { borderRadius: 22, backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.ashGrey, overflow: 'hidden', shadowColor: COLORS.charcoal, shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }, // no Android elevation: it draws a grey box while the card fades in
   featPhoto: { height: 190, backgroundColor: COLORS.ashGrey, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   verified: { position: 'absolute', top: 6, left: 12 },

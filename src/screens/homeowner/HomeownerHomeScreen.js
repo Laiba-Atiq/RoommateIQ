@@ -29,7 +29,7 @@ import { average, guestRating, guests, roomReviews } from './data/mockData';
 //  - The bell has a count badge (number + icon, not colour alone).
 //  - Pill and tile are 50 pt tall (above the 44 pt minimum), full width (Fitts' law).
 const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' });
-const LOGO = require('../../../assets/images/roommateiq-logo-brand.png');
+const LOGO = require('../../../assets/images/brand/roommateiq-logo-brand.png');
 const HOUSE_W = 290;
 const HOUSE_H = Math.round(HOUSE_W * (400 / 650));
 

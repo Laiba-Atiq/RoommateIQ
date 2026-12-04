@@ -1,7 +1,6 @@
 import { getSeekerProfile, saveSeekerProfile } from './seekerProfile';
 // Mock authentication until the backend exists.
-// SHARED between the Laiba (roommate) and Saood (homeowner) branches —
-// change it on main so both branches stay in sync.
+// Shared by the roommate and homeowner apps.
 
 const MOCK_USERS = [
   { email: 'homeowner@gmail.com', password: '12345678', role: 'homeowner', name: 'Saood Khan' },

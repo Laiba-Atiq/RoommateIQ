@@ -30,8 +30,8 @@ const Stack = createNativeStackNavigator();
 //   Splash (2 s, tap to skip) -> Welcome -> Log in (door) / Create account (3 steps)
 //   Log in -> Forgot password · Create account -> Terms / Privacy
 //   Log in / Sign up -> RoleChoice: Find a room (RoommateApp) / List a room (HomeownerApp)
-//   homeowner@gmail.com -> HomeownerApp  (src/navigation/HomeownerNavigator.js, Saood branch)
-//   roommate@gmail.com  -> RoommateApp   (src/navigation/RoommateNavigator.js,  Laiba branch)
+//   homeowner@gmail.com -> HomeownerApp  (src/navigation/HomeownerNavigator.js)
+//   roommate@gmail.com  -> RoommateApp   (src/navigation/RoommateNavigator.js)
 //
 // Accessibility (both sides): the whole app sits inside <Zoom>, the floating
 // accessibility button (voice commands, zoom) shows once you're in either side,
