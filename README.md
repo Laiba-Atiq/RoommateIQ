@@ -1,5 +1,3 @@
-
-https://github.com/user-attachments/assets/2556915c-6e2e-420e-aced-74234ee8ec6e
 # RoommateIQ
 
 **A mobile app that helps people find a room and compatible roommates, and helps homeowners list rooms and manage tenants.**
