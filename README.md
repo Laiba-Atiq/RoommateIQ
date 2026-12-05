@@ -11,6 +11,25 @@
   <img src="docs/screenshots/owner-rooms.jpg" width="190" alt="Homeowner Rooms" />
 </p>
 
+## Table of contents
+
+- [Demo video](#demo-video)
+- [One app, two sides](#one-app-two-sides)
+- [Highlights](#highlights)
+- [Quick start](#quick-start)
+- [Demo accounts](#demo-accounts)
+- [Project structure](#project-structure)
+- [Design approach](#design-approach)
+- [Built with](#built-with)
+- [Known limits](#known-limits)
+- [Credits](#credits)
+
+## Demo video
+
+<!-- Drag deliverables/RoommateIQ-demo.mp4 into the GitHub editor here; GitHub turns it into a playable video link. -->
+
+**Walkthrough (about 2 minutes):** create an account in 3 steps, ID verification and the 7-question compatibility quiz, a short tour of the room seeker app, the accessibility features (floating menu, zoom, voice command, colour-vision modes, haptics), then the homeowner ("List a room") app.
+
 ## One app, two sides
 
 After logging in you choose what brings you here, and you get the matching app:
