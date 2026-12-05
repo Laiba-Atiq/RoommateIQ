@@ -1,3 +1,5 @@
+
+https://github.com/user-attachments/assets/2556915c-6e2e-420e-aced-74234ee8ec6e
 # RoommateIQ
 
 **A mobile app that helps people find a room and compatible roommates, and helps homeowners list rooms and manage tenants.**
@@ -26,7 +28,11 @@
 
 ## Demo video
 
-<!-- Drag deliverables/RoommateIQ-demo.mp4 into the GitHub editor here; GitHub turns it into a playable video link. -->
+<!-- Drag deliverables/RoommateIQ-
+.mp4 into the GitHub editor here; GitHub turns it into a playable video link. -->
+
+https://github.com/user-attachments/assets/70a2f477-26e8-4721-8e4a-acb65f52d285
+
 
 **Walkthrough (about 2 minutes):** create an account in 3 steps, ID verification and the 7-question compatibility quiz, a short tour of the room seeker app, the accessibility features (floating menu, zoom, voice command, colour-vision modes, haptics), then the homeowner ("List a room") app.
 
